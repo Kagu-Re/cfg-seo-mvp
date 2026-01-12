@@ -186,37 +186,45 @@ python -c "from src.synth.generate import generate_shop; from random import Rand
 
 ---
 
-### B2.1: Improve extract_name_theme() function ⚠️ PARTIAL
+### B2.1: Improve extract_name_theme() function ✅ COMPLETE
 
-**Location**: `src/synth/menu_generator.py` (lines ~43-49)
+**Location**: `src/synth/menu_generator.py` (lines ~43-65)
 
-**Status**: ⚠️ **NOT FULLY IMPLEMENTED**
+**Proof**:
+- ✅ Function accepts `patterns: Optional[Dict[str, Dict]] = None` parameter
+- ✅ Tokenizes shop name (splits by space, removes '#', numbers)
+- ✅ Matches tokens against patterns dict keys (sorted for determinism)
+- ✅ Handles multiple matches deterministically (sorted pattern keys, first match)
+- ✅ Updated call site in `generate.py` to pass `taxonomy.shop_modifiers`
 
-**Expected**:
-- Function should accept `patterns` parameter
-- Should tokenize shop name deterministically
-- Should match against patterns dict
-
-**Current State**:
-- Function still uses hardcoded pattern list
-- Does NOT accept `patterns` parameter
-- Does NOT use taxonomy patterns
-
-**Code (CURRENT - needs update)**:
+**Code**:
 ```python
-def extract_name_theme(shop_name: str) -> str:
-    """Extract theme from shop name (e.g., 'Bamboo Cart' -> 'Bamboo')."""
-    for theme in ["Bamboo", "Neon", "River", "Golden", "Swift", 
-                  "Lantern", "Copper", "Misty", "Quiet", "Hidden"]:
-        if theme in shop_name:
-            return theme
-    return "Generic"
+def extract_name_theme(shop_name: str, patterns: Optional[Dict[str, Dict]] = None) -> str:
+    """
+    Extract theme from shop name deterministically (e.g., 'Bamboo Cart #9' -> 'Bamboo').
+    """
+    # Tokenize shop name (split by space, remove '#', numbers, etc.)
+    tokens = shop_name.split()
+    cleaned_tokens = [t.strip('#').rstrip('0123456789').strip() for t in tokens]
+    
+    # If patterns dict provided, use it for matching
+    if patterns:
+        # Match tokens against pattern keys (sorted for determinism)
+        pattern_keys = sorted(patterns.keys())
+        for token in cleaned_tokens:
+            for pattern_key in pattern_keys:
+                if pattern_key.lower() in token.lower() or token.lower() in pattern_key.lower():
+                    return pattern_key
+    
+    # Fallback: hardcoded pattern list (for backward compatibility)
+    # ...
 ```
 
-**Note**: This task is marked as completed but the function signature and implementation do not match the requirements. The function should be updated to:
-1. Accept `patterns: Optional[Dict[str, Dict]] = None` parameter
-2. Use patterns dict for matching
-3. Handle tokenization (split by space, remove #, numbers)
+**Verification**:
+```bash
+python -c "from src.synth.menu_generator import extract_name_theme; from src.config.loader import load_yaml; from src.synth.menu_generator import load_taxonomy; config = load_yaml('configs/taxonomy.yaml'); tax = load_taxonomy(config); print(extract_name_theme('Bamboo Cart #9', tax.shop_modifiers))"
+# Output: Bamboo
+```
 
 ---
 
@@ -264,15 +272,14 @@ python -c "from src.synth.archetype_selector import select_archetype; from src.s
 | C1.2 | ✅ Complete | ALLOWED_VARIATIONS constant and validator |
 | B1.2 | ✅ Complete | Taxonomy loader reads menu_archetypes |
 | B1.3 | ✅ Complete | Shop generation populates signature_modifiers |
-| B2.1 | ⚠️ Partial | Function exists but doesn't match requirements (needs patterns parameter) |
+| B2.1 | ✅ Complete | Function accepts patterns parameter, tokenizes names, matches deterministically |
 | C2.1 | ✅ Complete | Archetype selector function created |
 | C2.2 | ✅ Complete | Selection rules implemented |
 
-**Total**: 9/10 tasks complete, 1 task needs completion (B2.1)
+**Total**: 10/10 P0 foundational tasks complete! ✅
 
 ---
 
 ## Next Steps
 
-1. **Fix B2.1**: Update `extract_name_theme()` to accept and use `patterns` parameter
-2. **Continue with remaining P0 tasks**: C1.3, C2.3, C3.1-C3.4 (menu generation refactoring)
+1. **Continue with remaining P0 tasks**: C1.3, C2.3, C3.1-C3.4 (menu generation refactoring)

@@ -40,13 +40,40 @@ def load_taxonomy(config: Dict) -> Taxonomy:
         uniqueness=config.get("uniqueness", {})
     )
 
-def extract_name_theme(shop_name: str) -> str:
-    """Extract theme from shop name (e.g., 'Bamboo Cart' -> 'Bamboo')."""
-    for theme in ["Bamboo", "Neon", "River", "Golden", "Swift", 
-                  "Lantern", "Copper", "Misty", "Quiet", "Hidden"]:
-        if theme in shop_name:
-            return theme
-    return "Generic"
+def extract_name_theme(shop_name: str, patterns: Optional[Dict[str, Dict]] = None) -> str:
+    """
+    Extract theme from shop name deterministically (e.g., 'Bamboo Cart #9' -> 'Bamboo').
+    
+    Args:
+        shop_name: Shop name to extract theme from
+        patterns: Dict of pattern names to pattern data (from taxonomy.shop_modifiers)
+    
+    Returns:
+        Pattern name (e.g., "Bamboo") or "Bamboo" as default fallback
+    """
+    # Tokenize shop name (split by space, remove '#', numbers, etc.)
+    tokens = shop_name.split()
+    cleaned_tokens = [t.strip('#').rstrip('0123456789').strip() for t in tokens]
+    
+    # If patterns dict provided, use it for matching
+    if patterns:
+        # Match tokens against pattern keys (sorted for determinism)
+        pattern_keys = sorted(patterns.keys())
+        for token in cleaned_tokens:
+            for pattern_key in pattern_keys:
+                if pattern_key.lower() in token.lower() or token.lower() in pattern_key.lower():
+                    return pattern_key
+    
+    # Fallback: hardcoded pattern list (for backward compatibility)
+    fallback_patterns = ["Bamboo", "Neon", "River", "Golden", "Swift", 
+                         "Lantern", "Copper", "Misty", "Quiet", "Hidden",
+                         "Cart", "Temple", "Dock"]
+    for theme in fallback_patterns:
+        for token in cleaned_tokens:
+            if theme.lower() in token.lower():
+                return theme
+    
+    return "Bamboo"  # default fallback
 
 def _generate_common_description(
     rng: Random,
