@@ -344,9 +344,12 @@ menu_archetypes:
         allowed_variations: ["protein_swap", "noodle_swap", "signature_topping"]
 
 uniqueness:
-  min_similarity_threshold: 0.85  # Fail if >85% similar
+  min_page_similarity_threshold: 0.85  # Fail if >85% similar (renamed from min_similarity_threshold)
+  min_shop_specific_facts: 3  # Minimum shop-specific facts per page
+  max_repeated_phrases: 5  # Maximum repeated phrases across shops (optional)
   description_variations: 50  # Pool of description templates
-  ingredient_combinations: 100  # Pool of ingredient combos
+  ingredient_combinations: 100  # Pool of ingredient combos (kept for backward compatibility)
+  ingredient_combination_budget: 100  # How many unique ingredient combos per shop
 
 # Shop description taxonomy - structured components for front, interior, kitchen, ingredients
 shop_descriptions:
