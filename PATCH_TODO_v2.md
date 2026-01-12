@@ -120,10 +120,10 @@ Expand synthetic system realism by adding:
   - [x] Handle multiple matches (choose deterministically via sorted order or seed-based)
   - [x] Return primary pattern name
 
-- [ ] B2.2: Add helper function for pattern matching [P1]
-  - [ ] Create _match_name_patterns(shop_name: str, patterns: Dict) -> str
-  - [ ] Handle edge cases (no match, multiple matches)
-  - [ ] Make deterministic (sorted pattern names, use first match)
+- [x] B2.2: Add helper function for pattern matching [P1]
+  - [x] Create _match_name_patterns(shop_name: str, patterns: Dict) -> str
+  - [x] Handle edge cases (no match, multiple matches)
+  - [x] Make deterministic (sorted pattern names, use first match)
 
 - [ ] B2.3: Test determinism [P2]
   - [ ] Test "Bamboo Cart #9" always matches "Bamboo"
