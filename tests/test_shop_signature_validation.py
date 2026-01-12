@@ -114,7 +114,7 @@ def test_signature_dish_empty_menu_allowed():
     assert shop.signature_dish is None
     
     # Empty menu with non-None signature_dish should fail
-    with pytest.raises(ValueError, match="signature_dish.*must be a name or id"):
+    with pytest.raises(ValueError, match="signature_dish.*cannot be set when menu is empty"):
         Shop(
             place_id="test-2",
             name="Test Shop 2",

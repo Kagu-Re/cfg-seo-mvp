@@ -22,8 +22,8 @@ def test_signature_dish_coverage():
 def test_signature_dish_exists_in_menu_for_all_shops():
     """Test that all signature_dish values exist in menu items."""
     config = load_yaml("configs/site.yaml")
-    city = config.get('city', 'Bangkok')
-    areas = config.get('areas', ['Sukhumvit', 'Silom', 'Chatuchak'])
+    city = config['site']['city']
+    areas = config['generation']['areas']
     shops = generate_shops(city, areas, 200, 42)
     
     invalid_shops = []
@@ -42,8 +42,8 @@ def test_signature_dish_exists_in_menu_for_all_shops():
 def test_signature_dish_prefers_unique_items():
     """Test that signature_dish prefers unique items when available."""
     config = load_yaml("configs/site.yaml")
-    city = config.get('city', 'Bangkok')
-    areas = config.get('areas', ['Sukhumvit', 'Silom', 'Chatuchak'])
+    city = config['site']['city']
+    areas = config['generation']['areas']
     shops = generate_shops(city, areas, 200, 42)
     
     shops_with_unique = [s for s in shops if any(item.is_unique for item in s.menu)]
