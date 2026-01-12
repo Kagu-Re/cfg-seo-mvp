@@ -283,10 +283,10 @@ def main():
     is_valid, errors = validate_taxonomy(config)
     
     if is_valid:
-        print(f"✓ Taxonomy validation passed: {config_path}")
+        print(f"[OK] Taxonomy validation passed: {config_path}")
         sys.exit(0)
     else:
-        print(f"✗ Taxonomy validation failed: {config_path}", file=sys.stderr)
+        print(f"[ERROR] Taxonomy validation failed: {config_path}", file=sys.stderr)
         for error in errors:
             print(f"  - {error}", file=sys.stderr)
         sys.exit(1)
