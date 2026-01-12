@@ -3,7 +3,7 @@ Tests for menu and signature dish template rendering.
 """
 import pytest
 from pathlib import Path
-from src.render.env import get_jinja_env
+from src.render.env import make_env
 from src.schema.models import Shop, MenuItem, ShopModifiers, ShopDescriptions, TraitEstimate
 from src.config.loader import load_yaml
 from src.synth.menu_generator import load_taxonomy, generate_shop_menu
@@ -13,7 +13,7 @@ from random import Random
 @pytest.fixture
 def jinja_env():
     """Get Jinja environment."""
-    return get_jinja_env()
+    return make_env("templates")
 
 
 @pytest.fixture
