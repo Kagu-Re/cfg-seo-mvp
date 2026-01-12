@@ -56,7 +56,7 @@ def test_minimum_facts_per_shop(config, taxonomy_config):
             urls={}
         )
         
-        fact_count = count_shop_specific_facts(html, min_facts)
+        fact_count = count_shop_specific_facts(html)
         
         if fact_count < min_facts:
             shops_with_insufficient_facts.append((shop.name, fact_count))
