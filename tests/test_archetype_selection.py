@@ -95,9 +95,9 @@ def test_archetype_selection_based_on_modifiers(taxonomy, sample_shop_traits):
         signature_modifiers=[]
     )
     
-        rng = Random(42)
-        archetype_veg = select_archetype(rng, sample_shop_traits, vegetarian_modifiers, taxonomy)
-        archetype_meat = select_archetype(rng, sample_shop_traits, meat_modifiers, taxonomy)
+    rng = Random(42)
+    archetype_veg = select_archetype(rng, sample_shop_traits, vegetarian_modifiers, taxonomy)
+    archetype_meat = select_archetype(rng, sample_shop_traits, meat_modifiers, taxonomy)
     
     # Archetypes should be valid (not empty)
     assert archetype_veg, "Should select an archetype for vegetarian modifiers"
