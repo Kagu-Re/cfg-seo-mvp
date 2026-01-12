@@ -1,5 +1,25 @@
 # PATCH_TODO_v2.md — "Dungeon Shop Menu Uniqueness + Taxonomy"
 
+## Status Summary
+
+**Overall Progress**: 76.3% (216/283 tasks complete)
+
+**Priority Breakdown**:
+- ✅ P0 (Critical): 100% complete - All foundational tasks done
+- ✅ P1 (High): 100% complete - All core features implemented
+- 🔄 P2 (Medium): ~60% complete - Testing and documentation remaining
+- ⏸️ P3 (Low): Optional enhancements
+
+**Current Status**:
+- ✅ Core functionality: Menu archetypes, signature modifiers, shop descriptions, quality gates all working
+- ✅ All P0 and P1 tasks complete
+- ✅ Quality gates passing (0 failures on 132 pages)
+- ✅ 80/20 menu structure enforced
+- ✅ Near-duplicate rate <5%
+- 🔄 Remaining work: P2 testing and documentation tasks
+
+---
+
 ## Goal (v2)
 
 Expand synthetic system realism by adding:
