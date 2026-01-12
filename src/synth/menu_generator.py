@@ -210,6 +210,11 @@ def _breakdown_category_to_ingredients(
     """
     Break down a category weight into individual ingredient portions.
     Returns a list of IngredientPortion objects.
+    
+    Rules:
+    - Broths: single ingredient (always 1)
+    - Noodles: single variant (always 1) - a dish has ONE type of noodle
+    - Proteins: can have 1-3 variants (mixed proteins are common)
     """
     ingredients = []
     
@@ -222,8 +227,30 @@ def _breakdown_category_to_ingredients(
             role="broth",
             weight_g=total_weight_g
         ))
-    else:
-        # For proteins and noodles, use variants from taxonomy
+    elif category_type == "noodle":
+        # Noodles: select only ONE variant (a dish has one type of noodle/carb)
+        variants = category_data.get("variants", [])
+        
+        if not variants:
+            # Fallback to label if no variants
+            label = category_data.get("label", category_id.replace("_", " ").title())
+            ingredients.append(IngredientPortion(
+                ingredient_id=category_id,
+                label=label,
+                role=category_type,
+                weight_g=total_weight_g
+            ))
+        else:
+            # Select exactly 1 variant
+            selected_variant = rng.choice(variants)
+            ingredients.append(IngredientPortion(
+                ingredient_id=f"{category_id}_{selected_variant.replace(' ', '_').lower()}",
+                label=selected_variant,
+                role=category_type,
+                weight_g=total_weight_g
+            ))
+    else:  # protein
+        # Proteins: can have 1-3 variants (mixed proteins are common, e.g., pork meatballs + pork belly)
         variants = category_data.get("variants", [])
         
         if not variants:
@@ -427,13 +454,15 @@ def generate_common_menu_items(
         noodle_data = taxonomy.noodles.get(noodle, {})
         broth_data = taxonomy.broths.get(broth, {})
         
-        protein_label = protein_data.get("label", protein.replace("_", " ").title())
-        noodle_label = noodle_data.get("label", noodle.replace("_", " ").title())
-        broth_label = broth_data.get("label", broth.replace("_", " ").title())
+        # Use granular variants from taxonomy for ingredient display
+        # Use placeholder weights (0.0) since we're not calculating actual weights in MVP
+        protein_ingredients = _breakdown_category_to_ingredients(rng, protein, protein_data, 0.0, "protein")
+        noodle_ingredients = _breakdown_category_to_ingredients(rng, noodle, noodle_data, 0.0, "noodle")
+        broth_ingredients = _breakdown_category_to_ingredients(rng, broth, broth_data, 0.0, "broth")
         
-        ingredient_weights.append(IngredientPortion(ingredient_id=protein, label=protein_label, role="protein", weight_g=0.0))
-        ingredient_weights.append(IngredientPortion(ingredient_id=noodle, label=noodle_label, role="noodle", weight_g=0.0))
-        ingredient_weights.append(IngredientPortion(ingredient_id=broth, label=broth_label, role="broth", weight_g=0.0))
+        ingredient_weights.extend(protein_ingredients)
+        ingredient_weights.extend(noodle_ingredients)
+        ingredient_weights.extend(broth_ingredients)
         
         items.append(MenuItem(
             id=f"common-{i+1}",
@@ -490,13 +519,15 @@ def _generate_common_items_fallback(
         noodle_data = taxonomy.noodles.get(noodle, {})
         broth_data = taxonomy.broths.get(broth, {})
         
-        protein_label = protein_data.get("label", protein.replace("_", " ").title())
-        noodle_label = noodle_data.get("label", noodle.replace("_", " ").title())
-        broth_label = broth_data.get("label", broth.replace("_", " ").title())
+        # Use granular variants from taxonomy for ingredient display
+        # Use placeholder weights (0.0) since we're not calculating actual weights in MVP
+        protein_ingredients = _breakdown_category_to_ingredients(rng, protein, protein_data, 0.0, "protein")
+        noodle_ingredients = _breakdown_category_to_ingredients(rng, noodle, noodle_data, 0.0, "noodle")
+        broth_ingredients = _breakdown_category_to_ingredients(rng, broth, broth_data, 0.0, "broth")
         
-        ingredient_weights.append(IngredientPortion(ingredient_id=protein, label=protein_label, role="protein", weight_g=0.0))
-        ingredient_weights.append(IngredientPortion(ingredient_id=noodle, label=noodle_label, role="noodle", weight_g=0.0))
-        ingredient_weights.append(IngredientPortion(ingredient_id=broth, label=broth_label, role="broth", weight_g=0.0))
+        ingredient_weights.extend(protein_ingredients)
+        ingredient_weights.extend(noodle_ingredients)
+        ingredient_weights.extend(broth_ingredients)
         
         items.append(MenuItem(
             id=f"common-{i+1}",
@@ -584,10 +615,9 @@ def generate_unique_menu_items(
             elif variation_kind == "custom_modifier":
                 custom_modifiers, variation_desc = _apply_custom_modifier(rng, blueprint, taxonomy, shop_modifiers)
         
-        # Generate description
+        # Generate description using the final protein/noodle/broth values
+        # (variation_desc is only for the name, not the description)
         description = _generate_common_description(rng, protein, noodle, broth)
-        if variation_desc:
-            description = f"{description} {variation_desc}."
         
         # Enhance with trait-based details if traits available
         if shop_traits:
@@ -608,13 +638,15 @@ def generate_unique_menu_items(
         noodle_data = taxonomy.noodles.get(noodle, {})
         broth_data = taxonomy.broths.get(broth, {})
         
-        protein_label = protein_data.get("label", protein.replace("_", " ").title())
-        noodle_label = noodle_data.get("label", noodle.replace("_", " ").title())
-        broth_label = broth_data.get("label", broth.replace("_", " ").title())
+        # Use granular variants from taxonomy for ingredient display
+        # Use placeholder weights (0.0) since we're not calculating actual weights in MVP
+        protein_ingredients = _breakdown_category_to_ingredients(rng, protein, protein_data, 0.0, "protein")
+        noodle_ingredients = _breakdown_category_to_ingredients(rng, noodle, noodle_data, 0.0, "noodle")
+        broth_ingredients = _breakdown_category_to_ingredients(rng, broth, broth_data, 0.0, "broth")
         
-        ingredient_weights.append(IngredientPortion(ingredient_id=protein, label=protein_label, role="protein", weight_g=0.0))
-        ingredient_weights.append(IngredientPortion(ingredient_id=noodle, label=noodle_label, role="noodle", weight_g=0.0))
-        ingredient_weights.append(IngredientPortion(ingredient_id=broth, label=broth_label, role="broth", weight_g=0.0))
+        ingredient_weights.extend(protein_ingredients)
+        ingredient_weights.extend(noodle_ingredients)
+        ingredient_weights.extend(broth_ingredients)
         
         # Generate name: base_name + variation description
         item_name = base_name
@@ -685,13 +717,15 @@ def _generate_unique_items_fallback(
         noodle_data = taxonomy.noodles.get(noodle, {})
         broth_data = taxonomy.broths.get(broth, {})
         
-        protein_label = protein_data.get("label", protein.replace("_", " ").title())
-        noodle_label = noodle_data.get("label", noodle.replace("_", " ").title())
-        broth_label = broth_data.get("label", broth.replace("_", " ").title())
+        # Use granular variants from taxonomy for ingredient display
+        # Use placeholder weights (0.0) since we're not calculating actual weights in MVP
+        protein_ingredients = _breakdown_category_to_ingredients(rng, protein, protein_data, 0.0, "protein")
+        noodle_ingredients = _breakdown_category_to_ingredients(rng, noodle, noodle_data, 0.0, "noodle")
+        broth_ingredients = _breakdown_category_to_ingredients(rng, broth, broth_data, 0.0, "broth")
         
-        ingredient_weights.append(IngredientPortion(ingredient_id=protein, label=protein_label, role="protein", weight_g=0.0))
-        ingredient_weights.append(IngredientPortion(ingredient_id=noodle, label=noodle_label, role="noodle", weight_g=0.0))
-        ingredient_weights.append(IngredientPortion(ingredient_id=broth, label=broth_label, role="broth", weight_g=0.0))
+        ingredient_weights.extend(protein_ingredients)
+        ingredient_weights.extend(noodle_ingredients)
+        ingredient_weights.extend(broth_ingredients)
         
         items.append(MenuItem(
             id=f"unique-{i+1}",

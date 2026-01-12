@@ -27,3 +27,8 @@ quality:
   max_keyword_density: 0.02   # 2%
   max_near_duplicate_ratio: 0.05
   near_duplicate_similarity_threshold: 0.985
+
+ai:
+  enabled: true   # Enable AI-enhanced descriptions using Ollama
+  model: "llama3"  # Ollama model to use
+  base_url: "http://localhost:11434"  # Ollama API base URL

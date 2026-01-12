@@ -57,21 +57,25 @@ def test_shop_card_renders_with_signature_dish(jinja_env, sample_shop_with_menu)
     """Test that shop_card.html renders signature dish when present."""
     template = jinja_env.get_template("cards/shop_card.html")
     
-    # Add required context fields
-    context = {
-        "shop": sample_shop_with_menu,
-        "labels": {}  # Trait labels
+    # Convert shop to dict format (like pipeline does)
+    shop_dict = {
+        "name": sample_shop_with_menu.name,
+        "area": sample_shop_with_menu.area,
+        "price_band": sample_shop_with_menu.price_band,
+        "href": f"/shops/{sample_shop_with_menu.place_id}",
+        "chips": [],
+        "verdict": "Test verdict",
+        "highlights": ["Test highlight 1", "Test highlight 2"],
+        "last_verified_at": "2024-01-01",
+        "persona_score": 75.0,
+        "signature_dish": sample_shop_with_menu.signature_dish,
+        "menu": [item.model_dump() for item in sample_shop_with_menu.menu],
     }
     
-    # Add fields that shop_card expects
-    shop = sample_shop_with_menu
-    shop.href = f"/shops/{shop.place_id}"
-    shop.chips = []  # Trait chips
-    shop.verdict = "Test verdict"
-    shop.order_script = "Test order script"
-    shop.watch_outs = []
-    shop.last_verified_at = "2024-01-01"
-    shop.persona_score = 75.0
+    context = {
+        "shop": shop_dict,
+        "labels": {}  # Trait labels
+    }
     
     html = template.render(**context)
     
@@ -84,19 +88,25 @@ def test_shop_card_renders_menu_highlights(jinja_env, sample_shop_with_menu):
     """Test that shop_card.html renders menu highlights."""
     template = jinja_env.get_template("cards/shop_card.html")
     
-    context = {
-        "shop": sample_shop_with_menu,
-        "labels": {}
+    # Convert shop to dict format (like pipeline does)
+    shop_dict = {
+        "name": sample_shop_with_menu.name,
+        "area": sample_shop_with_menu.area,
+        "price_band": sample_shop_with_menu.price_band,
+        "href": f"/shops/{sample_shop_with_menu.place_id}",
+        "chips": [],
+        "verdict": "Test verdict",
+        "highlights": ["Test highlight 1", "Test highlight 2"],
+        "last_verified_at": "2024-01-01",
+        "persona_score": 75.0,
+        "signature_dish": sample_shop_with_menu.signature_dish,
+        "menu": [item.model_dump() for item in sample_shop_with_menu.menu],
     }
     
-    shop = sample_shop_with_menu
-    shop.href = f"/shops/{shop.place_id}"
-    shop.chips = []
-    shop.verdict = "Test verdict"
-    shop.order_script = "Test order script"
-    shop.watch_outs = []
-    shop.last_verified_at = "2024-01-01"
-    shop.persona_score = 75.0
+    context = {
+        "shop": shop_dict,
+        "labels": {}
+    }
     
     html = template.render(**context)
     
@@ -115,16 +125,27 @@ def test_shop_detail_renders_signature_dish(jinja_env, sample_shop_with_menu):
     """Test that shop_detail.html renders signature dish prominently."""
     template = jinja_env.get_template("pages/shop_detail.html")
     
+    # Convert shop to dict format (like pipeline does)
+    shop_dict = {
+        "name": sample_shop_with_menu.name,
+        "area": sample_shop_with_menu.area,
+        "price_band": sample_shop_with_menu.price_band,
+        "truth_notes": sample_shop_with_menu.truth_notes,
+        "chips": [],
+        "menu": [item.model_dump() for item in sample_shop_with_menu.menu],
+        "signature_dish": sample_shop_with_menu.signature_dish,
+        "descriptions": sample_shop_with_menu.descriptions,
+    }
+    
     context = {
-        "shop": sample_shop_with_menu,
+        "site": {"name": "Test Site", "demo_mode": True},
+        "shop": shop_dict,
         "persona": {"title": "Test Persona"},
         "urls": {"persona_hub": "/personas/test", "home": "/"},
         "labels": {},
-        "related_keywords": []
+        "related_keywords": [],
+        "page": {"title": sample_shop_with_menu.name, "h1": sample_shop_with_menu.name}
     }
-    
-    shop = sample_shop_with_menu
-    shop.chips = []
     
     html = template.render(**context)
     
@@ -141,16 +162,27 @@ def test_shop_detail_renders_menu_highlights(jinja_env, sample_shop_with_menu):
     """Test that shop_detail.html renders menu highlights."""
     template = jinja_env.get_template("pages/shop_detail.html")
     
+    # Convert shop to dict format (like pipeline does)
+    shop_dict = {
+        "name": sample_shop_with_menu.name,
+        "area": sample_shop_with_menu.area,
+        "price_band": sample_shop_with_menu.price_band,
+        "truth_notes": sample_shop_with_menu.truth_notes,
+        "chips": [],
+        "menu": [item.model_dump() for item in sample_shop_with_menu.menu],
+        "signature_dish": sample_shop_with_menu.signature_dish,
+        "descriptions": sample_shop_with_menu.descriptions,
+    }
+    
     context = {
-        "shop": sample_shop_with_menu,
+        "site": {"name": "Test Site", "demo_mode": True},
+        "shop": shop_dict,
         "persona": {"title": "Test Persona"},
         "urls": {"persona_hub": "/personas/test", "home": "/"},
         "labels": {},
-        "related_keywords": []
+        "related_keywords": [],
+        "page": {"title": sample_shop_with_menu.name, "h1": sample_shop_with_menu.name}
     }
-    
-    shop = sample_shop_with_menu
-    shop.chips = []
     
     html = template.render(**context)
     
@@ -184,24 +216,31 @@ def test_shop_card_handles_empty_menu(jinja_env):
         traits={}
     )
     
-    shop.href = f"/shops/{shop.place_id}"
-    shop.chips = []
-    shop.verdict = "Test verdict"
-    shop.order_script = "Test order script"
-    shop.watch_outs = []
-    shop.last_verified_at = "2024-01-01"
-    shop.persona_score = 75.0
+    # Convert shop to dict format (like pipeline does)
+    shop_dict = {
+        "name": shop.name,
+        "area": shop.area,
+        "price_band": shop.price_band,
+        "href": f"/shops/{shop.place_id}",
+        "chips": [],
+        "verdict": "Test verdict",
+        "highlights": ["Test highlight 1", "Test highlight 2"],
+        "last_verified_at": "2024-01-01",
+        "persona_score": 75.0,
+        "signature_dish": shop.signature_dish,
+        "menu": [],
+    }
     
     template = jinja_env.get_template("cards/shop_card.html")
     context = {
-        "shop": shop,
+        "shop": shop_dict,
         "labels": {}
     }
     
     html = template.render(**context)
     
-    # Should render without errors
-    assert "Empty Menu Shop" in html, "Shop name should appear"
+    # Should render without errors (template uppercases the name)
+    assert "EMPTY MENU SHOP" in html, "Shop name should appear in HTML"
     # Menu highlights section should not appear (or be empty)
     assert "MENU HIGHLIGHTS" not in html or "menu-highlights" not in html or len(html) > 0
 
@@ -225,15 +264,27 @@ def test_shop_detail_handles_empty_menu(jinja_env):
         traits={}
     )
     
-    shop.chips = []
+    # Convert shop to dict format (like pipeline does)
+    shop_dict = {
+        "name": shop.name,
+        "area": shop.area,
+        "price_band": shop.price_band,
+        "truth_notes": shop.truth_notes,
+        "chips": [],
+        "menu": [],
+        "signature_dish": shop.signature_dish,
+        "descriptions": shop.descriptions,
+    }
     
     template = jinja_env.get_template("pages/shop_detail.html")
     context = {
-        "shop": shop,
+        "site": {"name": "Test Site", "demo_mode": True},
+        "shop": shop_dict,
         "persona": {"title": "Test Persona"},
         "urls": {"persona_hub": "/personas/test", "home": "/"},
         "labels": {},
-        "related_keywords": []
+        "related_keywords": [],
+        "page": {"title": shop.name, "h1": shop.name}
     }
     
     html = template.render(**context)

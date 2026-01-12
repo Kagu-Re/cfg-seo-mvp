@@ -17,15 +17,13 @@
     <strong>VERDICT:</strong> {{ shop.verdict }}
   </div>
 
-  <h4>HOW TO ORDER</h4>
-  <p>{{ shop.order_script }}</p>
-
-  <h4>WATCH-OUTS</h4>
-  <ul>
-    {% for w in shop.watch_outs %}
-      <li>{{ w }}</li>
+  {% if shop.highlights %}
+  <div class="shop-highlights">
+    {% for highlight in shop.highlights %}
+    <p>{{ highlight }}</p>
     {% endfor %}
-  </ul>
+  </div>
+  {% endif %}
 
   {% if shop.signature_dish %}
   <div class="signature-dish-snippet">

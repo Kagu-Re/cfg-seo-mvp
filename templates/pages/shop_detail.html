@@ -59,18 +59,9 @@
 
 {% if shop.signature_dish %}
 <section>
-  <h2>SIGNATURE DISH</h2>
-  <div class="signature-dish-box">
-    <p><strong>{{ shop.signature_dish }}</strong> - This shop's unique specialty.</p>
-  </div>
-</section>
-{% endif %}
-
-{% if shop.signature_dish %}
-<section>
   <h2>⭐ SIGNATURE DISH</h2>
   <div class="signature-dish-box signature-dish-prominent">
-    <p><strong>{{ shop.signature_dish }}</strong> - This shop's unique specialty.</p>
+    <p><strong>{{ shop.signature_dish }}</strong>{% if shop.signature_dish_description %} - {{ shop.signature_dish_description }}{% endif %}</p>
     {% set signature_item = shop.menu|selectattr("name", "equalto", shop.signature_dish)|first %}
     {% if signature_item %}
     <p class="signature-dish-description">{{ signature_item.description }}</p>

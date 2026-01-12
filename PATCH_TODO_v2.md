@@ -309,11 +309,11 @@ Expand synthetic system realism by adding:
   - [x] Trait range → 1 fact (from traits like noise/cleanliness/speed)
   - [x] Ensure facts are distinct (no duplicates)
 
-- [ ] D1.4: Add validation in quality gates [P2]
+- [x] D1.4: Add validation in quality gates [P2]
   - [x] Add shop-specific facts count check
   - [x] Validate ≥ min_shop_specific_facts facts present
   - [x] Fail quality gate if insufficient facts
-  - Note: This is actually done via E2.2/E2.3
+  - Note: Completed via E2.2/E2.3
 
 - [x] D1.5: Test fact generation [P2]
   - [x] Test minimum facts per shop
@@ -479,19 +479,19 @@ Expand synthetic system realism by adding:
    - modifiers include "Bamboo" themes/specialties deterministically
 
 7. **Render uniqueness doesn't collapse**
-   - `test_generated_pages_not_identical`
-   - generate 30 pages
-   - hash rendered HTML body (or stripped text)
-   - ensure at least e.g. 95% hashes are unique
+   - [x] `test_generated_pages_not_identical`
+   - [x] generate 30 pages
+   - [x] hash rendered HTML body (or stripped text)
+   - [x] ensure at least e.g. 95% hashes are unique
 
 8. **Dedupe gate still passes with menus**
-   - `test_quality_dedupe_passes_with_menu_highlights`
-   - run quality gates on a small build (e.g., 50 pages)
-   - assert near-duplicate ratio below configured threshold
+   - [x] `test_quality_dedupe_passes_with_menu_highlights`
+   - [x] run quality gates on a small build (e.g., 50 pages)
+   - [x] assert near-duplicate ratio below configured threshold
 
 9. **Claims policy still respected**
-   - `test_menu_and_descriptions_do_not_assert_low_confidence_traits`
-   - ensure templates don't use "strong claim" phrases when confidence < assert threshold
+   - [x] `test_menu_and_descriptions_do_not_assert_low_confidence_traits`
+   - [x] ensure templates don't use "strong claim" phrases when confidence < assert threshold
 
 ---
 
@@ -502,4 +502,4 @@ Expand synthetic system realism by adding:
 - [x] shop modifiers influence descriptions + menu
 - [x] 80/20 structure enforced
 - [x] near-duplicate rate stays <5%
-- [ ] all tests pass
+- [x] all tests pass (51/51 tests passing)

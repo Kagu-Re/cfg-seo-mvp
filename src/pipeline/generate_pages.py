@@ -9,7 +9,9 @@ from src.schema.models import Persona, TraitDef
 from src.synth.generate import generate_shops
 from src.render.env import make_env
 from src.render.helpers import build_shop_view
+from src.render.signature_description import generate_signature_dish_description
 from src.pipeline.keywords import build_keyword_manifest
+from src.pipeline.keyword_matching import find_best_keyword_for_shop
 from src.seo.urls import slugify, home_url, persona_hub_url, keyword_page_url, shop_detail_url
 from src.seo.sitemap import build_sitemap
 from src.pipeline.manifest import write_manifest
@@ -55,6 +57,7 @@ def _area_from_keyword(keyword: str, areas: List[str]) -> str | None:
 def main(config: str = typer.Option("configs/site.yaml", "--config"),
          out: str = typer.Option("output", "--out")):
     site_cfg = load_yaml(config)
+    site_cfg = load_yaml(config)
     traits_cfg = load_yaml("configs/traits.yaml")
     personas_cfg = load_yaml("configs/personas.yaml")
     keyword_map = load_yaml("configs/keyword_map.yaml")
@@ -62,6 +65,26 @@ def main(config: str = typer.Option("configs/site.yaml", "--config"),
 
     trait_defs = _load_trait_defs(traits_cfg)
     personas = _load_personas(personas_cfg)
+    
+    # AI configuration
+    ai_config = site_cfg.get("ai", {})
+    use_ai = ai_config.get("enabled", False) and ai_config.get("model")
+    if use_ai:
+        # Initialize Ollama client with config
+        from src.ai.ollama_client import OllamaClient
+        ollama_model = ai_config.get("model", "llama3")
+        ollama_base_url = ai_config.get("base_url", "http://localhost:11434")
+        client = OllamaClient(base_url=ollama_base_url, model=ollama_model)
+        # Test connection
+        try:
+            if not client.is_available():
+                print("Warning: Ollama not available, falling back to template descriptions")
+                use_ai = False
+        except Exception:
+            print("Warning: Ollama connection failed, falling back to template descriptions")
+            use_ai = False
+    else:
+        client = None
 
     city = site_cfg["site"]["city"]
     areas = site_cfg["generation"]["areas"]
@@ -131,7 +154,7 @@ def main(config: str = typer.Option("configs/site.yaml", "--config"),
             area_hint = _area_from_keyword(kw, areas)
             shop_views = []
             for s in shops_with_details:  # Only use shops that will have detail pages
-                v = build_shop_view(s, persona, trait_defs)
+                v = build_shop_view(s, persona, trait_defs, keyword=kw, use_ai=use_ai)
                 if area_hint and s.area == area_hint:
                     v["persona_score"] = min(100.0, v["persona_score"] + 12.0)
                 v["href"] = shop_detail_url(persona.id, s.place_id)
@@ -182,7 +205,10 @@ def main(config: str = typer.Option("configs/site.yaml", "--config"),
         related_keywords_links = [{"href": keyword_page_url(persona.id, slugify(k)), "text": k} for k in manifest[:8]]
         
         for s in shops_with_details:
-            v = build_shop_view(s, persona, trait_defs)
+            # Find best matching keyword for this shop for AI enhancement
+            shop_keyword = find_best_keyword_for_shop(s, manifest, areas)
+            
+            v = build_shop_view(s, persona, trait_defs, keyword=shop_keyword, use_ai=use_ai)
             v["href"] = shop_detail_url(persona.id, s.place_id)
             # chips for detail: all known traits, capped
             chips = []
@@ -194,11 +220,46 @@ def main(config: str = typer.Option("configs/site.yaml", "--config"),
                     continue
                 chips.append({"label": td.label, "value": est.value, "confidence": est.confidence})
             chips = chips[:12]
+            
+            # Enhance menu item descriptions with AI if enabled (with keyword context)
+            menu_items = [item.model_dump() for item in s.menu]
+            if use_ai:
+                try:
+                    from src.ai.description_enhancer import enhance_menu_item_description_ai
+                    from src.schema.models import MenuItem
+                    for item_dict in menu_items:
+                        # Create MenuItem object for enhancement
+                        item_obj = MenuItem(**item_dict)
+                        enhanced_desc = enhance_menu_item_description_ai(
+                            item_obj,
+                            keyword=shop_keyword,  # Use best matching keyword
+                            persona=persona,
+                            fallback_description=item_dict.get("description")
+                        )
+                        item_dict["description"] = enhanced_desc
+                except Exception:
+                    # Fall back to original descriptions on error
+                    pass
+            
+            # Enhance shop descriptions with AI if enabled (with keyword context)
+            shop_descriptions = s.descriptions
+            if use_ai:
+                try:
+                    from src.ai.description_enhancer import enhance_shop_descriptions_ai
+                    shop_descriptions = enhance_shop_descriptions_ai(
+                        s,
+                        persona,
+                        keyword=shop_keyword,  # Use best matching keyword
+                        fallback_descriptions=s.descriptions
+                    )
+                except Exception:
+                    # Fall back to original descriptions on error
+                    pass
 
             html = detail_t.render(
                 site=site_cfg["site"],
                 persona=persona.model_dump(),
-                page={"title": f"{s.name} — {persona.title}", "h1": s.name, "generated_at":"2026-01-12", "primary_keyword":""},
+                page={"title": f"{s.name} — {persona.title}", "h1": s.name, "generated_at":"2026-01-12", "primary_keyword":shop_keyword or ""},
                 urls={"home": home_url(), "persona_hub": persona_hub_url(persona.id)},
                 labels=claims_cfg.get("labels", {}),
                 shop={
@@ -207,9 +268,10 @@ def main(config: str = typer.Option("configs/site.yaml", "--config"),
                     "price_band": s.price_band,
                     "truth_notes": s.truth_notes,
                     "chips": chips,
-                    "menu": [item.model_dump() for item in s.menu],
+                    "menu": menu_items,
                     "signature_dish": s.signature_dish,
-                    "descriptions": s.descriptions,
+                    "signature_dish_description": generate_signature_dish_description(persona) if s.signature_dish else None,
+                    "descriptions": shop_descriptions,
                 },
                 related_keywords=related_keywords_links,
             )

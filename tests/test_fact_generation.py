@@ -88,11 +88,22 @@ def test_modifier_specific_phrases_appear(config, taxonomy_config):
         shops_with_phrases = 0
         for shop in bamboo_shops[:5]:
             html = template.render(
-                shop=shop,
+                site={"name": "Test Site", "demo_mode": True},
+                shop={
+                    "name": shop.name,
+                    "area": shop.area,
+                    "price_band": shop.price_band,
+                    "truth_notes": shop.truth_notes,
+                    "chips": [],
+                    "menu": [item.model_dump() for item in shop.menu],
+                    "signature_dish": shop.signature_dish,
+                    "descriptions": shop.descriptions,
+                },
                 persona=persona.model_dump(),
                 page={"title": shop.name, "h1": shop.name},
                 labels={},
-                urls={}
+                urls={"home": "/", "persona_hub": "/personas/test"},
+                related_keywords=[]
             )
             
             # Check for bamboo-related phrases in descriptions
