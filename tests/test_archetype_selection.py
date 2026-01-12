@@ -36,8 +36,10 @@ def test_archetype_selection_deterministic(taxonomy, sample_shop_traits):
     )
     
     # Select archetype multiple times with same inputs
-    archetype1 = select_archetype(Random(42), taxonomy, sample_shop_traits, modifiers)
-    archetype2 = select_archetype(Random(42), taxonomy, sample_shop_traits, modifiers)
+    rng1 = Random(42)
+    rng2 = Random(42)
+    archetype1 = select_archetype(rng1, sample_shop_traits, modifiers, taxonomy)
+    archetype2 = select_archetype(rng2, sample_shop_traits, modifiers, taxonomy)
     
     assert archetype1 == archetype2, "Same inputs should always select same archetype"
 
@@ -65,9 +67,9 @@ def test_archetype_selection_based_on_traits(taxonomy):
         "cleanliness": 60
     }
     
-    rng = Random(42)
-    archetype_high_tourist = select_archetype(rng, taxonomy, high_tourist_traits, modifiers)
-    archetype_low_tourist = select_archetype(rng, taxonomy, low_tourist_traits, modifiers)
+        rng = Random(42)
+        archetype_high_tourist = select_archetype(rng, high_tourist_traits, modifiers, taxonomy)
+        archetype_low_tourist = select_archetype(rng, low_tourist_traits, modifiers, taxonomy)
     
     # Archetypes should be valid (not empty)
     assert archetype_high_tourist, "Should select an archetype for high tourist density"
@@ -93,9 +95,9 @@ def test_archetype_selection_based_on_modifiers(taxonomy, sample_shop_traits):
         signature_modifiers=[]
     )
     
-    rng = Random(42)
-    archetype_veg = select_archetype(rng, taxonomy, sample_shop_traits, vegetarian_modifiers)
-    archetype_meat = select_archetype(rng, taxonomy, sample_shop_traits, meat_modifiers)
+        rng = Random(42)
+        archetype_veg = select_archetype(rng, sample_shop_traits, vegetarian_modifiers, taxonomy)
+        archetype_meat = select_archetype(rng, sample_shop_traits, meat_modifiers, taxonomy)
     
     # Archetypes should be valid (not empty)
     assert archetype_veg, "Should select an archetype for vegetarian modifiers"
