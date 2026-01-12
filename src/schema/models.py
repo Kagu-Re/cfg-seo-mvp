@@ -132,6 +132,19 @@ class Shop(BaseModel):
     
     # Detailed descriptions (always structured)
     descriptions: ShopDescriptions = Field(default_factory=ShopDescriptions)
+    
+    @model_validator(mode='after')
+    def validate_signature_dish_in_menu(self):
+        """Validate that signature_dish exists in menu if set."""
+        if self.signature_dish and self.menu:
+            menu_names = [item.name for item in self.menu]
+            menu_ids = [item.id for item in self.menu]
+            if self.signature_dish not in menu_names and self.signature_dish not in menu_ids:
+                raise ValueError(
+                    f"signature_dish '{self.signature_dish}' must be a name or id of an item in menu. "
+                    f"Menu items: {menu_names[:3]}..."
+                )
+        return self
 
     @field_validator("price_band")
     @classmethod
