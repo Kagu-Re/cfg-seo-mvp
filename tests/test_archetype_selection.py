@@ -123,5 +123,5 @@ def test_archetype_selection_returns_valid_id(taxonomy, sample_shop_traits):
     
     # Check that archetype exists in taxonomy.menu_archetypes
     if hasattr(taxonomy, 'menu_archetypes') and taxonomy.menu_archetypes:
-        archetype_ids = [arch.get('id', '') for arch in taxonomy.menu_archetypes]
-        assert archetype_id in archetype_ids, f"Archetype ID '{archetype_id}' should exist in taxonomy"
+        # menu_archetypes is a dict, so check keys directly
+        assert archetype_id in taxonomy.menu_archetypes, f"Archetype ID '{archetype_id}' should exist in taxonomy"
