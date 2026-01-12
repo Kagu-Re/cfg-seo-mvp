@@ -274,15 +274,15 @@ Expand synthetic system realism by adding:
   - [x] Return signature_dish name/id
   - [x] Ensure signature_dish is in menu items list
 
-- [ ] C4.3: Validate signature dish [P2]
-  - [ ] Add validation: signature_dish must be in menu item IDs/names
-  - [ ] Handle edge case: empty menu (return None)
+- [x] C4.3: Validate signature dish [P2]
+  - [x] Add validation: signature_dish must be in menu item IDs/names
+  - [x] Handle edge case: empty menu (return None)
 
-- [ ] C4.4: Test signature dish selection [P2]
-  - [ ] Test preference for unique items
-  - [ ] Test fallback to common items
-  - [ ] Test signature exists in menu
-  - [ ] Test ≥95% shops have signature_dish
+- [x] C4.4: Test signature dish selection [P2]
+  - [x] Test preference for unique items
+  - [x] Test fallback to common items
+  - [x] Test signature exists in menu
+  - [x] Test ≥95% shops have signature_dish
 
 **Win condition**: signature_dish not null for ≥95% shops and always exists in menu IDs.
 
