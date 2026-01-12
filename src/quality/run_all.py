@@ -8,6 +8,7 @@ from src.quality.keywords import keyword_density, has_keyword_in_title_and_h1
 from src.quality.dedupe import shingles, jaccard
 from src.quality.html_extract import extract_text_excluding_menu
 from src.quality.shop_facts import check_all_shop_facts
+from src.quality.menu_similarity import check_all_menu_similarities
 
 app = typer.Typer(add_completion=False)
 
