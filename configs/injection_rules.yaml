@@ -1,0 +1,11 @@
+injection_rules:
+  # ONE primary keyword in title/H1.
+  primary_keyword:
+    max_per_page: 1
+    required_in: ["title", "h1"]
+  related_terms:
+    max_terms: 5
+  density:
+    max_keyword_density: 0.02
+  headings:
+    require_h2_sections: ["Why this fits", "Top picks", "How to order", "Watch-outs"]

@@ -1,0 +1,16 @@
+{% extends "base/layout.html" %}
+{% block content %}
+<section>
+  <h2>PERSONAS</h2>
+  <p>Choose your noodle hunting mode:</p>
+  <div class="persona-list">
+    {% for p in personas %}
+      <div class="persona-card">
+        <h3>{{ p.title }}</h3>
+        <p>{{ p.tagline }}</p>
+        <a href="{{ p.href }}">EXPLORE →</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+# Keywords are *persona-aligned* and expanded into long-tail combos via modifiers.
+# Keep them synthetic for MVP. Later you'll swap in real geo/terms.
+keywords:
+  modifiers:
+    areas: ["Old City", "Nimman", "Santitham", "Riverside", "Chang Phueak"]
+    time_of_day: ["breakfast", "lunch", "late-night"]
+    budget: ["cheap", "mid-range"]
+    constraints: ["cashless", "low spice", "light broth", "quick"]
+  expansion_rules:
+    # template strings used to create long-tail keywords
+    - "{primary} in {area}"
+    - "{primary} for {time_of_day}"
+    - "{budget} {primary} in {area}"
+    - "{primary} in {area} ({constraint})"

@@ -1,0 +1,31 @@
+{% import "base/macros.html" as ui %}
+<article class="shop-card">
+  <h3><a href="{{ shop.href }}">{{ shop.name|upper }}</a></h3>
+  <div class="shop-meta">
+    <span><strong>AREA:</strong> {{ shop.area }}</span>
+    <span><strong>PRICE:</strong> {{ shop.price_band }}</span>
+    <span><strong>SCORE:</strong> <span class="score-badge">{{ "%.0f"|format(shop.persona_score) }}/100</span></span>
+  </div>
+
+  <div>
+    {% for chip in shop.chips %}
+      {{ ui.trait_chip(chip.label, chip.value, chip.confidence, labels) }}
+    {% endfor %}
+  </div>
+
+  <div class="verdict">
+    <strong>VERDICT:</strong> {{ shop.verdict }}
+  </div>
+
+  <h4>HOW TO ORDER</h4>
+  <p>{{ shop.order_script }}</p>
+
+  <h4>WATCH-OUTS</h4>
+  <ul>
+    {% for w in shop.watch_outs %}
+      <li>{{ w }}</li>
+    {% endfor %}
+  </ul>
+
+  <p><small>Last verified: {{ shop.last_verified_at }}</small></p>
+</article>

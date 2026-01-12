@@ -1,0 +1,43 @@
+{% extends "base/layout.html" %}
+{% import "base/macros.html" as ui %}
+
+{% block content %}
+<section>
+  <h2>SHOP PROFILE (SYNTHETIC)</h2>
+  <div class="shop-meta">
+    <span><strong>AREA:</strong> {{ shop.area }}</span>
+    <span><strong>PRICE:</strong> {{ shop.price_band }}</span>
+  </div>
+  <p><strong>TRUTH NOTES:</strong> {{ shop.truth_notes }}</p>
+</section>
+
+<section>
+  <h2>TRAITS (ESTIMATES)</h2>
+  <div>
+    {% for chip in shop.chips %}
+      {{ ui.trait_chip(chip.label, chip.value, chip.confidence, labels) }}
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>EXPLORE MISSION</h2>
+  <p>Visit and submit a field report to increase confidence. (MVP: stub)</p>
+</section>
+
+{% if related_keywords %}
+<section>
+  <h2>MORE IN THIS PERSONA</h2>
+  <p>Explore other keyword pages for {{ persona.title }}:</p>
+  {{ ui.internal_links(related_keywords) }}
+</section>
+{% endif %}
+
+<section>
+  <h2>NAVIGATION</h2>
+  <div class="navigation-links">
+    <a href="{{ urls.persona_hub }}" class="nav-button">← BACK TO {{ persona.title|upper }} HUB</a>
+    <a href="{{ urls.home }}" class="nav-button">← BACK TO HOME</a>
+  </div>
+</section>
+{% endblock %}

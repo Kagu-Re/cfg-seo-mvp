@@ -1,0 +1,9 @@
+{% extends "base/layout.html" %}
+{% import "base/macros.html" as ui %}
+{% block content %}
+<section>
+  <h2>KEYWORD PAGES</h2>
+  <p>Pick a keyword intent page for this persona:</p>
+  {{ ui.internal_links(pages) }}
+</section>
+{% endblock %}

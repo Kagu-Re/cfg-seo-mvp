@@ -1,0 +1,258 @@
+{
+  "validation_date": "D:\\noodle_hunter",
+  "placeholder_issues": {
+    "configs\\site.yaml": [
+      {
+        "line": 4,
+        "pattern": "localhost",
+        "content": "base_url: \"http://localhost\"   # update in real deploy"
+      }
+    ]
+  },
+  "naming_conventions": {
+    "project_name": "noodle_hunter",
+    "project_display_name": "CFG SEO MVP",
+    "modules": [
+      "config.loader",
+      "config.__init__",
+      "pipeline.generate_pages",
+      "pipeline.keywords",
+      "pipeline.manifest",
+      "pipeline.__init__",
+      "quality.dedupe",
+      "quality.keywords",
+      "quality.run_all",
+      "quality.__init__",
+      "render.env",
+      "render.helpers",
+      "render.__init__",
+      "schema.models",
+      "schema.__init__",
+      "scoring.score",
+      "scoring.__init__",
+      "seo.sitemap",
+      "seo.urls",
+      "seo.__init__",
+      "synth.generate",
+      "synth.__init__"
+    ],
+    "classes": [
+      [
+        "schema.models",
+        "TraitDef"
+      ],
+      [
+        "schema.models",
+        "TraitEstimate"
+      ],
+      [
+        "schema.models",
+        "Persona"
+      ],
+      [
+        "schema.models",
+        "Shop"
+      ]
+    ],
+    "functions": [
+      [
+        "config.loader",
+        "load_yaml"
+      ],
+      [
+        "pipeline.generate_pages",
+        "_load_trait_defs"
+      ],
+      [
+        "pipeline.generate_pages",
+        "_load_personas"
+      ],
+      [
+        "pipeline.generate_pages",
+        "_tip_for_keyword"
+      ],
+      [
+        "pipeline.generate_pages",
+        "_area_from_keyword"
+      ],
+      [
+        "pipeline.generate_pages",
+        "main"
+      ],
+      [
+        "pipeline.keywords",
+        "build_keyword_manifest"
+      ],
+      [
+        "pipeline.manifest",
+        "write_manifest"
+      ],
+      [
+        "quality.dedupe",
+        "shingles"
+      ],
+      [
+        "quality.dedupe",
+        "jaccard"
+      ],
+      [
+        "quality.keywords",
+        "keyword_density"
+      ],
+      [
+        "quality.keywords",
+        "has_keyword_in_title_and_h1"
+      ],
+      [
+        "quality.run_all",
+        "main"
+      ],
+      [
+        "render.env",
+        "make_env"
+      ],
+      [
+        "render.helpers",
+        "confidence_label"
+      ],
+      [
+        "render.helpers",
+        "build_shop_view"
+      ],
+      [
+        "scoring.score",
+        "range_fit"
+      ],
+      [
+        "scoring.score",
+        "score_shop_for_persona"
+      ],
+      [
+        "seo.sitemap",
+        "build_sitemap"
+      ],
+      [
+        "seo.urls",
+        "slugify"
+      ],
+      [
+        "seo.urls",
+        "home_url"
+      ],
+      [
+        "seo.urls",
+        "persona_hub_url"
+      ],
+      [
+        "seo.urls",
+        "keyword_page_url"
+      ],
+      [
+        "seo.urls",
+        "shop_detail_url"
+      ],
+      [
+        "synth.generate",
+        "_mk_name"
+      ],
+      [
+        "synth.generate",
+        "_rand_hours"
+      ],
+      [
+        "synth.generate",
+        "_truth_traits"
+      ],
+      [
+        "synth.generate",
+        "_fuzzy_init_from_truth"
+      ],
+      [
+        "synth.generate",
+        "generate_shops"
+      ]
+    ],
+    "config_files": [
+      "claims_policy.yaml",
+      "injection_rules.yaml",
+      "keyword_map.yaml",
+      "personas.yaml",
+      "site.yaml",
+      "traits.yaml"
+    ],
+    "personas": [
+      {
+        "id": "nomad_focus",
+        "title": "Nomad Focus Mode"
+      },
+      {
+        "id": "athlete_recovery",
+        "title": "Athlete Recovery Mode"
+      },
+      {
+        "id": "budget_survival",
+        "title": "Budget Survival Mode"
+      },
+      {
+        "id": "local_explorer",
+        "title": "Local Explorer Mode"
+      }
+    ],
+    "traits": [
+      "speed_service",
+      "wait_time",
+      "ease_ordering",
+      "payment_cashless",
+      "price_value",
+      "noise_level",
+      "seat_comfort",
+      "cleanliness",
+      "english_support",
+      "tourist_density",
+      "protein_density",
+      "oiliness",
+      "spice_heat",
+      "digestive_safety",
+      "pet_tolerance",
+      "late_night"
+    ],
+    "areas": [
+      "Old City",
+      "Nimman",
+      "Santitham",
+      "Riverside",
+      "Chang Phueak"
+    ],
+    "url_patterns": [],
+    "template_files": [
+      "base\\layout.html",
+      "base\\macros.html",
+      "cards\\shop_card.html",
+      "feeds\\noodle_feed.html",
+      "pages\\home.html",
+      "pages\\persona_hub.html",
+      "pages\\shop_detail.html"
+    ]
+  },
+  "config_validation": {
+    "status": "ok",
+    "missing_files": [],
+    "structure_issues": [],
+    "found_files": [
+      "configs/site.yaml",
+      "configs/personas.yaml",
+      "configs/traits.yaml",
+      "configs/keyword_map.yaml",
+      "configs/injection_rules.yaml",
+      "configs/claims_policy.yaml"
+    ]
+  },
+  "summary": {
+    "placeholder_count": 1,
+    "total_personas": 4,
+    "total_traits": 16,
+    "total_modules": 22,
+    "total_classes": 4,
+    "total_functions": 29
+  }
+}
