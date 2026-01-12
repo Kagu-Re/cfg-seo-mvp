@@ -80,6 +80,18 @@ broths:
       label: "Vegetable Broth"
       common: false
       modifiers: ["light", "herbal", "clear"]
+    - id: "soy"
+      label: "Soy Broth"
+      common: false
+      modifiers: ["savory", "umami", "rich"]
+    - id: "coconut_creamy"
+      label: "Coconut/Creamy Broth"
+      common: false
+      modifiers: ["creamy", "coconut", "rich", "smooth"]
+    - id: "spicy_mala"
+      label: "Spicy Mala Broth"
+      common: false
+      modifiers: ["spicy", "numbing", "aromatic", "bold"]
 
 toppings:
   categories:
