@@ -41,6 +41,30 @@ def load_taxonomy(config: Dict) -> Taxonomy:
         uniqueness=config.get("uniqueness", {})
     )
 
+def _match_name_patterns(shop_name: str, patterns: Dict[str, Dict]) -> str:
+    """
+    Helper function to match shop name against pattern keys deterministically.
+    
+    Args:
+        shop_name: Shop name to extract theme from
+        patterns: Dict of pattern names to pattern data (from taxonomy.shop_modifiers)
+    
+    Returns:
+        Pattern name (e.g., "Bamboo") or empty string if no match
+    """
+    # Tokenize shop name (split by space, remove '#', numbers, etc.)
+    tokens = shop_name.split()
+    cleaned_tokens = [t.strip('#').rstrip('0123456789').strip() for t in tokens]
+    
+    # Match tokens against pattern keys (sorted for determinism)
+    pattern_keys = sorted(patterns.keys())
+    for token in cleaned_tokens:
+        for pattern_key in pattern_keys:
+            if pattern_key.lower() in token.lower() or token.lower() in pattern_key.lower():
+                return pattern_key
+    
+    return ""  # No match found
+
 def extract_name_theme(shop_name: str, patterns: Optional[Dict[str, Dict]] = None) -> str:
     """
     Extract theme from shop name deterministically (e.g., 'Bamboo Cart #9' -> 'Bamboo').
@@ -52,20 +76,15 @@ def extract_name_theme(shop_name: str, patterns: Optional[Dict[str, Dict]] = Non
     Returns:
         Pattern name (e.g., "Bamboo") or "Bamboo" as default fallback
     """
-    # Tokenize shop name (split by space, remove '#', numbers, etc.)
-    tokens = shop_name.split()
-    cleaned_tokens = [t.strip('#').rstrip('0123456789').strip() for t in tokens]
-    
-    # If patterns dict provided, use it for matching
+    # If patterns dict provided, use helper function for matching
     if patterns:
-        # Match tokens against pattern keys (sorted for determinism)
-        pattern_keys = sorted(patterns.keys())
-        for token in cleaned_tokens:
-            for pattern_key in pattern_keys:
-                if pattern_key.lower() in token.lower() or token.lower() in pattern_key.lower():
-                    return pattern_key
+        match = _match_name_patterns(shop_name, patterns)
+        if match:
+            return match
     
     # Fallback: hardcoded pattern list (for backward compatibility)
+    tokens = shop_name.split()
+    cleaned_tokens = [t.strip('#').rstrip('0123456789').strip() for t in tokens]
     fallback_patterns = ["Bamboo", "Neon", "River", "Golden", "Swift", 
                          "Lantern", "Copper", "Misty", "Quiet", "Hidden",
                          "Cart", "Temple", "Dock"]
