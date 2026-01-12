@@ -1,0 +1,24 @@
+{% extends "base/layout.html" %}
+{% import "base/macros.html" as ui %}
+
+{% block content %}
+<section>
+  <h2>Shop profile (synthetic)</h2>
+  <p><b>Area:</b> {{ shop.area }} · <b>Price:</b> {{ shop.price_band }}</p>
+  <p><b>Truth notes:</b> {{ shop.truth_notes }}</p>
+</section>
+
+<section>
+  <h2>Traits (estimates)</h2>
+  <p>
+    {% for chip in shop.chips %}
+      {{ ui.trait_chip(chip.label, chip.value, chip.confidence, labels) }}
+    {% endfor %}
+  </p>
+</section>
+
+<section>
+  <h2>Explore Mission</h2>
+  <p>Visit and submit a field report to increase confidence. (MVP: stub)</p>
+</section>
+{% endblock %}

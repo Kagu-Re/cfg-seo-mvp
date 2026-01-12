@@ -1,0 +1,9 @@
+---
+description: core repo rules for cfg seo mvp (always include)
+globs:
+  - "**/*"
+---
+- This repo generates synthetic, persona-driven SEO content.
+- MVP uses synthetic data only. Never introduce real business names, addresses, or phone numbers.
+- Prefer deterministic logic over LLM calls. Keep modules small and testable.
+- Respect stage gates in docs/STAGES.md. Do not implement later stages early.

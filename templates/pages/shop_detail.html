@@ -8,8 +8,104 @@
     <span><strong>AREA:</strong> {{ shop.area }}</span>
     <span><strong>PRICE:</strong> {{ shop.price_band }}</span>
   </div>
-  <p><strong>TRUTH NOTES:</strong> {{ shop.truth_notes }}</p>
+  <p><strong>NOTES:</strong> {{ shop.truth_notes }}</p>
 </section>
+
+{% if shop.descriptions %}
+<section>
+  <h2>SHOP DETAILS</h2>
+  {% if shop.descriptions.front and shop.descriptions.front|length > 0 %}
+  <div class="description-block">
+    <h4>FRONT</h4>
+    <ul class="description-components">
+      {% for comp in shop.descriptions.front %}
+      <li>{{ comp.text|capitalize }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if shop.descriptions.interior and shop.descriptions.interior|length > 0 %}
+  <div class="description-block">
+    <h4>INTERIOR</h4>
+    <ul class="description-components">
+      {% for comp in shop.descriptions.interior %}
+      <li>{{ comp.text|capitalize }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if shop.descriptions.kitchen and shop.descriptions.kitchen|length > 0 %}
+  <div class="description-block">
+    <h4>KITCHEN</h4>
+    <ul class="description-components">
+      {% for comp in shop.descriptions.kitchen %}
+      <li>{{ comp.text|capitalize }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if shop.descriptions.ingredients and shop.descriptions.ingredients|length > 0 %}
+  <div class="description-block">
+    <h4>INGREDIENTS</h4>
+    <ul class="description-components">
+      {% for comp in shop.descriptions.ingredients %}
+      <li>{{ comp.text|capitalize }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if shop.signature_dish %}
+<section>
+  <h2>SIGNATURE DISH</h2>
+  <div class="signature-dish-box">
+    <p><strong>{{ shop.signature_dish }}</strong> - This shop's unique specialty.</p>
+  </div>
+</section>
+{% endif %}
+
+{% if shop.menu %}
+<section>
+  <h2>MENU</h2>
+  <div class="menu-grid">
+    {% for item in shop.menu %}
+      <div class="menu-item {% if item.is_unique %}menu-item-unique{% endif %}">
+        <h4>{{ item.name }}</h4>
+        <p class="menu-description">{{ item.description }}</p>
+        <div class="menu-tags">
+          <span class="tag">{{ item.protein|replace('_', ' ')|title }}</span>
+          <span class="tag">{{ item.noodle|replace('_', ' ')|title }}</span>
+          <span class="tag">{{ item.broth|replace('_', ' ')|title }}</span>
+          {% if item.is_unique %}
+            <span class="tag tag-unique">SHOP SPECIALTY</span>
+          {% endif %}
+        </div>
+        <p class="menu-price">{{ item.price_range }}</p>
+        {% if item.ingredient_weights and item.ingredient_weights|length > 0 %}
+        <div class="menu-ingredients">
+          <span class="ingredients-label">Ingredients:</span>
+          <div class="ingredients-list">
+            {% for ing in item.ingredient_weights %}
+            <span class="ingredient-item">{{ ing.label|title }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        {% if item.nutrition %}
+        <div class="menu-nutrition">
+          <span class="nutrition-label">Nutrition (per serving):</span>
+          <span class="nutrition-value">P: {{ item.nutrition.protein_g|int }}g</span>
+          <span class="nutrition-value">C: {{ item.nutrition.carbs_g|int }}g</span>
+          <span class="nutrition-value">F: {{ item.nutrition.fat_g|int }}g</span>
+        </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 
 <section>
   <h2>TRAITS (ESTIMATES)</h2>

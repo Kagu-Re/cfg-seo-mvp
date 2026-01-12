@@ -1,0 +1,71 @@
+# Base ingredient costs (per 100g) in THB
+ingredient_costs:
+  proteins:
+    pork: 45.0
+    beef: 80.0
+    chicken: 50.0
+    fish: 60.0
+    seafood: 120.0
+    vegetarian: 25.0
+    vegan: 20.0
+  
+  noodles:
+    rice_noodle: 15.0
+    egg_noodle: 18.0
+    wheat_noodle: 20.0
+    sweet_potato: 25.0
+    mung_bean: 30.0
+    vegetable_noodle: 35.0
+  
+  broths:
+    clear_chicken: 8.0
+    pork_bone: 10.0
+    beef_bone: 12.0
+    tom_yum: 15.0
+    vegetable: 6.0
+
+# Standard portions (grams netto per dish)
+standard_portions:
+  protein: 100  # base protein portion in grams
+  noodle: 150   # base noodle portion in grams
+  broth: 400    # base broth portion in grams (liquid)
+
+# Nutritional values per 100g (protein, carbs, fat in grams)
+nutrition_per_100g:
+  proteins:
+    pork: {protein: 27.0, carbs: 0.0, fat: 14.0}
+    beef: {protein: 26.0, carbs: 0.0, fat: 15.0}
+    chicken: {protein: 31.0, carbs: 0.0, fat: 3.6}
+    fish: {protein: 22.0, carbs: 0.0, fat: 5.0}
+    seafood: {protein: 20.0, carbs: 0.5, fat: 1.5}
+    vegetarian: {protein: 15.0, carbs: 3.0, fat: 8.0}
+    vegan: {protein: 12.0, carbs: 5.0, fat: 6.0}
+  
+  noodles:
+    rice_noodle: {protein: 1.8, carbs: 27.0, fat: 0.2}
+    egg_noodle: {protein: 4.2, carbs: 25.0, fat: 1.1}
+    wheat_noodle: {protein: 4.5, carbs: 23.0, fat: 1.2}
+    sweet_potato: {protein: 0.8, carbs: 20.0, fat: 0.1}
+    mung_bean: {protein: 0.6, carbs: 19.0, fat: 0.1}
+    vegetable_noodle: {protein: 1.0, carbs: 4.0, fat: 0.2}
+  
+  broths:
+    clear_chicken: {protein: 2.0, carbs: 0.5, fat: 1.0}
+    pork_bone: {protein: 3.5, carbs: 0.2, fat: 8.0}
+    beef_bone: {protein: 4.0, carbs: 0.3, fat: 9.0}
+    tom_yum: {protein: 1.5, carbs: 2.0, fat: 2.0}
+    vegetable: {protein: 0.8, carbs: 1.5, fat: 0.3}
+
+# Shop markup multipliers by price band
+shop_markups:
+  "$": 2.5   # 250% markup (2.5x cost)
+  "$$": 3.0  # 300% markup (3.0x cost)
+  "$$$": 3.5 # 350% markup (3.5x cost)
+
+# Protein density modifier (affects protein portion based on shop trait)
+protein_density_modifier:
+  # protein_density trait (0-100) -> multiplier for protein portion
+  # formula: base_portion * (0.7 + (trait_value / 100) * 0.6)
+  # This gives range: 0.7x to 1.3x base portion
+  min_multiplier: 0.7
+  max_multiplier: 1.3

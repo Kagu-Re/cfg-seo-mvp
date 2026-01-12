@@ -1,0 +1,8 @@
+---
+description: config-first behavior and no hardcoded keywords
+globs:
+  - "configs/**/*.yaml"
+  - "src/config/**/*.py"
+---
+- Never hardcode persona keywords or trait names in code. Add them to configs/*.yaml.
+- Keep configs documented in docs/CONFIGS.md.

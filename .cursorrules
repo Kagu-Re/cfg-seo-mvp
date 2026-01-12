@@ -1,0 +1,140 @@
+# .cursorrules — Curated Feed Generator (CFG) / SEO Factory MVP
+# Purpose: keep the repo lead, enforce stage gates, and prevent scope drift.
+# Scope: synthetic data -> persona keyword pages -> static output -> lint + sitemap.
+# Non-goal (MVP): scraping, real place data, production auth, payments, ML/LLM dependencies.
+
+## 0) Operating mode (always)
+- Before writing code: output a short PLAN with (a) stage target, (b) files to change, (c) tests to add/run, (d) win condition.
+- Make the smallest change that moves the current stage forward.
+- Prefer deterministic code over AI/LLM calls. Do not introduce external APIs.
+- No background tasks, no async complexity unless required.
+- Keep functions small, typed, and testable.
+
+## 1) Stage gates (hard rule)
+Do NOT implement a later stage until the prior stage win conditions pass.
+
+Stage 0 — Persona keyword system (configs)
+  Files: configs/personas.yaml, configs/keyword_map.yaml, configs/injection_rules.yaml
+  Win: keyword manifest generator produces 100+ long-tail combos/persona.
+
+Stage 1 — Canon + trait schema
+  Files: configs/traits.yaml, src/schema/*.py, tests/test_schema.py
+  Win: schema validation passes for 100% entities.
+
+Stage 2 — Templates (Jinja)
+  Files: templates/**, src/render/*.py, tests/test_templates.py
+  Win: render 50 pages with 0 missing vars and no empty required sections.
+
+Stage 3 — Synthetic data generator (truth -> fuzzy)
+  Files: src/synth/*, data/synth/*.json, tests/test_synth.py
+  Win: generate 200+ fictional shops; fuzzy init hides 20–40% traits; distributions non-uniform.
+
+Stage 4 — Content generation pipeline (keyword -> page)
+  Files: src/pipeline/generate_pages.py, src/pipeline/manifest.py
+  Win: generate N pages (default 200) + page_manifest.json/csv.
+
+Stage 5 — SEO structure (URLs, sitemap, crawl)
+  Files: src/seo/sitemap.py, src/seo/urls.py, output/sitemap.xml
+  Win: all pages reachable <=3 clicks from hub; sitemap validates.
+
+Stage 6 — Quality gates (lint + dedupe + claims policy)
+  Files: src/quality/*.py, tests/test_quality.py
+  Win: <2% pages fail lint; <5% near-duplicates; claims policy respected.
+
+Stage 7 — Data source swap plan (synthetic -> real later)
+  Files: docs/DATA_SOURCES.md, src/import/*
+  Win: pipeline can accept new data source without template rewrites.
+
+If unsure which stage you're in: assume the earliest unfinished stage.
+
+## 2) Repo structure (enforced)
+- configs/            # YAML configs (personas, traits, keyword maps, injection rules)
+- templates/          # Jinja templates + macros
+- src/
+  - schema/           # Pydantic/dataclasses + validators
+  - synth/            # synthetic generator + noisy field report simulator (optional)
+  - scoring/          # persona scoring (pure functions)
+  - render/           # Jinja environment + render helpers
+  - pipeline/         # page build pipeline + manifest
+  - seo/              # url routing, sitemap, robots
+  - quality/          # lint, dedupe, keyword checks, claims policy checks
+- data/
+  - synth/            # generated synthetic seed datasets (json)
+- output/             # generated site output (static pages + sitemap)
+- docs/               # decisions, stages, data policy
+- tests/              # pytest
+
+Do not scatter logic into notebooks. Keep scripts in src/ with CLI entrypoints.
+
+## 3) Data policy (critical)
+- Synthetic data ONLY for MVP.
+- Do NOT use real business names, real addresses, real phone numbers.
+- Fictional but plausible. Never generate “reviews” of real places.
+- Every content piece must display "synthetic/demo" flag (configurable) in footer.
+
+## 4) Persona + keyword rules (SEO-safe)
+- Each persona has:
+  - primary keywords (20–50)
+  - modifiers (area, time, budget, constraints)
+  - synonyms (EN only in MVP; add TH later)
+- Keyword injection rules:
+  - Exactly ONE primary keyword in: <title> OR H1 (prefer both with close variant).
+  - Related terms: 2–5 max, spread naturally across headings/body.
+  - No keyword stuffing: if a keyword appears > 2% of body tokens, fail lint.
+- Output must remain readable as human content. Prioritize clarity over density.
+
+## 5) Claims policy (confidence-aware language)
+Templates MUST NOT assert traits if confidence is low.
+Use thresholds from configs/claims_policy.yaml:
+- confidence >= assert_threshold: allow strong claim ("Quiet", "Fast", etc.)
+- confidence >= hint_threshold: allow hedged claim ("Likely calm at 11am")
+- otherwise: omit claim OR show as "Needs verification" (and tag as mission target)
+
+Every card must include: last_verified_at and confidence label per key trait.
+
+## 6) Deterministic scoring (no AI)
+- Persona ranking is numeric: weights × fit × confidence.
+- Hard filters (optional) exclude items (e.g., noise too high for Nomad mode).
+- Scoring module must be pure functions with unit tests.
+
+## 7) Rendering + templates (Jinja)
+- Use Jinja macros for reusable UI blocks:
+  - trait_chip(label, value, confidence)
+  - confidence_badge(conf)
+  - internal_links(list_of_urls)
+- Templates should be able to render to HTML OR Markdown (choose one first, then add the other).
+
+## 8) Quality gates (required in Stage 6)
+Implement these checks:
+- Schema validation for all entities
+- Template render: no missing vars, no empty required blocks
+- Keyword rules: title/H1 presence + no stuffing
+- Dedupe: shingle similarity (or simhash) — fail if near-duplicate > threshold
+- Claims policy audit: assert/hint/hide compliance
+
+Do not silently skip failures. Fail fast with actionable error output.
+
+## 9) CLI + reproducibility
+- Provide one command to generate the site:
+  - python -m src.pipeline.generate_pages --config configs/site.yaml --out output/
+- Provide one command to run quality gates:
+  - python -m src.quality.run_all --in output/ --manifest output/page_manifest.json
+- Provide tests with pytest (mandatory). Add minimal CI-friendly runtime.
+
+## 10) Documentation requirements
+Any time you add:
+- a new config file -> document it in docs/CONFIGS.md
+- a new stage behavior -> update docs/STAGES.md (win conditions + commands)
+- a new quality check -> update docs/QUALITY_GATES.md
+
+## 11) Coding standards
+- Python: type hints, dataclasses or pydantic, no global mutable state.
+- Keep IO at the edges. Core logic pure + testable.
+- Never hardcode city/persona keywords in code — only in configs/ .
+
+## 12) Output expectations from Cursor
+When proposing changes, always include:
+- file list
+- why it’s needed for the current stage
+- how to test it locally
+- the win condition it satisfies

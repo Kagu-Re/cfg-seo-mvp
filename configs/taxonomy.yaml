@@ -1,0 +1,338 @@
+# Taxonomy definitions for shops and menus
+
+proteins:
+  categories:
+    - id: "pork"
+      label: "Pork"
+      common: true
+      variants: ["pork shoulder", "pork belly", "ground pork", "pork meatballs"]
+    - id: "beef"
+      label: "Beef"
+      common: true
+      variants: ["beef brisket", "beef slices", "beef meatballs", "beef tendon"]
+    - id: "chicken"
+      label: "Chicken"
+      common: true
+      variants: ["chicken breast", "chicken thigh", "shredded chicken", "chicken meatballs"]
+    - id: "fish"
+      label: "Fish"
+      common: true
+      variants: ["fish balls", "fish slices", "mackerel", "tilapia"]
+    - id: "seafood"
+      label: "Seafood"
+      common: true
+      variants: ["shrimp", "squid", "crab", "mussels", "scallops"]
+    - id: "vegetarian"
+      label: "Vegetarian"
+      common: false
+      variants: ["tofu", "mushrooms", "egg", "vegetarian meatballs"]
+    - id: "vegan"
+      label: "Vegan"
+      common: false
+      variants: ["tofu", "mushrooms", "tempeh", "jackfruit"]
+
+noodles:
+  categories:
+    - id: "rice_noodle"
+      label: "Rice Noodle"
+      common: true
+      variants: ["thin rice noodle", "wide rice noodle", "vermicelli"]
+    - id: "egg_noodle"
+      label: "Egg Noodle"
+      common: true
+      variants: ["thin egg noodle", "wide egg noodle", "yellow noodle"]
+    - id: "wheat_noodle"
+      label: "Wheat Noodle"
+      common: true
+      variants: ["udon", "ramen-style", "hand-pulled"]
+    - id: "sweet_potato"
+      label: "Sweet Potato Noodle"
+      common: false
+      variants: ["glass noodle", "sweet potato vermicelli"]
+    - id: "mung_bean"
+      label: "Mung Bean Noodle"
+      common: false
+      variants: ["glass noodle", "cellophane noodle"]
+    - id: "vegetable_noodle"
+      label: "Vegetable Noodle"
+      common: false
+      variants: ["zucchini noodle", "carrot noodle", "konjac noodle"]
+
+broths:
+  base_types:
+    - id: "clear_chicken"
+      label: "Clear Chicken Broth"
+      common: true
+      modifiers: ["light", "aromatic", "herbal"]
+    - id: "pork_bone"
+      label: "Pork Bone Broth"
+      common: true
+      modifiers: ["rich", "milky", "creamy"]
+    - id: "beef_bone"
+      label: "Beef Bone Broth"
+      common: true
+      modifiers: ["deep", "robust", "hearty"]
+    - id: "tom_yum"
+      label: "Tom Yum"
+      common: false
+      modifiers: ["spicy", "sour", "aromatic"]
+    - id: "vegetable"
+      label: "Vegetable Broth"
+      common: false
+      modifiers: ["light", "herbal", "clear"]
+
+shop_modifiers:
+  # Unique traits that shops can have based on name patterns
+  name_patterns:
+    "Bamboo":
+      themes: ["eco-friendly", "traditional", "bamboo decor"]
+      specialties: ["light broths", "vegetarian options"]
+    "Neon":
+      themes: ["modern", "vibrant", "late-night"]
+      specialties: ["bold flavors", "quick service"]
+    "River":
+      themes: ["riverside", "scenic", "calm"]
+      specialties: ["fresh ingredients", "peaceful atmosphere"]
+    "Golden":
+      themes: ["premium", "traditional", "heritage"]
+      specialties: ["rich broths", "premium cuts"]
+    "Swift":
+      themes: ["fast", "efficient", "modern"]
+      specialties: ["quick service", "streamlined menu"]
+    "Lantern":
+      themes: ["cozy", "warm", "evening"]
+      specialties: ["comfort food", "late hours"]
+    "Copper":
+      themes: ["industrial", "modern", "urban"]
+      specialties: ["innovative", "fusion"]
+    "Misty":
+      themes: ["mysterious", "hidden gem", "local"]
+      specialties: ["authentic", "traditional recipes"]
+    "Quiet":
+      themes: ["peaceful", "work-friendly", "calm"]
+      specialties: ["light broths", "quick service"]
+    "Hidden":
+      themes: ["local secret", "off-beat", "authentic"]
+      specialties: ["traditional", "family recipes"]
+
+menu_structure:
+  common_items: 8  # 80% of menu
+  unique_items: 2  # 20% of menu
+  total_items: 10
+
+uniqueness:
+  min_similarity_threshold: 0.85  # Fail if >85% similar
+  description_variations: 50  # Pool of description templates
+  ingredient_combinations: 100  # Pool of ingredient combos
+
+# Shop description taxonomy - structured components for front, interior, kitchen, ingredients
+shop_descriptions:
+  front:
+    appearance:
+      - id: "spotless_storefront"
+        label: "Spotless storefront"
+        variants: ["pristine facade", "gleaming entrance", "well-maintained storefront"]
+        trait_range: [80, 100]  # cleanliness
+      - id: "clean_storefront"
+        label: "Clean storefront"
+        variants: ["tidy entrance", "neat facade", "well-kept storefront"]
+        trait_range: [60, 80]
+      - id: "simple_storefront"
+        label: "Simple storefront"
+        variants: ["unassuming entrance", "standard facade", "modest storefront"]
+        trait_range: [40, 60]
+      - id: "humble_storefront"
+        label: "Humble storefront"
+        variants: ["worn entrance", "aged facade", "lived-in storefront"]
+        trait_range: [20, 40]
+      - id: "rustic_storefront"
+        label: "Rustic storefront"
+        variants: ["simple entrance", "minimal facade", "no-frills storefront"]
+        trait_range: [0, 20]
+    location:
+      - id: "busy_street"
+        label: "Busy street"
+        variants: ["popular area", "well-trafficked location", "bustling street"]
+        trait_range: [80, 100]  # tourist_density
+      - id: "accessible_location"
+        label: "Accessible location"
+        variants: ["moderate foot traffic", "convenient location", "accessible area"]
+        trait_range: [60, 80]
+      - id: "neighborhood_location"
+        label: "Neighborhood location"
+        variants: ["local area", "residential location", "community spot"]
+        trait_range: [40, 60]
+      - id: "quiet_street"
+        label: "Quiet street"
+        variants: ["off the main path", "peaceful location", "tranquil area"]
+        trait_range: [20, 40]
+      - id: "hidden_location"
+        label: "Hidden location"
+        variants: ["off-beat area", "local secret", "hidden gem location"]
+        trait_range: [0, 20]
+  
+  interior:
+    cleanliness:
+      - id: "spotless"
+        label: "Spotless"
+        variants: ["immaculate", "pristine", "gleaming"]
+        trait_range: [80, 100]
+      - id: "clean"
+        label: "Clean"
+        variants: ["well-maintained", "tidy", "neat"]
+        trait_range: [60, 80]
+      - id: "organized"
+        label: "Organized"
+        variants: ["neat", "standard", "functional"]
+        trait_range: [40, 60]
+      - id: "lived_in"
+        label: "Lived-in"
+        variants: ["functional", "humble", "authentic"]
+        trait_range: [20, 40]
+      - id: "rustic"
+        label: "Rustic"
+        variants: ["authentic", "no-frills", "simple"]
+        trait_range: [0, 20]
+    seating:
+      - id: "comfortable_seating"
+        label: "Comfortable seating"
+        variants: ["spacious seating", "well-appointed seating", "comfortable chairs"]
+        trait_range: [80, 100]  # seat_comfort
+      - id: "adequate_seating"
+        label: "Adequate seating"
+        variants: ["decent seating", "standard seating", "functional chairs"]
+        trait_range: [60, 80]
+      - id: "basic_seating"
+        label: "Basic seating"
+        variants: ["simple seating", "functional seating", "basic chairs"]
+        trait_range: [40, 60]
+      - id: "compact_seating"
+        label: "Compact seating"
+        variants: ["minimal seating", "tight seating", "cozy space"]
+        trait_range: [20, 40]
+      - id: "limited_seating"
+        label: "Limited seating"
+        variants: ["standing room", "counter-only", "minimal space"]
+        trait_range: [0, 20]
+    atmosphere:
+      - id: "lively_atmosphere"
+        label: "Lively atmosphere"
+        variants: ["bustling interior", "energetic space", "vibrant environment"]
+        trait_range: [80, 100]  # noise_level (inverted)
+      - id: "active_atmosphere"
+        label: "Active atmosphere"
+        variants: ["busy interior", "animated space", "dynamic environment"]
+        trait_range: [60, 80]
+      - id: "moderate_atmosphere"
+        label: "Moderate atmosphere"
+        variants: ["standard atmosphere", "balanced environment", "neutral space"]
+        trait_range: [40, 60]
+      - id: "calm_atmosphere"
+        label: "Calm atmosphere"
+        variants: ["peaceful interior", "quiet space", "serene environment"]
+        trait_range: [20, 40]
+      - id: "serene_atmosphere"
+        label: "Serene atmosphere"
+        variants: ["very quiet", "peaceful environment", "tranquil space"]
+        trait_range: [0, 20]
+  
+  kitchen:
+    condition:
+      - id: "spotless_kitchen"
+        label: "Spotless kitchen"
+        variants: ["pristine prep area", "immaculate cooking space", "gleaming kitchen"]
+        trait_range: [80, 100]  # cleanliness
+      - id: "clean_kitchen"
+        label: "Clean kitchen"
+        variants: ["well-maintained prep area", "tidy kitchen", "organized space"]
+        trait_range: [60, 80]
+      - id: "organized_kitchen"
+        label: "Organized kitchen"
+        variants: ["standard prep area", "functional kitchen", "efficient space"]
+        trait_range: [40, 60]
+      - id: "functional_kitchen"
+        label: "Functional kitchen"
+        variants: ["efficient prep area", "practical kitchen", "workable space"]
+        trait_range: [20, 40]
+      - id: "simple_kitchen"
+        label: "Simple kitchen"
+        variants: ["no-frills kitchen", "basic prep area", "minimal setup"]
+        trait_range: [0, 20]
+    efficiency:
+      - id: "highly_efficient"
+        label: "Highly efficient"
+        variants: ["streamlined", "rapid service", "fast-paced"]
+        trait_range: [80, 100]  # speed_service
+      - id: "efficient"
+        label: "Efficient"
+        variants: ["well-organized", "smooth workflow", "quick service"]
+        trait_range: [60, 80]
+      - id: "standard_efficiency"
+        label: "Standard efficiency"
+        variants: ["organized", "routine", "consistent"]
+        trait_range: [40, 60]
+      - id: "deliberate_pace"
+        label: "Deliberate pace"
+        variants: ["careful preparation", "methodical", "thoughtful"]
+        trait_range: [20, 40]
+      - id: "methodical_approach"
+        label: "Methodical approach"
+        variants: ["careful cooking", "precise preparation", "measured pace"]
+        trait_range: [0, 20]
+  
+  ingredients:
+    quality:
+      - id: "premium_ingredients"
+        label: "Premium ingredients"
+        variants: ["high-quality selections", "premium cuts", "top-tier ingredients"]
+        price_band: ["$$$"]
+      - id: "quality_ingredients"
+        label: "Quality ingredients"
+        variants: ["fresh selections", "good quality", "select ingredients"]
+        price_band: ["$$"]
+      - id: "standard_ingredients"
+        label: "Standard ingredients"
+        variants: ["local ingredients", "fresh basics", "daily ingredients"]
+        price_band: ["$"]
+    portions:
+      - id: "generous_portions"
+        label: "Generous portions"
+        variants: ["protein-rich", "substantial servings", "hearty portions"]
+        trait_range: [80, 100]  # protein_density
+      - id: "good_portions"
+        label: "Good portions"
+        variants: ["adequate protein", "decent servings", "satisfying portions"]
+        trait_range: [60, 80]
+      - id: "standard_portions"
+        label: "Standard portions"
+        variants: ["balanced", "moderate servings", "regular portions"]
+        trait_range: [40, 60]
+      - id: "modest_portions"
+        label: "Modest portions"
+        variants: ["lighter servings", "moderate amounts", "reasonable portions"]
+        trait_range: [20, 40]
+      - id: "light_portions"
+        label: "Light portions"
+        variants: ["minimal protein", "lighter servings", "modest amounts"]
+        trait_range: [0, 20]
+    preparation:
+      - id: "rich_preparation"
+        label: "Rich preparation"
+        variants: ["more indulgent", "full-bodied", "hearty style"]
+        trait_range: [80, 100]  # oiliness
+      - id: "moderate_preparation"
+        label: "Moderate preparation"
+        variants: ["moderately rich", "balanced style", "satisfying"]
+        trait_range: [60, 80]
+      - id: "balanced_preparation"
+        label: "Balanced preparation"
+        variants: ["balanced", "standard style", "moderate"]
+        trait_range: [40, 60]
+      - id: "light_preparation"
+        label: "Light preparation"
+        variants: ["less oily", "lighter style", "clean"]
+        trait_range: [20, 40]
+      - id: "very_light_preparation"
+        label: "Very light preparation"
+        variants: ["very light", "minimal oil", "clean style"]
+        trait_range: [0, 20]

@@ -1,0 +1,11 @@
+---
+description: python conventions and structure for this repo
+globs:
+  - "src/**/*.py"
+  - "tests/**/*.py"
+---
+- Use type hints everywhere.
+- Keep core logic pure (no IO) and testable.
+- Prefer pydantic models for schema validation and dataclasses for internal lightweight structs.
+- No global mutable state. Put config in configs/*.yaml.
+- Add/adjust tests with any code change.

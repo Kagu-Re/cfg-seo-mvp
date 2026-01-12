@@ -1,8 +1,11 @@
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Set
 from random import Random
-from src.schema.models import Shop, TraitEstimate
+from src.schema.models import Shop, TraitEstimate, ShopModifiers
+from src.synth.menu_generator import load_taxonomy, generate_shop_menu, extract_name_theme
+from src.synth.descriptions import generate_shop_descriptions
+from src.config.loader import load_yaml
 
 ADJ = ["Golden", "Quiet", "Swift", "Lantern", "River", "Bamboo", "Neon", "Hidden", "Copper", "Misty"]
 NOUN = ["Bowl", "Noodle", "Broth", "Kitchen", "Corner", "Stand", "House", "Lab", "Cart", "Workshop"]
@@ -51,9 +54,48 @@ def _fuzzy_init_from_truth(rng: Random, truth: Dict[str, int]) -> Dict[str, Trai
         traits[k] = TraitEstimate(value=max(0, min(100, noisy)), confidence=conf, evidence_count=rng.randint(0, 2))
     return traits
 
+def _generate_unique_notes(rng: Random, shop_name: str, modifiers: ShopModifiers) -> str:
+    """Generate unique truth notes based on shop theme."""
+    themes = modifiers.themes
+    specialties = modifiers.specialties
+    
+    if themes and specialties:
+        theme_str = ", ".join(themes[:2])
+        specialty_str = specialties[0] if specialties else "quality"
+        return f"{theme_str.capitalize()} atmosphere. Known for {specialty_str}."
+    
+    return rng.choice([
+        "Bright broth, fast turnover, clean counter.",
+        "Calm at late morning, gets busy at lunch.",
+        "Street energy, bold spice, locals drifting in.",
+        "Comfort seating, steady pace, predictable bowl.",
+    ])
+
 def generate_shops(city: str, areas: List[str], n: int, seed: int) -> List[Shop]:
     rng = Random(seed)
+    
+    # Load taxonomy
+    taxonomy = None
+    description_taxonomy = None
+    try:
+        taxonomy_config = load_yaml("configs/taxonomy.yaml")
+        taxonomy = load_taxonomy(taxonomy_config)
+        description_taxonomy = taxonomy_config.get("shop_descriptions", {})
+    except Exception:
+        # Fallback if taxonomy doesn't exist yet
+        taxonomy = None
+    
+    # Load nutrition/pricing config
+    nutrition_config = None
+    try:
+        nutrition_config = load_yaml("configs/ingredient_costs.yaml")
+    except Exception:
+        # Fallback if config doesn't exist yet
+        nutrition_config = None
+    
     shops: List[Shop] = []
+    used_descriptions: Set[str] = set()  # Track for uniqueness
+    
     for i in range(1, n + 1):
         place_id = f"NS-{i:04d}"
         area = rng.choice(areas)
@@ -73,23 +115,70 @@ def generate_shops(city: str, areas: List[str], n: int, seed: int) -> List[Shop]
         if open_hours and open_hours.get("close", "00:00") >= "21:00":
             truth["late_night"] = max(truth["late_night"], rng.randint(60, 100))
 
-        shop = Shop(
+        shop_name = _mk_name(rng) + f" #{rng.randint(1, 9)}"
+        price_band = rng.choice(["$","$$","$$$"])
+        service_style = rng.choice(["counter","table","mixed"])
+        
+        # Generate shop modifiers and menu if taxonomy available
+        menu = []
+        signature_dish = None
+        modifiers = ShopModifiers()
+        descriptions = {}
+        
+        if taxonomy:
+            # Generate shop modifiers based on name
+            theme = extract_name_theme(shop_name)
+            theme_data = taxonomy.shop_modifiers.get(theme, {})
+            modifiers = ShopModifiers(
+                themes=theme_data.get("themes", []),
+                specialties=theme_data.get("specialties", []),
+                unique_traits={}
+            )
+            
+            # Generate menu (with traits for enhanced descriptions)
+            menu, signature_dish = generate_shop_menu(
+                rng, taxonomy, shop_name, price_band, modifiers, truth, nutrition_config
+            )
+        
+        # Create temporary shop for description generation
+        from src.schema.models import ShopDescriptions
+        temp_shop = Shop(
             place_id=place_id,
-            name=_mk_name(rng) + f" #{rng.randint(1, 9)}",
+            name=shop_name,
             city=city,
             area=area,
-            price_band=rng.choice(["$","$$","$$$"]),
-            service_style=rng.choice(["counter","table","mixed"]),
+            price_band=price_band,
+            service_style=service_style,
             payment=payment,
             open_hours=open_hours,
             truth_traits=truth,
             traits=_fuzzy_init_from_truth(rng, truth),
-            truth_notes=rng.choice([
-                "Bright broth, fast turnover, clean counter.",
-                "Calm at late morning, gets busy at lunch.",
-                "Street energy, bold spice, locals drifting in.",
-                "Comfort seating, steady pace, predictable bowl.",
-            ])
+            truth_notes="",
+            menu=[],
+            modifiers=modifiers,
+            signature_dish=None,
+            descriptions=ShopDescriptions()
+        )
+        
+        # Generate detailed descriptions
+        descriptions = generate_shop_descriptions(rng, temp_shop, modifiers, description_taxonomy)
+
+        shop = Shop(
+            place_id=place_id,
+            name=shop_name,
+            city=city,
+            area=area,
+            price_band=price_band,
+            service_style=service_style,
+            payment=payment,
+            open_hours=open_hours,
+            truth_traits=truth,
+            traits=_fuzzy_init_from_truth(rng, truth),
+            truth_notes=_generate_unique_notes(rng, shop_name, modifiers),
+            menu=menu,
+            modifiers=modifiers,
+            signature_dish=signature_dish,
+            descriptions=descriptions
         )
         shops.append(shop)
     return shops

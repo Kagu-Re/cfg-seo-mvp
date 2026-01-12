@@ -1,0 +1,29 @@
+site:
+  name: "CFG Synthetic Demo"
+  demo_mode: true
+  base_url: "http://localhost"   # update in real deploy
+  city: "Chiang Mai"
+  slug_city: "chiang-mai"
+  vertical: "noodles"
+  seed: 1337
+
+generation:
+  shops_count: 220
+  pages_target: 200
+  top_k_per_page: 12
+  areas:
+    - "Old City"
+    - "Nimman"
+    - "Santitham"
+    - "Riverside"
+    - "Chang Phueak"
+
+paths:
+  templates_dir: "templates"
+  output_dir: "output"
+  synth_dir: "data/synth"
+
+quality:
+  max_keyword_density: 0.02   # 2%
+  max_near_duplicate_ratio: 0.05
+  near_duplicate_similarity_threshold: 0.985

@@ -1,0 +1,7 @@
+claims_policy:
+  assert_threshold: 0.60
+  hint_threshold: 0.30
+
+labels:
+  verified_min: 0.75
+  likely_min: 0.45

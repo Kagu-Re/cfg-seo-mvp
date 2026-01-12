@@ -1,0 +1,12 @@
+{% extends "base/layout.html" %}
+{% block content %}
+<section>
+  <h2>Keyword pages</h2>
+  <p>Pick a keyword intent page for this persona:</p>
+  <ul>
+    {% for item in pages %}
+      <li><a href="{{ item.href }}">{{ item.text }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

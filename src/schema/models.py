@@ -46,6 +46,56 @@ class Persona(BaseModel):
     hard_filters: Dict[str, Any] = Field(default_factory=dict)
     keyword_theme: Dict[str, List[str]] = Field(default_factory=dict)
 
+class NutritionInfo(BaseModel):
+    protein_g: float  # grams of protein
+    carbs_g: float    # grams of carbohydrates
+    fat_g: float      # grams of fat
+
+class DescriptionBlock(BaseModel):
+    category: str
+    text: str
+    confidence: Optional[float] = None
+
+class ShopDescriptions(BaseModel):
+    front: List[DescriptionBlock] = Field(default_factory=list)
+    interior: List[DescriptionBlock] = Field(default_factory=list)
+    kitchen: List[DescriptionBlock] = Field(default_factory=list)
+    ingredients: List[DescriptionBlock] = Field(default_factory=list)
+
+class IngredientPortion(BaseModel):
+    ingredient_id: str
+    label: str
+    role: str  # "protein", "noodle", "broth", "topping", "herb"
+    weight_g: float = 0.0  # Optional weight in grams (can be 0 if not needed)
+
+class MenuItem(BaseModel):
+    id: str
+    name: str
+    description: str
+    protein: str  # protein category id
+    noodle: str   # noodle category id
+    broth: str    # broth type id
+    price_range: str  # "$", "$$", "$$$"
+    is_unique: bool = False  # Is this shop's unique item?
+    spice_level: int = Field(default=50, ge=0, le=100)
+    custom_modifiers: List[str] = Field(default_factory=list)
+    
+    # Ingredient portions (simplified)
+    ingredient_weights: List[IngredientPortion] = Field(default_factory=list)  # List of ingredient portions
+    nutrition: Optional[NutritionInfo] = None         # Protein, carbs, fat in grams (optional, can be empty for MVP)
+
+    @field_validator("price_range")
+    @classmethod
+    def _pr(cls, v: str) -> str:
+        if v not in {"$", "$$", "$$$"}:
+            raise ValueError("price_range must be $, $$, or $$$")
+        return v
+
+class ShopModifiers(BaseModel):
+    themes: List[str] = Field(default_factory=list)
+    specialties: List[str] = Field(default_factory=list)
+    unique_traits: Dict[str, Any] = Field(default_factory=dict)
+
 class Shop(BaseModel):
     place_id: str
     name: str
@@ -56,9 +106,17 @@ class Shop(BaseModel):
     payment: List[str]
     open_hours: Optional[Dict[str, str]] = None
 
-    truth_traits: Dict[str, int] = Field(default_factory=dict)   # hidden truth (synthetic)
+    truth_traits: Dict[str, int] = Field(default_factory=dict, exclude=True)   # hidden truth (synthetic) - excluded from serialization
     traits: Dict[str, TraitEstimate] = Field(default_factory=dict)  # fuzzy estimates
     truth_notes: str = ""
+    
+    # New: Menu and unique traits
+    menu: List[MenuItem] = Field(default_factory=list)
+    modifiers: ShopModifiers = Field(default_factory=dict)
+    signature_dish: Optional[str] = None  # Name of signature unique dish
+    
+    # Detailed descriptions (always structured)
+    descriptions: ShopDescriptions = Field(default_factory=ShopDescriptions)
 
     @field_validator("price_band")
     @classmethod
