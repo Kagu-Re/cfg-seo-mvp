@@ -81,6 +81,72 @@ broths:
       common: false
       modifiers: ["light", "herbal", "clear"]
 
+toppings:
+  categories:
+    - id: "egg"
+      label: "Egg"
+      common: true
+      variants: ["boiled egg", "fried egg", "century egg", "poached egg"]
+    - id: "wonton"
+      label: "Wonton"
+      common: true
+      variants: ["pork wonton", "shrimp wonton", "fried wonton", "chicken wonton"]
+    - id: "fish_balls"
+      label: "Fish Balls"
+      common: true
+      variants: ["fish balls", "cuttlefish balls", "fish cake", "fried fish balls"]
+    - id: "crispy_garlic"
+      label: "Crispy Garlic"
+      common: false
+      variants: ["fried garlic", "crispy garlic chips", "garlic oil"]
+    - id: "herbs"
+      label: "Fresh Herbs"
+      common: true
+      variants: ["cilantro", "basil", "mint", "scallions", "chives"]
+    - id: "pickles"
+      label: "Pickled Vegetables"
+      common: false
+      variants: ["pickled mustard greens", "pickled radish", "sour vegetables"]
+    - id: "bean_sprouts"
+      label: "Bean Sprouts"
+      common: true
+      variants: ["mung bean sprouts", "soybean sprouts"]
+    - id: "fried_shallots"
+      label: "Fried Shallots"
+      common: false
+      variants: ["crispy shallots", "fried shallot rings"]
+
+condiments:
+  categories:
+    - id: "chili_flakes"
+      label: "Chili Flakes"
+      common: true
+      variants: ["dried chili flakes", "fresh chili oil", "chili powder"]
+    - id: "vinegar"
+      label: "Vinegar"
+      common: true
+      variants: ["black vinegar", "white vinegar", "rice vinegar"]
+    - id: "fish_sauce"
+      label: "Fish Sauce"
+      common: true
+      variants: ["fish sauce", "sweet fish sauce", "seasoned fish sauce"]
+    - id: "lime"
+      label: "Lime"
+      common: true
+      variants: ["lime wedges", "lime juice", "kaffir lime leaves"]
+    - id: "soy_sauce"
+      label: "Soy Sauce"
+      common: true
+      variants: ["dark soy sauce", "light soy sauce", "sweet soy sauce"]
+    - id: "sugar"
+      label: "Sugar"
+      common: false
+      variants: ["white sugar", "palm sugar", "coconut sugar"]
+    - id: "peanuts"
+      label: "Peanuts"
+      common: false
+      variants: ["crushed peanuts", "roasted peanuts", "peanut sauce"]
+
 shop_modifiers:
   # Unique traits that shops can have based on name patterns
   name_patterns:
