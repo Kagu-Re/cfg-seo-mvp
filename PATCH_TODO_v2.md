@@ -145,10 +145,10 @@ Expand synthetic system realism by adding:
   - [x] Handle edge cases (no match, multiple matches)
   - [x] Make deterministic (sorted pattern names, use first match)
 
-- [ ] B2.3: Test determinism [P2]
-  - [ ] Test "Bamboo Cart #9" always matches "Bamboo"
-  - [ ] Test "Golden Lantern #3" handles multiple matches deterministically
-  - [ ] Test shops with same name get same modifiers with same seed
+- [x] B2.3: Test determinism [P2]
+  - [x] Test "Bamboo Cart #9" always matches "Bamboo"
+  - [x] Test "Golden Lantern #3" handles multiple matches deterministically
+  - [x] Test shops with same name get same modifiers with same seed
 
 **Win condition**: "Bamboo Cart #9" always gets Bamboo-related modifiers with same seed.
 
@@ -199,10 +199,10 @@ Expand synthetic system realism by adding:
   - [x] Pass selected archetype to menu generation functions
   - [x] Store archetype_id for traceability (optional)
 
-- [ ] C2.4: Test archetype selection [P2]
-  - [ ] Test deterministic selection (same inputs → same archetype)
-  - [ ] Test selection based on traits
-  - [ ] Test selection based on modifiers
+- [x] C2.4: Test archetype selection [P2]
+  - [x] Test deterministic selection (same inputs → same archetype)
+  - [x] Test selection based on traits
+  - [x] Test selection based on modifiers
 
 ### C3. Generate menu items
 
