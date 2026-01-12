@@ -10,7 +10,9 @@ from src.config.loader import load_yaml
 def test_signature_dish_coverage():
     """Test that ≥95% shops have signature_dish."""
     config = load_yaml("configs/site.yaml")
-    shops = generate_shops(config['city'], config['areas'], 200, 42)
+    city = config['site']['city']
+    areas = config['generation']['areas']
+    shops = generate_shops(city, areas, 200, 42)
     
     shops_with_signature = sum(1 for s in shops if s.signature_dish)
     coverage_pct = shops_with_signature / len(shops) * 100
