@@ -350,12 +350,12 @@ Expand synthetic system realism by adding:
 
 ### E2. Add page-level uniqueness lint
 
-- [ ] E2.1: Add menu similarity lint [P2]
-  - [ ] Create src/quality/menu_similarity.py
-  - [ ] Compare menus across shops
-  - [ ] Allow overlap if same archetype
-  - [ ] Require X unique modifiers/phrases per page
-  - [ ] Fail if menus too similar (threshold configurable)
+- [x] E2.1: Add menu similarity lint [P2]
+  - [x] Create src/quality/menu_similarity.py
+  - [x] Compare menus across shops
+  - [x] Allow overlap if same archetype
+  - [x] Require X unique modifiers/phrases per page
+  - [x] Fail if menus too similar (threshold configurable)
 
 - [x] E2.2: Add shop-specific facts lint [P1]
   - [x] Create src/quality/shop_facts.py (or add to existing)
@@ -389,11 +389,11 @@ Expand synthetic system realism by adding:
   - [x] Use menu items from shop data
   - [x] Style appropriately with retro CSS
 
-- [ ] F1.2: Update templates/feeds/noodle_feed.html [P2]
-  - [ ] Add "Why this shop fits persona" section
-  - [ ] Show persona-relevant traits/scores
-  - [ ] Add "Best order for persona" section
-  - [ ] Use taxonomy + protein/noodle preferences from persona
+- [x] F1.2: Update templates/feeds/noodle_feed.html [P2]
+  - [x] Add "Why this shop fits persona" section
+  - [x] Show persona-relevant traits/scores
+  - [x] Add "Best order for persona" section
+  - [x] Use taxonomy + protein/noodle preferences from persona
 
 - [x] F1.3: Update templates/pages/shop_detail.html (if needed) [P1]
   - [x] Ensure signature dish displayed prominently
