@@ -136,7 +136,12 @@ class Shop(BaseModel):
     @model_validator(mode='after')
     def validate_signature_dish_in_menu(self):
         """Validate that signature_dish exists in menu if set."""
-        if self.signature_dish and self.menu:
+        if self.signature_dish:
+            if not self.menu:
+                # Empty menu with non-None signature_dish is invalid
+                raise ValueError(
+                    f"signature_dish '{self.signature_dish}' cannot be set when menu is empty"
+                )
             menu_names = [item.name for item in self.menu]
             menu_ids = [item.id for item in self.menu]
             if self.signature_dish not in menu_names and self.signature_dish not in menu_ids:
