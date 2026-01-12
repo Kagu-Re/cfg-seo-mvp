@@ -114,7 +114,7 @@ def test_archetype_selection_returns_valid_id(taxonomy, sample_shop_traits):
     )
     
     rng = Random(42)
-    archetype_id = select_archetype(rng, taxonomy, sample_shop_traits, modifiers)
+    archetype_id = select_archetype(rng, sample_shop_traits, modifiers, taxonomy)
     
     # Check that archetype exists in taxonomy
     assert archetype_id, "Archetype ID should not be empty"

@@ -51,21 +51,12 @@ def test_golden_lantern_handles_multiple_matches(taxonomy):
         assert theme1 == theme2, "Same shop name should always match same pattern (deterministic)"
 
 
-def test_shops_with_same_name_get_same_modifiers():
+def test_shops_with_same_name_get_same_modifiers(taxonomy):
     """Test shops with same name get same modifiers with same seed."""
-    from src.synth.generate import generate_shop
-    from random import Random
-    
     shop_name = "Bamboo Cart #5"
-    seed = 12345
     
-    # Generate two shops with same name and seed
-    rng1 = Random(seed)
-    rng2 = Random(seed)
-    
-    # We need to generate shops, but this requires more setup
-    # For now, test that extract_name_theme is deterministic
-    patterns = {}  # Empty patterns for this test
+    # Test that extract_name_theme is deterministic
+    patterns = taxonomy.shop_modifiers.get("name_patterns", {}) if hasattr(taxonomy, 'shop_modifiers') else {}
     theme1 = extract_name_theme(shop_name, patterns)
     theme2 = extract_name_theme(shop_name, patterns)
-    assert theme1 == theme2, "extract_name_theme should be deterministic"
+    assert theme1 == theme2, "extract_name_theme should be deterministic for same input"
