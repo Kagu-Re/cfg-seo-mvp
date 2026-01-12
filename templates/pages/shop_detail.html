@@ -66,11 +66,26 @@
 </section>
 {% endif %}
 
+{% if shop.signature_dish %}
+<section>
+  <h2>⭐ SIGNATURE DISH</h2>
+  <div class="signature-dish-box signature-dish-prominent">
+    <p><strong>{{ shop.signature_dish }}</strong> - This shop's unique specialty.</p>
+    {% set signature_item = shop.menu|selectattr("name", "equalto", shop.signature_dish)|first %}
+    {% if signature_item %}
+    <p class="signature-dish-description">{{ signature_item.description }}</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
 {% if shop.menu %}
 <section>
-  <h2>MENU</h2>
+  <h2>MENU HIGHLIGHTS</h2>
+  <p><em>Showing {{ [shop.menu|length, 10]|min }} of {{ shop.menu|length }} items</em></p>
   <div class="menu-grid">
-    {% for item in shop.menu %}
+    {% set menu_highlights = shop.menu[:10] %}
+    {% for item in menu_highlights %}
       <div class="menu-item {% if item.is_unique %}menu-item-unique{% endif %}">
         <h4>{{ item.name }}</h4>
         <p class="menu-description">{{ item.description }}</p>

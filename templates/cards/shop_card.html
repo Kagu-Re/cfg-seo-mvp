@@ -27,5 +27,30 @@
     {% endfor %}
   </ul>
 
+  {% if shop.signature_dish %}
+  <div class="signature-dish-snippet">
+    <h4>⭐ SIGNATURE DISH</h4>
+    <p><strong>{{ shop.signature_dish }}</strong></p>
+  </div>
+  {% endif %}
+
+  {% if shop.menu and shop.menu|length > 0 %}
+  <div class="menu-highlights">
+    <h4>MENU HIGHLIGHTS</h4>
+    <ul class="menu-highlights-list">
+      {% set highlights = shop.menu[:6] %}
+      {% for item in highlights %}
+      <li class="menu-highlight-item {% if item.is_unique %}menu-highlight-unique{% endif %}">
+        <span class="menu-item-name">{{ item.name }}</span>
+        {% if item.is_unique %}
+          <span class="menu-badge">SPECIALTY</span>
+        {% endif %}
+        <span class="menu-item-price">{{ item.price_range }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
   <p><small>Last verified: {{ shop.last_verified_at }}</small></p>
 </article>
