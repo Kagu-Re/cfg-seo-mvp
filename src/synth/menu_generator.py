@@ -1,8 +1,9 @@
 from __future__ import annotations
 from typing import Dict, List, Set, Tuple, Any, Optional
 from random import Random
-from src.schema.models import MenuItem, ShopModifiers, IngredientPortion
+from src.schema.models import MenuItem, ShopModifiers, IngredientPortion, ALLOWED_VARIATIONS
 from dataclasses import dataclass
+from src.synth.archetype_selector import select_archetype
 from src.synth.nutrition_calculator import (
     calculate_ingredient_portions,
     calculate_ingredients_netto,
@@ -248,33 +249,146 @@ def _breakdown_category_to_ingredients(
     
     return ingredients
 
+# Variation application helpers (C3.3)
+def _apply_protein_swap(
+    rng: Random,
+    blueprint: Dict[str, Any],
+    taxonomy: Taxonomy,
+    shop_modifiers: ShopModifiers
+) -> Tuple[str, str]:
+    """
+    Apply protein_swap variation to a blueprint.
+    Returns: (new_protein_id, variation_description)
+    """
+    current_protein = blueprint["default_protein"]
+    all_proteins = list(taxonomy.proteins.keys())
+    # Exclude current protein
+    available_proteins = [p for p in all_proteins if p != current_protein]
+    
+    if not available_proteins:
+        return current_protein, ""
+    
+    new_protein = rng.choice(available_proteins)
+    protein_label = taxonomy.proteins.get(new_protein, {}).get("label", new_protein.replace("_", " ").title())
+    return new_protein, f"with {protein_label}"
+
+def _apply_noodle_swap(
+    rng: Random,
+    blueprint: Dict[str, Any],
+    taxonomy: Taxonomy,
+    shop_modifiers: ShopModifiers
+) -> Tuple[str, str]:
+    """
+    Apply noodle_swap variation to a blueprint.
+    Returns: (new_noodle_id, variation_description)
+    """
+    current_noodle = blueprint["default_noodle"]
+    all_noodles = list(taxonomy.noodles.keys())
+    # Exclude current noodle
+    available_noodles = [n for n in all_noodles if n != current_noodle]
+    
+    if not available_noodles:
+        return current_noodle, ""
+    
+    new_noodle = rng.choice(available_noodles)
+    noodle_label = taxonomy.noodles.get(new_noodle, {}).get("label", new_noodle.replace("_", " ").title())
+    return new_noodle, f"with {noodle_label}"
+
+def _apply_broth_twist(
+    rng: Random,
+    blueprint: Dict[str, Any],
+    taxonomy: Taxonomy,
+    shop_modifiers: ShopModifiers
+) -> Tuple[str, str]:
+    """
+    Apply broth_twist variation to a blueprint.
+    Returns: (new_broth_id, variation_description)
+    """
+    current_broth = blueprint["default_broth"]
+    all_broths = list(taxonomy.broths.keys())
+    # Exclude current broth
+    available_broths = [b for b in all_broths if b != current_broth]
+    
+    if not available_broths:
+        return current_broth, ""
+    
+    new_broth = rng.choice(available_broths)
+    broth_label = taxonomy.broths.get(new_broth, {}).get("label", new_broth.replace("_", " ").title())
+    return new_broth, f"in {broth_label}"
+
+def _apply_signature_topping(
+    rng: Random,
+    blueprint: Dict[str, Any],
+    taxonomy: Taxonomy,
+    shop_modifiers: ShopModifiers
+) -> Tuple[List[str], str]:
+    """
+    Apply signature_topping variation to a blueprint.
+    Returns: (custom_modifiers_list, variation_description)
+    """
+    if not shop_modifiers.signature_modifiers:
+        return [], ""
+    
+    # Select 1-2 signature modifiers
+    num_modifiers = rng.choice([1, 2])
+    selected = rng.sample(shop_modifiers.signature_modifiers, min(num_modifiers, len(shop_modifiers.signature_modifiers)))
+    description = f"with {', '.join(selected)}"
+    return selected, description
+
+def _apply_custom_modifier(
+    rng: Random,
+    blueprint: Dict[str, Any],
+    taxonomy: Taxonomy,
+    shop_modifiers: ShopModifiers
+) -> Tuple[List[str], str]:
+    """
+    Apply custom_modifier variation to a blueprint.
+    Returns: (custom_modifiers_list, variation_description)
+    """
+    # Combine themes and specialties for custom modifiers
+    all_modifiers = shop_modifiers.themes + shop_modifiers.specialties
+    if not all_modifiers:
+        return [], ""
+    
+    # Select 1-2 modifiers
+    num_modifiers = rng.choice([1, 2])
+    selected = rng.sample(all_modifiers, min(num_modifiers, len(all_modifiers)))
+    description = f"({', '.join(selected)})"
+    return selected, description
+
 def generate_common_menu_items(
     rng: Random,
     taxonomy: Taxonomy,
+    archetype: Dict[str, Any],
     count: int,
     price_band: str,
     shop_traits: Dict[str, int] = None,
     nutrition_config: Optional[Dict] = None
 ) -> List[MenuItem]:
-    """Generate 80% common menu items."""
+    """
+    Generate 80% common menu items from archetype blueprints.
+    
+    Args:
+        archetype: Archetype dict with common_items blueprints
+        count: Number of items to generate (should match archetype.common_items count)
+    """
     items = []
-    common_proteins = [p for p, data in taxonomy.proteins.items() if data.get("common", True)]
-    common_noodles = [n for n, data in taxonomy.noodles.items() if data.get("common", True)]
-    common_broths = [b for b, data in taxonomy.broths.items() if data.get("common", True)]
+    blueprints = archetype.get("common_items", [])
     
-    if not common_proteins or not common_noodles or not common_broths:
-        # Fallback to all if no common items
-        common_proteins = list(taxonomy.proteins.keys())
-        common_noodles = list(taxonomy.noodles.keys())
-        common_broths = list(taxonomy.broths.keys())
+    if not blueprints:
+        # Fallback: generate without archetype (old behavior)
+        return _generate_common_items_fallback(rng, taxonomy, count, price_band, shop_traits, nutrition_config)
     
-    # Get protein density trait (default 50 if not available)
-    protein_density = shop_traits.get("protein_density", 50) if shop_traits else 50
+    # Select blueprints (deterministically, use count)
+    selected_blueprints = rng.sample(blueprints, min(count, len(blueprints)))
     
-    for i in range(count):
-        protein = rng.choice(common_proteins)
-        noodle = rng.choice(common_noodles)
-        broth = rng.choice(common_broths)
+    for i, blueprint in enumerate(selected_blueprints):
+        # Use blueprint defaults
+        protein = blueprint["default_protein"]
+        noodle = blueprint["default_noodle"]
+        broth = blueprint["default_broth"]
+        base_name = blueprint["base_name"]
+        item_id = blueprint["item_id"]
         
         # Generate description from common templates
         description = _generate_common_description(rng, protein, noodle, broth)
@@ -286,17 +400,77 @@ def generate_common_menu_items(
                 rng, description, protein, noodle, broth, shop_traits, is_unique=False
             )
         
-        # Generate ingredient portions (simplified - no weights if nutrition_config not available)
+        # Generate ingredient portions (simplified - no weights for MVP)
         ingredient_weights = []
         nutrition = None
         
-        # Note: For MVP, we can generate simple ingredient lists without precise weights
-        # If nutrition_config is needed later, it can be added back optionally
         protein_data = taxonomy.proteins.get(protein, {})
         noodle_data = taxonomy.noodles.get(noodle, {})
         broth_data = taxonomy.broths.get(broth, {})
         
-        # Create simple ingredient portions (no weights for MVP)
+        protein_label = protein_data.get("label", protein.replace("_", " ").title())
+        noodle_label = noodle_data.get("label", noodle.replace("_", " ").title())
+        broth_label = broth_data.get("label", broth.replace("_", " ").title())
+        
+        ingredient_weights.append(IngredientPortion(ingredient_id=protein, label=protein_label, role="protein", weight_g=0.0))
+        ingredient_weights.append(IngredientPortion(ingredient_id=noodle, label=noodle_label, role="noodle", weight_g=0.0))
+        ingredient_weights.append(IngredientPortion(ingredient_id=broth, label=broth_label, role="broth", weight_g=0.0))
+        
+        items.append(MenuItem(
+            id=f"common-{i+1}",
+            name=base_name,  # Use blueprint base_name
+            description=description,
+            protein=protein,
+            noodle=noodle,
+            broth=broth,
+            price_range=price_band,
+            is_unique=False,
+            origin_id=item_id,  # Set origin_id from blueprint
+            variation_kind=None,  # Common items have no variation
+            spice_level=rng.randint(20, 80),
+            ingredient_weights=ingredient_weights,
+            nutrition=nutrition
+        ))
+    
+    return items
+
+def _generate_common_items_fallback(
+    rng: Random,
+    taxonomy: Taxonomy,
+    count: int,
+    price_band: str,
+    shop_traits: Dict[str, int] = None,
+    nutrition_config: Optional[Dict] = None
+) -> List[MenuItem]:
+    """Fallback: generate common items without archetype (old behavior)."""
+    items = []
+    common_proteins = [p for p, data in taxonomy.proteins.items() if data.get("common", True)]
+    common_noodles = [n for n, data in taxonomy.noodles.items() if data.get("common", True)]
+    common_broths = [b for b, data in taxonomy.broths.items() if data.get("common", True)]
+    
+    if not common_proteins or not common_noodles or not common_broths:
+        common_proteins = list(taxonomy.proteins.keys())
+        common_noodles = list(taxonomy.noodles.keys())
+        common_broths = list(taxonomy.broths.keys())
+    
+    for i in range(count):
+        protein = rng.choice(common_proteins)
+        noodle = rng.choice(common_noodles)
+        broth = rng.choice(common_broths)
+        
+        description = _generate_common_description(rng, protein, noodle, broth)
+        
+        if shop_traits:
+            from src.synth.descriptions import enhance_menu_item_description
+            description = enhance_menu_item_description(
+                rng, description, protein, noodle, broth, shop_traits, is_unique=False
+            )
+        
+        ingredient_weights = []
+        protein_data = taxonomy.proteins.get(protein, {})
+        noodle_data = taxonomy.noodles.get(noodle, {})
+        broth_data = taxonomy.broths.get(broth, {})
+        
         protein_label = protein_data.get("label", protein.replace("_", " ").title())
         noodle_label = noodle_data.get("label", noodle.replace("_", " ").title())
         broth_label = broth_data.get("label", broth.replace("_", " ").title())
@@ -314,9 +488,11 @@ def generate_common_menu_items(
             broth=broth,
             price_range=price_band,
             is_unique=False,
+            origin_id="",  # No origin for fallback
+            variation_kind=None,
             spice_level=rng.randint(20, 80),
             ingredient_weights=ingredient_weights,
-            nutrition=nutrition
+            nutrition=None
         ))
     
     return items
@@ -324,7 +500,7 @@ def generate_common_menu_items(
 def generate_unique_menu_items(
     rng: Random,
     taxonomy: Taxonomy,
-    shop_name: str,
+    archetype: Dict[str, Any],
     shop_modifiers: ShopModifiers,
     count: int,
     price_band: str,
@@ -332,32 +508,67 @@ def generate_unique_menu_items(
     shop_traits: Dict[str, int] = None,
     nutrition_config: Optional[Dict] = None
 ) -> List[MenuItem]:
-    """Generate 20% unique menu items based on shop theme."""
+    """
+    Generate 20% unique menu items by applying variations to archetype blueprints.
+    
+    Args:
+        archetype: Archetype dict with common_items blueprints
+        count: Number of unique items to generate
+    """
     items = []
-    theme = extract_name_theme(shop_name)
-    theme_data = taxonomy.shop_modifiers.get(theme, {})
+    blueprints = archetype.get("common_items", [])
     
-    # Use all proteins/noodles for uniqueness (can include less common ones)
-    all_proteins = list(taxonomy.proteins.keys())
-    all_noodles = list(taxonomy.noodles.keys())
-    all_broths = list(taxonomy.broths.keys())
-    
-    for i in range(count):
-        # Bias toward shop specialties
-        if theme_data.get("specialties"):
-            # Use specialty-appropriate ingredients
-            protein = _select_for_theme(rng, all_proteins, theme_data, taxonomy)
-            noodle = _select_for_theme(rng, all_noodles, theme_data, taxonomy)
-            broth = _select_for_theme(rng, all_broths, theme_data, taxonomy)
-        else:
-            protein = rng.choice(all_proteins)
-            noodle = rng.choice(all_noodles)
-            broth = rng.choice(all_broths)
-        
-        # Generate unique description
-        description = _generate_unique_description(
-            rng, protein, noodle, broth, shop_modifiers, theme_data
+    if not blueprints:
+        # Fallback: generate without archetype (old behavior)
+        return _generate_unique_items_fallback(
+            rng, taxonomy, shop_modifiers, count, price_band, existing_items, shop_traits, nutrition_config
         )
+    
+    # Select blueprints to vary (deterministically)
+    selected_blueprints = rng.sample(blueprints, min(count, len(blueprints)))
+    
+    for i, blueprint in enumerate(selected_blueprints):
+        # Get blueprint defaults
+        base_protein = blueprint["default_protein"]
+        base_noodle = blueprint["default_noodle"]
+        base_broth = blueprint["default_broth"]
+        base_name = blueprint["base_name"]
+        item_id = blueprint["item_id"]
+        allowed_variations = blueprint.get("allowed_variations", [])
+        
+        # Select one variation to apply
+        if not allowed_variations:
+            # No variations allowed, use blueprint as-is but mark as unique
+            variation_kind = "custom_modifier"
+            protein = base_protein
+            noodle = base_noodle
+            broth = base_broth
+            custom_modifiers = shop_modifiers.themes[:1] if shop_modifiers.themes else []
+            variation_desc = ""
+        else:
+            variation_kind = rng.choice(allowed_variations)
+            protein = base_protein
+            noodle = base_noodle
+            broth = base_broth
+            custom_modifiers = []
+            variation_desc = ""
+            
+            # Apply the selected variation
+            if variation_kind == "protein_swap":
+                protein, variation_desc = _apply_protein_swap(rng, blueprint, taxonomy, shop_modifiers)
+            elif variation_kind == "noodle_swap":
+                noodle, variation_desc = _apply_noodle_swap(rng, blueprint, taxonomy, shop_modifiers)
+            elif variation_kind == "broth_twist":
+                broth, variation_desc = _apply_broth_twist(rng, blueprint, taxonomy, shop_modifiers)
+            elif variation_kind == "signature_topping":
+                custom_modifiers, variation_desc = _apply_signature_topping(rng, blueprint, taxonomy, shop_modifiers)
+            elif variation_kind == "custom_modifier":
+                custom_modifiers, variation_desc = _apply_custom_modifier(rng, blueprint, taxonomy, shop_modifiers)
+        
+        # Generate description
+        description = _generate_common_description(rng, protein, noodle, broth)
+        if variation_desc:
+            description = f"{description} {variation_desc}."
         
         # Enhance with trait-based details if traits available
         if shop_traits:
@@ -370,7 +581,7 @@ def generate_unique_menu_items(
         if _is_too_similar(description, existing_items):
             description = _vary_description(rng, description)
         
-        # Generate ingredient portions (simplified - no weights for MVP)
+        # Generate ingredient portions
         ingredient_weights = []
         nutrition = None
         
@@ -378,7 +589,83 @@ def generate_unique_menu_items(
         noodle_data = taxonomy.noodles.get(noodle, {})
         broth_data = taxonomy.broths.get(broth, {})
         
-        # Create simple ingredient portions (no weights for MVP)
+        protein_label = protein_data.get("label", protein.replace("_", " ").title())
+        noodle_label = noodle_data.get("label", noodle.replace("_", " ").title())
+        broth_label = broth_data.get("label", broth.replace("_", " ").title())
+        
+        ingredient_weights.append(IngredientPortion(ingredient_id=protein, label=protein_label, role="protein", weight_g=0.0))
+        ingredient_weights.append(IngredientPortion(ingredient_id=noodle, label=noodle_label, role="noodle", weight_g=0.0))
+        ingredient_weights.append(IngredientPortion(ingredient_id=broth, label=broth_label, role="broth", weight_g=0.0))
+        
+        # Generate name: base_name + variation description
+        item_name = base_name
+        if variation_desc:
+            item_name = f"{base_name} {variation_desc}"
+        
+        items.append(MenuItem(
+            id=f"unique-{i+1}",
+            name=item_name,
+            description=description,
+            protein=protein,
+            noodle=noodle,
+            broth=broth,
+            price_range=price_band,
+            is_unique=True,
+            origin_id=item_id,  # Set origin_id from blueprint
+            variation_kind=variation_kind,  # Set variation_kind
+            spice_level=rng.randint(10, 100),
+            custom_modifiers=custom_modifiers,
+            ingredient_weights=ingredient_weights,
+            nutrition=nutrition
+        ))
+    
+    return items
+
+def _generate_unique_items_fallback(
+    rng: Random,
+    taxonomy: Taxonomy,
+    shop_modifiers: ShopModifiers,
+    count: int,
+    price_band: str,
+    existing_items: List[MenuItem],
+    shop_traits: Dict[str, int] = None,
+    nutrition_config: Optional[Dict] = None
+) -> List[MenuItem]:
+    """Fallback: generate unique items without archetype (old behavior)."""
+    items = []
+    theme = extract_name_theme(shop_name="", patterns=taxonomy.shop_modifiers)
+    theme_data = taxonomy.shop_modifiers.get(theme, {})
+    
+    all_proteins = list(taxonomy.proteins.keys())
+    all_noodles = list(taxonomy.noodles.keys())
+    all_broths = list(taxonomy.broths.keys())
+    
+    for i in range(count):
+        if theme_data.get("specialties"):
+            protein = _select_for_theme(rng, all_proteins, theme_data, taxonomy)
+            noodle = _select_for_theme(rng, all_noodles, theme_data, taxonomy)
+            broth = _select_for_theme(rng, all_broths, theme_data, taxonomy)
+        else:
+            protein = rng.choice(all_proteins)
+            noodle = rng.choice(all_noodles)
+            broth = rng.choice(all_broths)
+        
+        description = _generate_unique_description(rng, protein, noodle, broth, shop_modifiers, theme_data)
+        
+        if shop_traits:
+            from src.synth.descriptions import enhance_menu_item_description
+            description = enhance_menu_item_description(
+                rng, description, protein, noodle, broth, shop_traits, is_unique=True
+            )
+        
+        if _is_too_similar(description, existing_items):
+            description = _vary_description(rng, description)
+        
+        ingredient_weights = []
+        protein_data = taxonomy.proteins.get(protein, {})
+        noodle_data = taxonomy.noodles.get(noodle, {})
+        broth_data = taxonomy.broths.get(broth, {})
+        
         protein_label = protein_data.get("label", protein.replace("_", " ").title())
         noodle_label = noodle_data.get("label", noodle.replace("_", " ").title())
         broth_label = broth_data.get("label", broth.replace("_", " ").title())
@@ -396,10 +683,12 @@ def generate_unique_menu_items(
             broth=broth,
             price_range=price_band,
             is_unique=True,
+            origin_id="",  # No origin for fallback
+            variation_kind=None,
             spice_level=rng.randint(10, 100),
             custom_modifiers=theme_data.get("themes", [])[:2],
             ingredient_weights=ingredient_weights,
-            nutrition=nutrition
+            nutrition=None
         ))
     
     return items
@@ -413,7 +702,83 @@ def generate_shop_menu(
     shop_traits: Dict[str, int] = None,
     nutrition_config: Optional[Dict] = None
 ) -> Tuple[List[MenuItem], str]:
-    """Generate complete menu (80% common, 20% unique)."""
+    """
+    Generate complete menu (80% common, 20% unique) using archetype system.
+    """
+    # Select archetype for this shop
+    archetype_id = select_archetype(
+        rng,
+        shop_traits if shop_traits else {},
+        shop_modifiers,
+        taxonomy
+    )
+    
+    if not archetype_id or not taxonomy.menu_archetypes or archetype_id not in taxonomy.menu_archetypes:
+        # Fallback: generate without archetype (old behavior)
+        return _generate_shop_menu_fallback(
+            rng, taxonomy, shop_name, price_band, shop_modifiers, shop_traits, nutrition_config
+        )
+    
+    archetype = taxonomy.menu_archetypes[archetype_id]
+    
+    # Get menu structure from config
+    menu_config = taxonomy.menu_structure or {
+        "common_items": 8,
+        "unique_items": 2,
+        "total_items": 10
+    }
+    
+    common_count = menu_config.get("common_items", 8)
+    unique_count = menu_config.get("unique_items", 2)
+    
+    # Generate common items from archetype
+    common_items = generate_common_menu_items(
+        rng, taxonomy, archetype, common_count, price_band,
+        shop_traits if shop_traits else {}, nutrition_config
+    )
+    
+    # Generate unique items by varying archetype items
+    unique_items = generate_unique_menu_items(
+        rng, taxonomy, archetype, shop_modifiers, unique_count, price_band,
+        common_items, shop_traits if shop_traits else {}, nutrition_config
+    )
+    
+    # Combine and ensure counts match (allow ±1 for rounding)
+    all_items = common_items + unique_items
+    total_expected = menu_config.get("total_items", 10)
+    
+    # Adjust if needed (should be rare)
+    if len(all_items) < total_expected:
+        # Add more common items if short
+        needed = total_expected - len(all_items)
+        additional = generate_common_menu_items(
+            rng, taxonomy, archetype, needed, price_band,
+            shop_traits if shop_traits else {}, nutrition_config
+        )
+        all_items.extend(additional)
+    elif len(all_items) > total_expected:
+        # Trim if over (keep unique items)
+        all_items = common_items[:total_expected - len(unique_items)] + unique_items
+    
+    # Select signature dish (prefer unique items)
+    signature = None
+    if unique_items:
+        signature = unique_items[0].name
+    elif common_items:
+        signature = common_items[0].name
+    
+    return all_items, signature
+
+def _generate_shop_menu_fallback(
+    rng: Random,
+    taxonomy: Taxonomy,
+    shop_name: str,
+    price_band: str,
+    shop_modifiers: ShopModifiers,
+    shop_traits: Dict[str, int] = None,
+    nutrition_config: Optional[Dict] = None
+) -> Tuple[List[MenuItem], str]:
+    """Fallback: generate menu without archetype (old behavior)."""
     menu_config = taxonomy.menu_structure or {
         "common_items": 8,
         "unique_items": 2
@@ -422,12 +787,13 @@ def generate_shop_menu(
     common_count = menu_config.get("common_items", 8)
     unique_count = menu_config.get("unique_items", 2)
     
-    common_items = generate_common_menu_items(
-        rng, taxonomy, common_count, price_band, 
+    # Use old generation functions (without archetype)
+    common_items = _generate_common_items_fallback(
+        rng, taxonomy, common_count, price_band,
         shop_traits if shop_traits else {}, nutrition_config
     )
-    unique_items = generate_unique_menu_items(
-        rng, taxonomy, shop_name, shop_modifiers, unique_count, price_band, 
+    unique_items = _generate_unique_items_fallback(
+        rng, taxonomy, shop_modifiers, unique_count, price_band,
         common_items, shop_traits if shop_traits else {}, nutrition_config
     )
     

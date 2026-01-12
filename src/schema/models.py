@@ -83,9 +83,20 @@ class MenuItem(BaseModel):
     spice_level: int = Field(default=50, ge=0, le=100)
     custom_modifiers: List[str] = Field(default_factory=list)
     
+    # Archetype traceability (C1.1)
+    origin_id: str = ""  # ID of the archetype blueprint this item came from
+    variation_kind: Optional[str] = None  # Type of variation applied (for unique items only)
+    
     # Ingredient portions (simplified)
     ingredient_weights: List[IngredientPortion] = Field(default_factory=list)  # List of ingredient portions
     nutrition: Optional[NutritionInfo] = None         # Protein, carbs, fat in grams (optional, can be empty for MVP)
+    
+    @field_validator("variation_kind")
+    @classmethod
+    def _vk(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None and v not in ALLOWED_VARIATIONS:
+            raise ValueError(f"variation_kind must be one of {ALLOWED_VARIATIONS}")
+        return v
 
     @field_validator("price_range")
     @classmethod
