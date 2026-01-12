@@ -315,10 +315,10 @@ Expand synthetic system realism by adding:
   - [x] Fail quality gate if insufficient facts
   - Note: This is actually done via E2.2/E2.3
 
-- [ ] D1.5: Test fact generation [P2]
-  - [ ] Test minimum facts per shop
-  - [ ] Test modifier-specific phrases appear
-  - [ ] Test facts are distinct
+- [x] D1.5: Test fact generation [P2]
+  - [x] Test minimum facts per shop
+  - [x] Test modifier-specific phrases appear
+  - [x] Test facts are distinct
 
 **Win condition**: rendered shop page contains ≥ uniqueness.min_shop_specific_facts distinct shop-specific facts.
 
