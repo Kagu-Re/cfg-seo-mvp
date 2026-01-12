@@ -165,33 +165,43 @@ shop_modifiers:
     "Bamboo":
       themes: ["eco-friendly", "traditional", "bamboo decor"]
       specialties: ["light broths", "vegetarian options"]
+      signature_modifiers: ["bamboo-smoked chili oil", "light herbal notes", "wood-toned stall vibe"]
     "Neon":
       themes: ["modern", "vibrant", "late-night"]
       specialties: ["bold flavors", "quick service"]
+      signature_modifiers: ["neon-lit counter", "bold flavor profile", "electric atmosphere"]
     "River":
       themes: ["riverside", "scenic", "calm"]
       specialties: ["fresh ingredients", "peaceful atmosphere"]
+      signature_modifiers: ["riverside freshness", "flowing water ambiance", "scenic views"]
     "Golden":
       themes: ["premium", "traditional", "heritage"]
       specialties: ["rich broths", "premium cuts"]
+      signature_modifiers: ["golden rich broth", "premium cuts", "heritage recipes"]
     "Swift":
       themes: ["fast", "efficient", "modern"]
       specialties: ["quick service", "streamlined menu"]
+      signature_modifiers: ["lightning-fast service", "streamlined efficiency", "quick turnaround"]
     "Lantern":
       themes: ["cozy", "warm", "evening"]
       specialties: ["comfort food", "late hours"]
+      signature_modifiers: ["warm lantern glow", "cozy evening atmosphere", "comforting warmth"]
     "Copper":
       themes: ["industrial", "modern", "urban"]
       specialties: ["innovative", "fusion"]
+      signature_modifiers: ["copper-kettle broth", "industrial aesthetic", "fusion innovation"]
     "Misty":
       themes: ["mysterious", "hidden gem", "local"]
       specialties: ["authentic", "traditional recipes"]
+      signature_modifiers: ["mysterious atmosphere", "hidden gem quality", "authentic local flavors"]
     "Quiet":
       themes: ["peaceful", "work-friendly", "calm"]
       specialties: ["light broths", "quick service"]
+      signature_modifiers: ["peaceful ambiance", "quiet work-friendly space", "calm atmosphere"]
     "Hidden":
       themes: ["local secret", "off-beat", "authentic"]
       specialties: ["traditional", "family recipes"]
+      signature_modifiers: ["local secret spot", "off-beat authenticity", "family recipe traditions"]
 
 menu_structure:
   common_items: 8  # 80% of menu
