@@ -127,9 +127,9 @@ Expand synthetic system realism by adding:
   - [x] Update src/synth/generate.py to populate signature_modifiers from taxonomy
   - [x] Pass signature_modifiers to menu generation functions
 
-- [ ] B1.4: Update tests [P2]
-  - [ ] Test ShopModifiers with signature_modifiers
-  - [ ] Test serialization/deserialization
+- [x] B1.4: Update tests [P2]
+  - [x] Test ShopModifiers with signature_modifiers
+  - [x] Test serialization/deserialization
 
 ### B2. Name pattern matcher
 
@@ -173,9 +173,9 @@ Expand synthetic system realism by adding:
   - [x] Update generate_unique_menu_items() to set origin_id and variation_kind
   - [x] Ensure custom_modifiers populated from shop modifier pool
 
-- [ ] C1.4: Update tests [P2]
-  - [ ] Test MenuItem with origin_id and variation_kind
-  - [ ] Test validation rejects invalid variation_kind
+- [x] C1.4: Update tests [P2]
+  - [x] Test MenuItem with origin_id and variation_kind
+  - [x] Test validation rejects invalid variation_kind
 
 ### C2. Create archetype assignment logic
 
