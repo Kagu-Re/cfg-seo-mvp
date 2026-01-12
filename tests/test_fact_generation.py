@@ -48,6 +48,7 @@ def test_minimum_facts_per_shop(config, taxonomy_config):
         
         shop_view = build_shop_view(shop, persona, trait_defs)
         html = template.render(
+            site={"name": "Test Site", "demo_mode": True},
             shop=shop,
             persona=persona.model_dump(),
             page={"title": shop.name, "h1": shop.name},
@@ -132,6 +133,7 @@ def test_facts_are_distinct(config, taxonomy_config):
     all_facts = []
     for shop in shops[:20]:
         html = template.render(
+            site={"name": "Test Site", "demo_mode": True},
             shop=shop,
             persona=persona.model_dump(),
             page={"title": shop.name, "h1": shop.name},
