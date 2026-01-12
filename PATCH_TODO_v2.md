@@ -222,11 +222,11 @@ Expand synthetic system realism by adding:
   - [x] Ensure total == config.total_items
   - [x] Ensure unique_count == config.unique_items (±1 for rounding)
 
-- [ ] C3.5: Update dish name generation [P1]
+- [x] C3.5: Update dish name generation [P1]
   - [x] Use blueprint.base_name as base
-  - [ ] Append protein/noodle/broth labels
-  - [ ] Append modifier text for variations
-  - [ ] Keep names realistic and readable
+  - [x] Append protein/noodle/broth labels (base_name already includes these)
+  - [x] Append modifier text for variations (via variation_desc)
+  - [x] Keep names realistic and readable
 
 - [x] C3.6: Test menu generation [P1]
   - [x] Test menu structure (total items, unique count)
