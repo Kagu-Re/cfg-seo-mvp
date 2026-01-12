@@ -19,16 +19,24 @@ class Taxonomy:
     broths: Dict[str, Dict]
     shop_modifiers: Dict[str, Dict]
     menu_structure: Dict[str, int] = None
+    menu_archetypes: Dict[str, Dict] = None  # archetype_id -> archetype data
     uniqueness: Dict[str, any] = None
 
 def load_taxonomy(config: Dict) -> Taxonomy:
     """Load taxonomy from config."""
+    # Load menu archetypes if present
+    menu_archetypes_dict = {}
+    if "menu_archetypes" in config:
+        for archetype in config["menu_archetypes"]:
+            menu_archetypes_dict[archetype["id"]] = archetype
+    
     return Taxonomy(
         proteins={p["id"]: p for p in config["proteins"]["categories"]},
         noodles={n["id"]: n for n in config["noodles"]["categories"]},
         broths={b["id"]: b for b in config["broths"]["base_types"]},
         shop_modifiers=config["shop_modifiers"]["name_patterns"],
         menu_structure=config.get("menu_structure", {}),
+        menu_archetypes=menu_archetypes_dict,
         uniqueness=config.get("uniqueness", {})
     )
 

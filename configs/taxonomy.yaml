@@ -120,6 +120,163 @@ menu_structure:
   unique_items: 2  # 20% of menu
   total_items: 10
 
+menu_archetypes:
+  - id: "tourist_classics"
+    label: "Tourist-Friendly Classics"
+    common_items:
+      - item_id: "classic_pork_noodle"
+        base_name: "Classic Pork Noodle Soup"
+        default_protein: "pork"
+        default_noodle: "rice_noodle"
+        default_broth: "pork_bone"
+        allowed_variations: ["protein_swap", "noodle_swap"]
+      - item_id: "chicken_noodle_clear"
+        base_name: "Chicken Noodle Soup"
+        default_protein: "chicken"
+        default_noodle: "egg_noodle"
+        default_broth: "clear_chicken"
+        allowed_variations: ["protein_swap", "noodle_swap", "broth_twist"]
+      - item_id: "beef_noodle_rich"
+        base_name: "Beef Noodle Soup"
+        default_protein: "beef"
+        default_noodle: "wheat_noodle"
+        default_broth: "beef_bone"
+        allowed_variations: ["protein_swap", "noodle_swap"]
+      - item_id: "seafood_noodle_clear"
+        base_name: "Seafood Noodle Soup"
+        default_protein: "seafood"
+        default_noodle: "rice_noodle"
+        default_broth: "clear_chicken"
+        allowed_variations: ["protein_swap", "noodle_swap", "signature_topping"]
+      - item_id: "pork_noodle_tomyum"
+        base_name: "Tom Yum Pork Noodles"
+        default_protein: "pork"
+        default_noodle: "rice_noodle"
+        default_broth: "tom_yum"
+        allowed_variations: ["protein_swap", "noodle_swap"]
+      - item_id: "chicken_noodle_pork_broth"
+        base_name: "Chicken Noodle with Pork Broth"
+        default_protein: "chicken"
+        default_noodle: "egg_noodle"
+        default_broth: "pork_bone"
+        allowed_variations: ["protein_swap", "noodle_swap", "broth_twist"]
+      - item_id: "pork_noodle_egg"
+        base_name: "Pork and Egg Noodles"
+        default_protein: "pork"
+        default_noodle: "egg_noodle"
+        default_broth: "pork_bone"
+        allowed_variations: ["protein_swap", "noodle_swap", "signature_topping"]
+      - item_id: "beef_noodle_clear"
+        base_name: "Clear Beef Noodle Soup"
+        default_protein: "beef"
+        default_noodle: "rice_noodle"
+        default_broth: "clear_chicken"
+        allowed_variations: ["protein_swap", "noodle_swap", "broth_twist"]
+  
+  - id: "local_favorites"
+    label: "Local Favorites"
+    common_items:
+      - item_id: "pork_belly_noodle"
+        base_name: "Pork Belly Noodle Soup"
+        default_protein: "pork"
+        default_noodle: "rice_noodle"
+        default_broth: "pork_bone"
+        allowed_variations: ["protein_swap", "noodle_swap", "signature_topping"]
+      - item_id: "fish_ball_noodle"
+        base_name: "Fish Ball Noodle Soup"
+        default_protein: "fish"
+        default_noodle: "rice_noodle"
+        default_broth: "clear_chicken"
+        allowed_variations: ["protein_swap", "noodle_swap", "signature_topping"]
+      - item_id: "beef_tendon_noodle"
+        base_name: "Beef Tendon Noodle Soup"
+        default_protein: "beef"
+        default_noodle: "wheat_noodle"
+        default_broth: "beef_bone"
+        allowed_variations: ["protein_swap", "noodle_swap"]
+      - item_id: "chicken_thigh_noodle"
+        base_name: "Chicken Thigh Noodle Soup"
+        default_protein: "chicken"
+        default_noodle: "egg_noodle"
+        default_broth: "pork_bone"
+        allowed_variations: ["protein_swap", "noodle_swap", "broth_twist"]
+      - item_id: "mixed_meat_noodle"
+        base_name: "Mixed Meat Noodle Soup"
+        default_protein: "pork"
+        default_noodle: "rice_noodle"
+        default_broth: "pork_bone"
+        allowed_variations: ["protein_swap", "noodle_swap", "signature_topping"]
+      - item_id: "pork_meatball_noodle"
+        base_name: "Pork Meatball Noodle Soup"
+        default_protein: "pork"
+        default_noodle: "egg_noodle"
+        default_broth: "pork_bone"
+        allowed_variations: ["protein_swap", "noodle_swap"]
+      - item_id: "clear_chicken_noodle_simple"
+        base_name: "Simple Clear Chicken Noodles"
+        default_protein: "chicken"
+        default_noodle: "rice_noodle"
+        default_broth: "clear_chicken"
+        allowed_variations: ["protein_swap", "noodle_swap"]
+      - item_id: "beef_slice_noodle"
+        base_name: "Beef Slice Noodle Soup"
+        default_protein: "beef"
+        default_noodle: "wheat_noodle"
+        default_broth: "clear_chicken"
+        allowed_variations: ["protein_swap", "noodle_swap", "broth_twist"]
+  
+  - id: "vegetarian_focus"
+    label: "Vegetarian Focus"
+    common_items:
+      - item_id: "tofu_noodle_clear"
+        base_name: "Tofu Noodle Soup"
+        default_protein: "vegetarian"
+        default_noodle: "rice_noodle"
+        default_broth: "vegetable"
+        allowed_variations: ["protein_swap", "noodle_swap", "broth_twist"]
+      - item_id: "mushroom_noodle"
+        base_name: "Mushroom Noodle Soup"
+        default_protein: "vegetarian"
+        default_noodle: "egg_noodle"
+        default_broth: "clear_chicken"
+        allowed_variations: ["protein_swap", "noodle_swap", "signature_topping"]
+      - item_id: "vegetable_noodle_light"
+        base_name: "Light Vegetable Noodle Soup"
+        default_protein: "vegetarian"
+        default_noodle: "rice_noodle"
+        default_broth: "vegetable"
+        allowed_variations: ["protein_swap", "noodle_swap"]
+      - item_id: "tofu_noodle_tomyum"
+        base_name: "Tom Yum Tofu Noodles"
+        default_protein: "vegetarian"
+        default_noodle: "rice_noodle"
+        default_broth: "tom_yum"
+        allowed_variations: ["protein_swap", "noodle_swap"]
+      - item_id: "mushroom_noodle_rich"
+        base_name: "Mushroom Noodle with Rich Broth"
+        default_protein: "vegetarian"
+        default_noodle: "wheat_noodle"
+        default_broth: "pork_bone"
+        allowed_variations: ["protein_swap", "noodle_swap", "broth_twist"]
+      - item_id: "egg_noodle_vegetarian"
+        base_name: "Egg Noodle with Vegetables"
+        default_protein: "vegetarian"
+        default_noodle: "egg_noodle"
+        default_broth: "vegetable"
+        allowed_variations: ["protein_swap", "noodle_swap"]
+      - item_id: "tofu_noodle_wheat"
+        base_name: "Tofu and Wheat Noodle Soup"
+        default_protein: "vegetarian"
+        default_noodle: "wheat_noodle"
+        default_broth: "clear_chicken"
+        allowed_variations: ["protein_swap", "noodle_swap", "broth_twist"]
+      - item_id: "mixed_vegetable_noodle"
+        base_name: "Mixed Vegetable Noodle Soup"
+        default_protein: "vegetarian"
+        default_noodle: "rice_noodle"
+        default_broth: "vegetable"
+        allowed_variations: ["protein_swap", "noodle_swap", "signature_topping"]
+
 uniqueness:
   min_similarity_threshold: 0.85  # Fail if >85% similar
   description_variations: 50  # Pool of description templates

@@ -132,6 +132,7 @@ def generate_shops(city: str, areas: List[str], n: int, seed: int) -> List[Shop]
             modifiers = ShopModifiers(
                 themes=theme_data.get("themes", []),
                 specialties=theme_data.get("specialties", []),
+                signature_modifiers=theme_data.get("signature_modifiers", []),
                 unique_traits={}
             )
             

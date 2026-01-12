@@ -68,6 +68,9 @@ class IngredientPortion(BaseModel):
     role: str  # "protein", "noodle", "broth", "topping", "herb"
     weight_g: float = 0.0  # Optional weight in grams (can be 0 if not needed)
 
+# Allowed variation kinds for menu items
+ALLOWED_VARIATIONS = ["protein_swap", "noodle_swap", "broth_twist", "signature_topping", "custom_modifier"]
+
 class MenuItem(BaseModel):
     id: str
     name: str
@@ -94,6 +97,7 @@ class MenuItem(BaseModel):
 class ShopModifiers(BaseModel):
     themes: List[str] = Field(default_factory=list)
     specialties: List[str] = Field(default_factory=list)
+    signature_modifiers: List[str] = Field(default_factory=list)  # Shop-specific flavor modifiers (e.g., "bamboo-smoked chili oil")
     unique_traits: Dict[str, Any] = Field(default_factory=dict)
 
 class Shop(BaseModel):
