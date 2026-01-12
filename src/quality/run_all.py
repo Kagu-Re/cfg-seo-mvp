@@ -6,6 +6,7 @@ import typer
 
 from src.quality.keywords import keyword_density, has_keyword_in_title_and_h1
 from src.quality.dedupe import shingles, jaccard
+from src.quality.html_extract import extract_text_excluding_menu
 
 app = typer.Typer(add_completion=False)
 
@@ -18,9 +19,15 @@ def main(in_dir: str = typer.Option(..., "--in"), manifest: str = typer.Option(.
 
     manifest_data = json.loads(man_path.read_text(encoding="utf-8"))
     pages = manifest_data.get("pages", [])
-    max_density = manifest_data.get("quality", {}).get("max_keyword_density", 0.02)
-    max_dup = manifest_data.get("quality", {}).get("max_near_duplicate_ratio", 0.05)
-    sim_threshold = manifest_data.get("quality", {}).get("near_duplicate_similarity_threshold", 0.985)
+    quality_config = manifest_data.get("quality", {})
+    max_density = quality_config.get("max_keyword_density", 0.02)
+    max_dup = quality_config.get("max_near_duplicate_ratio", 0.05)
+    sim_threshold = quality_config.get("near_duplicate_similarity_threshold", 0.985)
+    
+    # Get shop-specific facts threshold from taxonomy or use default
+    min_shop_facts = 3  # Default
+    if "uniqueness" in manifest_data:
+        min_shop_facts = manifest_data["uniqueness"].get("min_shop_specific_facts", 3)
 
     failures: List[Dict[str, Any]] = []
     texts = []
@@ -43,15 +50,31 @@ def main(in_dir: str = typer.Option(..., "--in"), manifest: str = typer.Option(.
 
     # near-duplicate check (sampled pairwise)
     # MVP: compare consecutive pages only to keep O(n)ish
+    # Exclude menu sections to avoid false positives
     for i in range(1, len(texts)):
         a_rel, a_html = texts[i-1]
         b_rel, b_html = texts[i]
-        sim = jaccard(shingles(a_html), shingles(b_html))
+        # Extract text excluding menu sections for comparison
+        a_text = extract_text_excluding_menu(a_html)
+        b_text = extract_text_excluding_menu(b_html)
+        sim = jaccard(shingles(a_text), shingles(b_text))
         if sim > sim_threshold:
             failures.append({"page_a": a_rel, "page_b": b_rel, "error": "near-duplicate", "similarity": sim})
 
+    # Shop-specific facts check
+    shop_facts_result = check_all_shop_facts(pages, in_path, min_shop_facts)
+    failures.extend(shop_facts_result["failures"])
+    
     report_path = in_path / "quality_report.json"
-    report = {"failures": failures, "failed_count": len(failures), "page_count": len(pages)}
+    report = {
+        "failures": failures,
+        "failed_count": len(failures),
+        "page_count": len(pages),
+        "shop_facts": {
+            "failed_count": shop_facts_result["failed_count"],
+            "total_checked": shop_facts_result["total_checked"]
+        }
+    }
     report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     if failures:
