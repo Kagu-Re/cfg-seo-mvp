@@ -67,9 +67,9 @@ def test_archetype_selection_based_on_traits(taxonomy):
         "cleanliness": 60
     }
     
-        rng = Random(42)
-        archetype_high_tourist = select_archetype(rng, high_tourist_traits, modifiers, taxonomy)
-        archetype_low_tourist = select_archetype(rng, low_tourist_traits, modifiers, taxonomy)
+    rng = Random(42)
+    archetype_high_tourist = select_archetype(rng, high_tourist_traits, modifiers, taxonomy)
+    archetype_low_tourist = select_archetype(rng, low_tourist_traits, modifiers, taxonomy)
     
     # Archetypes should be valid (not empty)
     assert archetype_high_tourist, "Should select an archetype for high tourist density"
