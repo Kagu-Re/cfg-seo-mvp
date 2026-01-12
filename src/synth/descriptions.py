@@ -21,8 +21,9 @@ def generate_shop_descriptions(
     
     if description_taxonomy:
         # Use taxonomy-based generation (already returns List[Dict[str, str]])
+        # D1.2: Inject signature_modifiers into descriptions
         front_components_dict = generate_front_description_components(
-            rng, description_taxonomy, traits, modifiers.themes
+            rng, description_taxonomy, traits, modifiers.themes, modifiers.signature_modifiers
         )
         interior_components_dict = generate_interior_description_components(
             rng, description_taxonomy, traits, shop.service_style
@@ -31,8 +32,18 @@ def generate_shop_descriptions(
             rng, description_taxonomy, traits, modifiers.specialties
         )
         ingredients_components_dict = generate_ingredients_description_components(
-            rng, description_taxonomy, traits, shop.price_band, modifiers.specialties
+            rng, description_taxonomy, traits, shop.price_band, modifiers.specialties, modifiers.signature_modifiers
         )
+        
+        # D1.3: Ensure we have shop-specific facts (name modifier, area/service, traits)
+        # Add area/service_style fact to interior if not present
+        area_service_fact = f"Located in {shop.area} with {shop.service_style} service style"
+        has_area_fact = any("area" in comp.get("category", "") or shop.area.lower() in comp.get("text", "").lower() for comp in interior_components_dict)
+        if not has_area_fact:
+            interior_components_dict.append({
+                "category": "service_style",
+                "text": area_service_fact
+            })
         
         # Convert Dict format to DescriptionBlock objects
         front_blocks = [DescriptionBlock(category=comp.get("category", "general"), text=comp.get("text", "")) for comp in front_components_dict]

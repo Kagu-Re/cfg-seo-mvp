@@ -49,7 +49,8 @@ def generate_front_description_components(
     rng: Random,
     taxonomy: Dict,
     traits: Dict[str, int],
-    themes: List[str]
+    themes: List[str],
+    signature_modifiers: Optional[List[str]] = None
 ) -> List[Dict[str, str]]:
     """Generate structured front description components."""
     front_tax = taxonomy.get("front", {})
@@ -73,6 +74,14 @@ def generate_front_description_components(
         components.append({
             "category": "location",
             "text": _get_variant(rng, location_comp)
+        })
+    
+    # Inject signature modifier (name modifier fact - D1.3)
+    if signature_modifiers:
+        modifier_text = rng.choice(signature_modifiers)
+        components.append({
+            "category": "signature",
+            "text": modifier_text
         })
     
     return components
@@ -156,7 +165,8 @@ def generate_ingredients_description_components(
     taxonomy: Dict,
     traits: Dict[str, int],
     price_band: str,
-    specialties: List[str]
+    specialties: List[str],
+    signature_modifiers: Optional[List[str]] = None
 ) -> List[Dict[str, str]]:
     """Generate structured ingredients description components."""
     ingredients_tax = taxonomy.get("ingredients", {})
@@ -189,6 +199,15 @@ def generate_ingredients_description_components(
         components.append({
             "category": "preparation",
             "text": _get_variant(rng, prep_comp)
+        })
+    
+    # Inject signature modifier if not already added in front (alternate location)
+    # This ensures modifier phrases appear in descriptions
+    if signature_modifiers and rng.random() < 0.3:  # 30% chance to add here too for variety
+        modifier_text = rng.choice(signature_modifiers)
+        components.append({
+            "category": "signature",
+            "text": modifier_text
         })
     
     return components
