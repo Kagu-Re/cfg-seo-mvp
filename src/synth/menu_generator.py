@@ -769,6 +769,39 @@ def generate_shop_menu(
     
     return all_items, signature
 
+def select_signature_dish(
+    rng: Random,
+    menu_items: List[MenuItem]
+) -> Optional[str]:
+    """
+    Select a signature dish from a menu.
+    
+    Preference order:
+    1. Prefer unique items (is_unique=True)
+    2. If no unique items, pick first common item
+    3. If menu is empty, return None
+    
+    Args:
+        rng: Random number generator (for deterministic selection if multiple unique items)
+        menu_items: List of menu items
+        
+    Returns:
+        Signature dish name, or None if menu is empty
+    """
+    if not menu_items:
+        return None
+    
+    # Prefer unique items
+    unique_items = [item for item in menu_items if item.is_unique]
+    
+    if unique_items:
+        # If multiple unique items, select deterministically (first one, or random from seed)
+        # For determinism, use first unique item (stable order)
+        return unique_items[0].name
+    
+    # Fallback to first common item
+    return menu_items[0].name
+
 def _generate_shop_menu_fallback(
     rng: Random,
     taxonomy: Taxonomy,
@@ -798,6 +831,6 @@ def _generate_shop_menu_fallback(
     )
     
     all_items = common_items + unique_items
-    signature = unique_items[0].name if unique_items else common_items[0].name if common_items else None
+    signature = select_signature_dish(rng, all_items)
     
     return all_items, signature
