@@ -8,12 +8,12 @@
 
 ## B) Nutrition Simplification
 - [ ] Remove `cost_thb` field from MenuItem model
-- [ ] Remove `ingredients_netto_g` and `dish_brutto_g` from MenuItem
-- [ ] Change `nutrition: Optional[NutritionInfo]` to use coarse ranges/bands (or make optional/empty)
-- [ ] Update `src/synth/nutrition_calculator.py` to remove cost/weight calculations
-- [ ] Update menu generator to not calculate costs/weights
-- [ ] Update templates to remove cost_thb and weight displays
-- [ ] Keep `ingredient_weights` but simplify structure (see C)
+- [ ] Remove `ingredients_netto_g` and `dish_brutto_g` from MenuItem (precise grams)
+- [ ] Simplify `nutrition: Optional[NutritionInfo]` - make it optional/empty for MVP, or use coarse ranges
+- [ ] Update `src/synth/nutrition_calculator.py` to remove cost calculations (keep nutrition calc for future if needed)
+- [ ] Update menu generator to not calculate costs/precise weights
+- [ ] Update templates to remove cost_thb and precise weight displays
+- [ ] Keep `ingredient_weights` but simplify structure (see C) - remove weight_g if not needed, or keep simple list
 
 ## C) Structured Models: Ingredient Portions
 - [ ] Create `IngredientPortion` model in `src/schema/models.py`:
