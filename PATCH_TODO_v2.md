@@ -20,36 +20,69 @@ Expand synthetic system realism by adding:
 
 ### A1. Add configs/taxonomy.yaml
 
-Include:
+- [ ] A1.1: Add toppings.categories[] section
+  - [ ] Define topping categories (egg, wonton, fish balls, crispy garlic, herbs, pickles, etc.)
+  - [ ] Add id, label, common flags for each topping category
+  - [ ] Place after broths section
 
-- **proteins.categories[]**: pork, beef, fish, seafood, vegetarian, vegan + variants
-- **noodles.categories[]**: rice thin/flat, egg, wheat, glass, sweet potato, konjac, spinach noodle, etc.
-- **broths.base_types[]**: clear, tom_yum, creamy/coconut, soy, spicy mala, etc. + modifiers
-- **toppings.categories[]**: egg, wonton, fish balls, crispy garlic, herbs, pickles, etc.
-- **condiments.categories[]**: chili flakes, vinegar, lime, fish sauce, etc.
-- **menu_archetypes[]**:
-  - id, label, common_items[] (dish blueprints)
-  - blueprint fields: item_id, base_name, default_protein, default_noodle, default_broth, allowed_variations[]
-- **shop_modifiers.name_patterns{}**:
-  - "Bamboo": { themes: [...], specialties: [...], signature_modifiers: [...] }
-  - patterns can also include "Cart", "Neon", "Temple", "Dock", etc.
-- **menu_structure**:
-  - total_items, common_items, unique_items (defaults)
-- **uniqueness policy**:
-  - min_page_similarity_threshold (for dedupe)
-  - min_shop_specific_facts (e.g., 3)
-  - max_repeated_phrases (optional)
-  - description_variations (phrase bank size)
-  - ingredient_combination_budget (how many unique ingredient combos per shop)
+- [ ] A1.2: Add condiments.categories[] section
+  - [ ] Define condiment categories (chili flakes, vinegar, lime, fish sauce, etc.)
+  - [ ] Add id, label, common flags for each condiment category
+  - [ ] Place after toppings section
+
+- [ ] A1.3: Expand broths.base_types[] (if needed)
+  - [ ] Add soy broth type
+  - [ ] Add creamy/coconut broth type
+  - [ ] Add spicy mala broth type
+  - [ ] Ensure all have modifiers arrays
+
+- [ ] A1.4: Add menu_archetypes[] section
+  - [ ] Define archetype structure (id, label, common_items[])
+  - [ ] Create 3-5 archetypes (e.g., "Tourist-Friendly Classics", "Local Favorites", "Vegetarian Focus", etc.)
+  - [ ] For each archetype, define common_items with blueprints:
+    - [ ] item_id, base_name, default_protein, default_noodle, default_broth
+    - [ ] allowed_variations[] (e.g., ["protein_swap", "noodle_swap", "broth_twist"])
+  - [ ] Place after menu_structure section
+
+- [ ] A1.5: Expand shop_modifiers.name_patterns{}
+  - [ ] Add signature_modifiers field to each pattern (Bamboo, Neon, River, etc.)
+  - [ ] Add patterns for "Cart", "Temple", "Dock" if missing
+  - [ ] Ensure each pattern has: themes, specialties, signature_modifiers
+
+- [ ] A1.6: Expand uniqueness policy
+  - [ ] Add min_page_similarity_threshold (rename from min_similarity_threshold)
+  - [ ] Add min_shop_specific_facts (default: 3)
+  - [ ] Add max_repeated_phrases (optional)
+  - [ ] Add ingredient_combination_budget
+  - [ ] Keep existing description_variations and ingredient_combinations
 
 **Win condition**: taxonomy loads + validates (IDs unique, categories non-empty).
 
 ### A2. Add a taxonomy validator
 
-Add `src/schema/taxonomy_models.py` + `src/schema/validate_taxonomy.py` (or similar).
-- validate uniqueness of IDs
-- validate allowed variation enums
-- validate menu_structure sums
+- [ ] A2.1: Create src/schema/taxonomy_models.py
+  - [ ] Define Pydantic models for taxonomy structure
+  - [ ] Create models for: ProteinCategory, NoodleCategory, BrothType, ToppingCategory, CondimentCategory
+  - [ ] Create MenuArchetype model with MenuItemBlueprint
+  - [ ] Create ShopModifierPattern model
+  - [ ] Create UniquenessPolicy model
+
+- [ ] A2.2: Create src/schema/validate_taxonomy.py
+  - [ ] Add CLI entrypoint (typer or argparse)
+  - [ ] Load YAML config
+  - [ ] Validate uniqueness of IDs within each category type
+  - [ ] Validate non-empty categories
+  - [ ] Validate menu_structure sums (common_items + unique_items == total_items)
+  - [ ] Validate allowed_variations enums (must be valid variation types)
+  - [ ] Validate archetype common_items reference valid proteins/noodles/broths
+  - [ ] Return exit code 0 on success, non-zero on failure
+
+- [ ] A2.3: Add tests for taxonomy validator
+  - [ ] Test valid taxonomy passes
+  - [ ] Test duplicate IDs fail
+  - [ ] Test empty categories fail
+  - [ ] Test invalid menu_structure sums fail
+  - [ ] Test invalid variation types fail
 
 **Win condition**: `python -m src.schema.validate_taxonomy --config configs/taxonomy.yaml` exits 0.
 
@@ -59,18 +92,43 @@ Add `src/schema/taxonomy_models.py` + `src/schema/validate_taxonomy.py` (or simi
 
 ### B1. Expand ShopModifiers
 
-Add structured fields (tight typing):
-- `themes: list[str]`
-- `specialties: list[str]`
-- `signature_modifiers: list[str]` (e.g., "bamboo-smoked chili oil", "herbal clear broth")
-- `unique_traits: dict[str, int|str|float|bool]` (bounded, not Any soup)
+- [ ] B1.1: Update ShopModifiers model in src/schema/models.py
+  - [ ] Add signature_modifiers: List[str] = Field(default_factory=list)
+  - [ ] Keep existing themes: List[str]
+  - [ ] Keep existing specialties: List[str]
+  - [ ] Update unique_traits typing (make more structured if possible)
+  - [ ] Add field validators if needed
+
+- [ ] B1.2: Update taxonomy loader to read signature_modifiers
+  - [ ] Update src/synth/menu_generator.py load_taxonomy() if needed
+  - [ ] Ensure signature_modifiers are extracted from name_patterns
+
+- [ ] B1.3: Update shop generation to use signature_modifiers
+  - [ ] Update src/synth/generate.py to populate signature_modifiers from taxonomy
+  - [ ] Pass signature_modifiers to menu generation functions
+
+- [ ] B1.4: Update tests
+  - [ ] Test ShopModifiers with signature_modifiers
+  - [ ] Test serialization/deserialization
 
 ### B2. Name pattern matcher
 
-Add deterministic mapping:
-- tokenize shop.name into tokens
-- match against shop_modifiers.name_patterns
-- if multiple patterns match, choose top N deterministically (seeded or stable sort)
+- [ ] B2.1: Improve extract_name_theme() function
+  - [ ] Update src/synth/menu_generator.py extract_name_theme()
+  - [ ] Tokenize shop.name (split by space, handle "#", etc.)
+  - [ ] Match tokens against shop_modifiers.name_patterns keys
+  - [ ] Handle multiple matches (choose deterministically via sorted order or seed-based)
+  - [ ] Return primary pattern name
+
+- [ ] B2.2: Add helper function for pattern matching
+  - [ ] Create _match_name_patterns(shop_name: str, patterns: Dict) -> str
+  - [ ] Handle edge cases (no match, multiple matches)
+  - [ ] Make deterministic (sorted pattern names, use first match)
+
+- [ ] B2.3: Test determinism
+  - [ ] Test "Bamboo Cart #9" always matches "Bamboo"
+  - [ ] Test "Golden Lantern #3" handles multiple matches deterministically
+  - [ ] Test shops with same name get same modifiers with same seed
 
 **Win condition**: "Bamboo Cart #9" always gets Bamboo-related modifiers with same seed.
 
@@ -80,31 +138,101 @@ Add deterministic mapping:
 
 ### C1. Add origin_id + variation_kind fields (MenuItem)
 
-You already planned this conceptually — implement it.
+- [ ] C1.1: Update MenuItem model in src/schema/models.py
+  - [ ] Add origin_id: str field (points to archetype item_id)
+  - [ ] Add variation_kind: Optional[str] field (None for common items)
+  - [ ] Add validator for variation_kind (must be in allowed set if not None)
+  - [ ] Keep existing custom_modifiers field
 
-For each menu item:
-- `origin_id: str` → archetype item id
-- `variation_kind: str | None` → for unique items only (protein_swap, noodle_swap, broth_twist, signature_topping, etc.)
-- `custom_modifiers: list[str]` → deterministic, from shop modifier pool
+- [ ] C1.2: Define allowed variation_kind values
+  - [ ] Create constant: ALLOWED_VARIATIONS = ["protein_swap", "noodle_swap", "broth_twist", "signature_topping", "custom_modifier"]
+  - [ ] Add to config or schema constants
+
+- [ ] C1.3: Update menu generation functions
+  - [ ] Update generate_common_menu_items() to set origin_id from archetype
+  - [ ] Update generate_unique_menu_items() to set origin_id and variation_kind
+  - [ ] Ensure custom_modifiers populated from shop modifier pool
+
+- [ ] C1.4: Update tests
+  - [ ] Test MenuItem with origin_id and variation_kind
+  - [ ] Test validation rejects invalid variation_kind
 
 ### C2. Create archetype assignment logic
 
-Select 1 archetype per shop based on:
-- shop traits (e.g., high tourist_density → "Tourist-Friendly Classics")
-- modifiers (e.g., Bamboo → herbal/light broth archetype)
-- Deterministic selection using seed
+- [ ] C2.1: Create archetype selection function
+  - [ ] Add select_archetype() function in src/synth/menu_generator.py
+  - [ ] Take shop_traits, shop_modifiers, taxonomy as inputs
+  - [ ] Implement selection logic:
+    - [ ] Check shop_modifiers.themes/specialties for hints
+    - [ ] Check shop_traits (tourist_density, etc.)
+    - [ ] Use deterministic scoring/selection (seed-based)
+  - [ ] Return selected archetype id
+
+- [ ] C2.2: Define archetype selection rules
+  - [ ] High tourist_density → "Tourist-Friendly Classics"
+  - [ ] Bamboo/herbal themes → "Herbal/Light Broth" archetype (if exists)
+  - [ ] Vegetarian specialties → "Vegetarian Focus" archetype
+  - [ ] Default fallback to first archetype or most common
+
+- [ ] C2.3: Update generate_shop_menu() to use archetype selection
+  - [ ] Call select_archetype() before generating menu items
+  - [ ] Pass selected archetype to menu generation functions
+  - [ ] Store archetype_id for traceability (optional)
+
+- [ ] C2.4: Test archetype selection
+  - [ ] Test deterministic selection (same inputs → same archetype)
+  - [ ] Test selection based on traits
+  - [ ] Test selection based on modifiers
 
 ### C3. Generate menu items
 
-Start with archetype common_items = 80% (or config)
+- [ ] C3.1: Refactor generate_common_menu_items()
+  - [ ] Accept archetype parameter
+  - [ ] Generate items from archetype.common_items blueprints
+  - [ ] Set origin_id from blueprint item_id
+  - [ ] Set variation_kind=None (common items)
+  - [ ] Use blueprint defaults (protein, noodle, broth)
+  - [ ] Generate names using base_name from blueprint
 
-Generate unique_items = 20% by applying allowed variations:
-- one-axis swap only per item (keeps plausible)
-- signature topping/modifier can be appended
-- Mark is_unique=True only for the altered ones
+- [ ] C3.2: Refactor generate_unique_menu_items()
+  - [ ] Accept archetype parameter
+  - [ ] Select items from archetype.common_items to vary
+  - [ ] Apply one variation per item:
+    - [ ] protein_swap: change protein (from allowed variations)
+    - [ ] noodle_swap: change noodle
+    - [ ] broth_twist: change broth
+    - [ ] signature_topping: add signature modifier from shop
+    - [ ] custom_modifier: add custom modifier from shop modifier pool
+  - [ ] Set origin_id from original blueprint item_id
+  - [ ] Set variation_kind to applied variation
+  - [ ] Set is_unique=True
+  - [ ] Generate names: base_name + variation description
 
-Ensure dish names remain realistic by combining:
-- base_name + protein + noodle label + broth label + optional modifier
+- [ ] C3.3: Create variation application helpers
+  - [ ] Add _apply_protein_swap() function
+  - [ ] Add _apply_noodle_swap() function
+  - [ ] Add _apply_broth_twist() function
+  - [ ] Add _apply_signature_topping() function
+  - [ ] Each function takes blueprint, taxonomy, shop_modifiers, returns modified item
+
+- [ ] C3.4: Update generate_shop_menu() coordination
+  - [ ] Select archetype (from C2)
+  - [ ] Generate common_items from archetype (count from config)
+  - [ ] Generate unique_items by varying archetype items (count from config)
+  - [ ] Ensure total == config.total_items
+  - [ ] Ensure unique_count == config.unique_items (±1 for rounding)
+
+- [ ] C3.5: Update dish name generation
+  - [ ] Use blueprint.base_name as base
+  - [ ] Append protein/noodle/broth labels
+  - [ ] Append modifier text for variations
+  - [ ] Keep names realistic and readable
+
+- [ ] C3.6: Test menu generation
+  - [ ] Test menu structure (total items, unique count)
+  - [ ] Test all unique items have variation_kind
+  - [ ] Test all items have origin_id
+  - [ ] Test deterministic generation (same seed → same menu)
 
 **Win condition**: every shop menu has:
 - total items = config.total_items
@@ -113,8 +241,28 @@ Ensure dish names remain realistic by combining:
 
 ### C4. Signature dish selection
 
-- pick one item (prefer unique) as signature_dish
-- ensure signature appears on the menu list
+- [ ] C4.1: Create select_signature_dish() function
+  - [ ] Add to src/synth/menu_generator.py
+  - [ ] Take menu items list as input
+  - [ ] Prefer unique items (is_unique=True)
+  - [ ] If no unique items, pick first common item
+  - [ ] Use deterministic selection (seed-based or first unique)
+  - [ ] Return item.id (or item.name, depending on current implementation)
+
+- [ ] C4.2: Update generate_shop_menu() return
+  - [ ] Call select_signature_dish() after generating menu
+  - [ ] Return signature_dish name/id
+  - [ ] Ensure signature_dish is in menu items list
+
+- [ ] C4.3: Validate signature dish
+  - [ ] Add validation: signature_dish must be in menu item IDs/names
+  - [ ] Handle edge case: empty menu (return None)
+
+- [ ] C4.4: Test signature dish selection
+  - [ ] Test preference for unique items
+  - [ ] Test fallback to common items
+  - [ ] Test signature exists in menu
+  - [ ] Test ≥95% shops have signature_dish
 
 **Win condition**: signature_dish not null for ≥95% shops and always exists in menu IDs.
 
@@ -124,19 +272,32 @@ Ensure dish names remain realistic by combining:
 
 ### D1. Add "shop-specific facts" budget
 
-Each shop page must include at least:
-- 1 fact derived from name modifier
-- 1 fact derived from area / service style
-- 1 fact derived from trait range (noise/cleanliness/speed etc.)
+- [ ] D1.1: Update description generation to track facts
+  - [ ] Modify src/synth/descriptions.py generate_shop_descriptions()
+  - [ ] Add fact counting logic
+  - [ ] Ensure at least min_shop_specific_facts facts per shop
 
-Implement via taxonomy phrase banks:
-- shop_descriptions.front.*
-- interior.*
-- kitchen.*
-- ingredients.*
+- [ ] D1.2: Add modifier-specific phrase injection
+  - [ ] Update description_taxonomy.py generation functions
+  - [ ] Inject signature_modifiers into descriptions
+  - [ ] Add modifier-specific phrases to taxonomy (if needed)
+  - [ ] Example: Bamboo → "light herbal notes", "wood-toned stall vibe"
 
-But inject modifier-specific phrases:
-- ex: Bamboo → "light herbal notes", "wood-toned stall vibe", etc.
+- [ ] D1.3: Implement fact derivation logic
+  - [ ] Name modifier → 1 fact (from signature_modifiers or themes)
+  - [ ] Area/service_style → 1 fact (from shop metadata)
+  - [ ] Trait range → 1 fact (from traits like noise/cleanliness/speed)
+  - [ ] Ensure facts are distinct (no duplicates)
+
+- [ ] D1.4: Add validation in quality gates
+  - [ ] Add shop-specific facts count check
+  - [ ] Validate ≥ min_shop_specific_facts facts present
+  - [ ] Fail quality gate if insufficient facts
+
+- [ ] D1.5: Test fact generation
+  - [ ] Test minimum facts per shop
+  - [ ] Test modifier-specific phrases appear
+  - [ ] Test facts are distinct
 
 **Win condition**: rendered shop page contains ≥ uniqueness.min_shop_specific_facts distinct shop-specific facts.
 
@@ -146,23 +307,52 @@ But inject modifier-specific phrases:
 
 ### E1. Strengthen dedupe robustness with menus
 
-Menus can create near-duplicate blocks. Fix by:
-- limiting menu render to:
-  - "Top 6 highlights" + "Signature dish" + "3 common staples"
-  - optional "Full menu" behind collapsible (or separate non-indexable section later)
-- OR excluding raw menu list from similarity scoring in your quality checker (recommended)
+- [ ] E1.1: Update quality dedupe to exclude menu text
+  - [ ] Modify src/quality/dedupe.py
+  - [ ] Exclude menu sections from similarity scoring
+  - [ ] Only compare shop descriptions, traits, metadata
+  - [ ] Keep menu comparison separate (if needed)
+
+- [ ] E1.2: Optional: Limit menu display in templates
+  - [ ] Update templates/pages/shop_detail.html
+  - [ ] Show "Top 6 highlights" + signature dish
+  - [ ] Optionally: Add "Full menu" collapsible section
+  - [ ] Keep for future: non-indexable full menu section
+
+- [ ] E1.3: Test dedupe with menus
+  - [ ] Generate 200 pages
+  - [ ] Run quality dedupe check
+  - [ ] Verify near-duplicate rate <5%
+  - [ ] Verify menu similarity doesn't cause false positives
 
 **Win condition**: near-duplicate rate stays <5% on 200 generated pages even with menus.
 
 ### E2. Add page-level uniqueness lint
 
-New quality checks:
-- **Menu similarity lint**:
-  - If two pages share same archetype, allow overlap,
-  - but require at least X unique modifiers/phrases per page.
-- **Shop-specific facts lint**:
-  - enforce minimum unique facts count
-- **Claims policy lint** (existing thresholds still apply)
+- [ ] E2.1: Add menu similarity lint
+  - [ ] Create src/quality/menu_similarity.py
+  - [ ] Compare menus across shops
+  - [ ] Allow overlap if same archetype
+  - [ ] Require X unique modifiers/phrases per page
+  - [ ] Fail if menus too similar (threshold configurable)
+
+- [ ] E2.2: Add shop-specific facts lint
+  - [ ] Create src/quality/shop_facts.py (or add to existing)
+  - [ ] Count shop-specific facts per page
+  - [ ] Enforce minimum count (from uniqueness.min_shop_specific_facts)
+  - [ ] Fail if insufficient facts
+
+- [ ] E2.3: Integrate new lints into quality gates
+  - [ ] Update src/quality/run_all.py
+  - [ ] Add menu similarity check
+  - [ ] Add shop facts check
+  - [ ] Keep existing claims policy lint
+  - [ ] Aggregate results
+
+- [ ] E2.4: Test quality gates
+  - [ ] Run on 200 generated pages
+  - [ ] Verify <2% failure rate
+  - [ ] Verify all lint types working
 
 **Win condition**: quality gate passes with no more than 2% failures.
 
@@ -172,12 +362,28 @@ New quality checks:
 
 ### F1. Update templates to render menu + signature dish
 
-- `templates/cards/shop_card.html`:
-  - add Signature dish snippet
-  - list 4–6 menu highlights (not full dump)
-- `templates/feeds/noodle_feed.html`:
-  - show "Why this shop fits persona"
-  - show "Best order for persona" using taxonomy + protein/noodle preference
+- [ ] F1.1: Update templates/cards/shop_card.html
+  - [ ] Add signature dish snippet (if signature_dish present)
+  - [ ] List 4–6 menu highlights (not full menu)
+  - [ ] Use menu items from shop data
+  - [ ] Style appropriately with retro CSS
+
+- [ ] F1.2: Update templates/feeds/noodle_feed.html
+  - [ ] Add "Why this shop fits persona" section
+  - [ ] Show persona-relevant traits/scores
+  - [ ] Add "Best order for persona" section
+  - [ ] Use taxonomy + protein/noodle preferences from persona
+
+- [ ] F1.3: Update templates/pages/shop_detail.html (if needed)
+  - [ ] Ensure signature dish displayed prominently
+  - [ ] Show menu highlights (from C3)
+  - [ ] Ensure all new fields render correctly
+
+- [ ] F1.4: Test template rendering
+  - [ ] Generate 50 pages
+  - [ ] Verify no missing variables
+  - [ ] Verify all sections render
+  - [ ] Verify styling works
 
 **Win condition**: templates render with no missing variables for 50 pages.
 
@@ -185,10 +391,32 @@ New quality checks:
 
 ## G) Docs
 
-Add:
-- `docs/MENU_SYSTEM.md` (80/20 rule, archetypes, modifiers)
-- update `docs/CONFIGS.md` to include taxonomy.yaml
-- update `docs/QUALITY_GATES.md` with new lints
+- [ ] G1.1: Create docs/MENU_SYSTEM.md
+  - [ ] Document 80/20 menu rule
+  - [ ] Explain menu archetypes concept
+  - [ ] Document how archetypes work
+  - [ ] Document variation system (protein_swap, etc.)
+  - [ ] Document signature dish selection
+  - [ ] Include examples
+
+- [ ] G1.2: Update docs/CONFIGS.md
+  - [ ] Add taxonomy.yaml section
+  - [ ] Document structure: proteins, noodles, broths, toppings, condiments
+  - [ ] Document menu_archetypes structure
+  - [ ] Document shop_modifiers.name_patterns
+  - [ ] Document uniqueness policy
+  - [ ] Include examples for adding new items
+
+- [ ] G1.3: Update docs/QUALITY_GATES.md
+  - [ ] Document menu similarity lint
+  - [ ] Document shop-specific facts lint
+  - [ ] Update with new thresholds
+  - [ ] Include how to configure thresholds
+
+- [ ] G1.4: Verify documentation completeness
+  - [ ] Test: can user add new protein/noodle/archetype from docs alone?
+  - [ ] Ensure all new features documented
+  - [ ] Ensure examples are clear
 
 **Win condition**: docs explain how to add a new protein/noodle/archetype without code changes.
 
