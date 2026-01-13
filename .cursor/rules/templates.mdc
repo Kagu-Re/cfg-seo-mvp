@@ -8,3 +8,10 @@ globs:
 - Avoid keyword stuffing; inject only what configs/injection_rules.yaml allows.
 - Use macros for trait chips, confidence badges, and internal links.
 - Always show synthetic/demo footer label when site.demo_mode=true.
+
+## New Template Variables (v4+)
+- **MUST** wrap all new template variables in conditional blocks: `{% if variable %}...{% endif %}`
+- Prevents `UndefinedError` if generation fails or variable missing
+- Allows gradual rollout of new features
+- Examples: `{% if page.meta_description %}`, `{% if shop.structured_data %}`, `{% if page.faqs %}`
+- Test templates render without new variables (backward compatibility)

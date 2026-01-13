@@ -6,3 +6,21 @@ globs:
 ---
 - Never hardcode persona keywords or trait names in code. Add them to configs/*.yaml.
 - Keep configs documented in docs/CONFIGS.md.
+
+## Config Versioning (v4+)
+- All new config files MUST include `version: "1.0"` field at top level
+- Use semantic versioning (major.minor.patch)
+- Validate version field in config loaders
+- Document versioning strategy in config file comments
+- Example:
+  ```yaml
+  version: "1.0"
+  # ... rest of config
+  ```
+
+## Config Loading Pattern
+- Load configs with graceful fallback (returns None if missing)
+- Catch `FileNotFoundError` → return None
+- Catch `yaml.YAMLError` → log error, return None
+- Log info when config loaded successfully
+- Test generation works without optional configs

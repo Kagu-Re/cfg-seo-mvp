@@ -1,0 +1,175 @@
+---
+description: backward compatibility and migration patterns (always include for v4+)
+globs:
+  - "src/**/*.py"
+  - "templates/**/*.html"
+  - "configs/**/*.yaml"
+---
+# Migration & Backward Compatibility Rules
+
+## Core Principle
+**All new features must be additive and optional** to maintain backward compatibility. Never break existing functionality.
+
+## Function Signature Changes
+
+### Adding Optional Parameters
+- New function parameters MUST default to `None` or empty collections
+- Example: `def generate_content(..., new_param: Optional[Type] = None)`
+- Existing call sites MUST continue to work without passing new parameter
+- Test backward compatibility: `new_param=None` produces existing behavior
+
+### Call Site Updates
+- Update call sites gradually, not all at once
+- Document all call sites that need updating
+- Test each call site independently
+
+## Error Handling Pattern
+
+### Standard Try/Except Pattern
+When integrating new optional modules:
+
+```python
+try:
+    from src.seo.meta_generator import generate_meta_description
+    meta_desc = generate_meta_description(page, keyword, persona)
+except (ImportError, ValueError) as e:
+    # Graceful fallback
+    meta_desc = page.title  # or None, or empty string
+    import logging
+    logging.warning(f"Meta description generation failed: {e}, using fallback")
+```
+
+### Error Types to Catch
+- `ImportError`: Module/file doesn't exist
+- `ValueError`: Generation failed or invalid input
+- `FileNotFoundError`: Config file missing
+- `yaml.YAMLError`: Config parsing failed
+
+### Fallback Behaviors
+- **Meta descriptions**: Fallback to `page.title` or empty string
+- **Structured data**: Fallback to `None` (template renders without schema)
+- **FAQs**: Fallback to empty list `[]`
+- **Configs**: Fallback to `None` or empty dict `{}`
+- **Feature flags**: Default to `True` (enabled) or `False` (disabled) based on feature
+
+## Template Conditional Pattern
+
+### New Template Variables
+All new template variables MUST be wrapped in conditional blocks:
+
+```jinja
+{% if page.meta_description %}
+  <meta name="description" content="{{ page.meta_description }}">
+{% endif %}
+
+{% if shop.structured_data %}
+  <script type="application/ld+json">
+    {{ shop.structured_data | tojson }}
+  </script>
+{% endif %}
+
+{% if page.faqs %}
+  <section class="faqs">
+    {% for faq in page.faqs %}
+      ...
+    {% endfor %}
+  </section>
+{% endif %}
+```
+
+### Why
+- Templates must render without new variables
+- Prevents `UndefinedError` if generation fails
+- Allows gradual rollout of features
+
+## Config Loading Pattern
+
+### Graceful Config Loading
+```python
+def load_seo_chips() -> Optional[Dict]:
+    try:
+        config = load_yaml("configs/seo_chips.yaml")
+        # Validate version field exists
+        if "version" not in config:
+            logging.warning("seo_chips.yaml missing version field")
+        return config
+    except FileNotFoundError:
+        logging.info("seo_chips.yaml not found, using fallback")
+        return None
+    except yaml.YAMLError as e:
+        logging.error(f"Failed to parse seo_chips.yaml: {e}")
+        return None
+```
+
+### Config Versioning
+- All new config files MUST include `version: "1.0"` field
+- Use semantic versioning (major.minor.patch)
+- Validate version field in loader
+- Document versioning strategy
+
+## Feature Flags
+
+### Implementation Pattern
+Add feature flags to `configs/site.yaml`:
+
+```yaml
+seo:
+  use_keyword_weaving: true
+  use_structured_data: true
+  use_faqs: true
+```
+
+Load in pipeline:
+```python
+seo_config = site_cfg.get("seo", {})
+use_keyword_weaving = seo_config.get("use_keyword_weaving", True)
+```
+
+### Default Values
+- Default to `True` for new features (enabled by default)
+- Or `False` if feature is experimental
+- Document default in config file comments
+
+## Testing Requirements
+
+### Backward Compatibility Tests
+For every new feature:
+- [ ] Test with feature disabled (flag=False or module missing)
+- [ ] Test with feature enabled (flag=True, module present)
+- [ ] Test fallback behavior (error handling)
+- [ ] Test template renders without new variables
+- [ ] Test existing functionality unchanged
+
+### Integration Tests
+- Add integration tests after major phases
+- Test full pipeline end-to-end
+- Verify no regressions in existing output
+
+## Performance Monitoring
+
+### Baseline Benchmarks
+- Run performance benchmarks BEFORE adding new features
+- Establish baseline metrics (generation time, memory usage)
+- Re-run benchmarks AFTER adding features
+- Fail if performance degrades >10% (configurable threshold)
+
+## Synthetic Data Warnings
+
+### Structured Data
+When adding JSON-LD structured data:
+- MUST include synthetic data indicator
+- Add `"demo": true` or `"@type": "DemoLocalBusiness"` property
+- Include note: "Synthetic/demo content for testing"
+- Document that structured data is for testing only
+
+## Migration Checklist
+
+For every new feature:
+- [ ] Function parameters are optional (default to None)
+- [ ] Error handling with try/except and fallbacks
+- [ ] Template variables wrapped in {% if %} blocks
+- [ ] Config loading with graceful fallback
+- [ ] Feature flag implementation (if needed)
+- [ ] Backward compatibility tests
+- [ ] Performance benchmarks (before/after)
+- [ ] Documentation updated

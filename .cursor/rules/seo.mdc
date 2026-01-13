@@ -1,0 +1,139 @@
+---
+description: SEO implementation patterns and validation requirements
+globs:
+  - "src/seo/**/*.py"
+  - "templates/**/*.html"
+  - "configs/seo_*.yaml"
+---
+# SEO Implementation Rules
+
+## Meta Tags
+
+### Meta Descriptions
+- Generate unique meta descriptions per page (150-160 characters)
+- Include primary keyword naturally in description
+- Add persona-specific language
+- **Validation**: Ensure <5% duplicate meta descriptions across all pages
+- Use simhash or shingle comparison for uniqueness check
+- Add to quality gates
+
+### Title Tags
+- Optimize with keywords (max 60 characters)
+- Include city/location where relevant
+- Ensure titles are compelling and click-worthy
+- Test title uniqueness and keyword presence
+
+### Open Graph Tags
+- Generate og:title, og:description, og:type
+- Add og:image (1200x630px recommended)
+- Add og:url for canonical URLs
+- **Dependency**: og:description should use meta_description from G1.1
+- Test with Facebook Debugger and Twitter Card Validator
+
+## Structured Data (JSON-LD)
+
+### LocalBusiness Schema
+- Generate JSON-LD for shop detail pages
+- Include: name, address (area), price range, cuisine type
+- Add aggregateRating if reviews exist
+- **CRITICAL**: Include synthetic data indicator
+  - Add `"demo": true` property
+  - Or use `"@type": "DemoLocalBusiness"`
+  - Include note: "Synthetic/demo content for testing"
+
+### Restaurant/FoodEstablishment Schema
+- Add Restaurant schema to shop pages
+- Include menu items, signature dishes
+- Add servesCuisine, priceRange properties
+- Link to menu items with MenuItem schema
+
+### BreadcrumbList Schema
+- Generate breadcrumb schema for all pages
+- Include: home → persona → keyword → shop hierarchy
+- Integrate into layout template
+
+### Validation
+- Validate JSON-LD syntax (valid JSON)
+- Test with Google Rich Results Test
+- Note: May show warnings for synthetic data (expected)
+
+## Keyword Integration
+
+### Natural Keyword Weaving
+- Integrate keywords naturally into content
+- Add semantic keyword variants
+- **CRITICAL**: Ensure keyword density stays under 2% threshold
+- Add keyword density calculation
+- Validate density in quality gates
+- Fail generation if density exceeds 2%
+
+### SEO Chip System
+- Create `configs/seo_chips.yaml` with keyword variants
+- Define primary keywords, synonyms, semantic terms
+- Add long-tail keyword patterns
+- Create chip selection system with persona weighting
+- **Versioning**: Include `version: "1.0"` field
+
+### Semantic Keywords
+- Create semantic keyword mapping (LSI keywords)
+- Add related terms to content generation
+- Include contextually relevant synonyms
+- Test semantic keyword integration
+
+## FAQ Sections
+
+### Generation Requirements
+- Generate 3-5 FAQs per keyword page
+- Use "People Also Ask" style questions
+- Include keywords naturally in Q&A
+- **Optional**: Use SEO chips (G3.1) for keyword-rich Q&A
+
+### Schema Markup
+- Add FAQPage JSON-LD schema
+- Integrate into feed page template
+- Validate FAQ schema syntax
+
+## Content Quality
+
+### Readability
+- Keywords must not affect readability
+- Content must remain natural and human-readable
+- Prioritize clarity over keyword density
+- Test keyword integration doesn't make content awkward
+
+### Uniqueness
+- Meta descriptions: <5% duplicates
+- Content: <5% near-duplicates (existing quality gate)
+- Use simhash or shingle comparison
+- Add to quality gates
+
+## Validation Requirements
+
+### Pre-Deployment
+- [ ] All meta descriptions unique (<5% duplicates)
+- [ ] Keyword density <2% for all pages
+- [ ] Structured data validates (Google Rich Results Test)
+- [ ] Open Graph tags validate (Facebook Debugger)
+- [ ] FAQ schema validates
+- [ ] No template rendering errors
+- [ ] Performance benchmarks pass (<10% degradation)
+
+### Continuous
+- Run SEO validation in quality gates
+- Monitor keyword density in lint checks
+- Track meta description uniqueness
+- Validate structured data syntax
+
+## Performance
+
+### Generation Overhead
+- Benchmark SEO generation overhead
+- Meta descriptions: measure generation time
+- Structured data: measure JSON-LD generation time
+- FAQs: measure FAQ generation time
+- Ensure total overhead <10% of baseline
+
+### Optimization
+- Cache generated meta descriptions if possible
+- Reuse structured data templates
+- Optimize FAQ generation (avoid redundant processing)
