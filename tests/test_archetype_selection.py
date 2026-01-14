@@ -8,6 +8,8 @@ from src.synth.menu_generator import select_archetype, load_taxonomy
 from src.schema.models import ShopModifiers
 from src.config.loader import load_yaml
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.fixture
 def taxonomy():

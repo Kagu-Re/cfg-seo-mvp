@@ -5,6 +5,8 @@ Tests that signature_dish validation works correctly.
 import pytest
 from src.schema.models import Shop, MenuItem, ShopModifiers, ShopDescriptions
 
+pytestmark = pytest.mark.unit
+
 
 def test_signature_dish_must_be_in_menu():
     """Test that signature_dish must be a name or id of an item in menu."""

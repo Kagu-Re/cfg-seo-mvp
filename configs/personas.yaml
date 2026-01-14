@@ -23,6 +23,10 @@ personas:
     keyword_theme:
       primary: ["quiet noodle shop", "fast lunch noodles", "work-friendly noodles"]
       related: ["low noise", "quick service", "clean seating", "easy to order"]
+    language_style:
+      preferred_adjectives: ["quiet", "fast", "reliable", "consistent", "clean"]
+      emphasis_phrases: ["perfect for work", "quiet atmosphere", "fast service"]
+      tone: "professional, straightforward"
   - id: "athlete_recovery"
     title: "Athlete Recovery Mode"
     tagline: "Protein-forward, digestion-safe picks."
@@ -45,6 +49,10 @@ personas:
     keyword_theme:
       primary: ["post-gym noodles", "high-protein noodle soup", "light broth noodles"]
       related: ["recovery meal", "not greasy", "easy digestion", "extra egg"]
+    language_style:
+      preferred_adjectives: ["protein-rich", "light", "digestive-friendly", "nutritious"]
+      emphasis_phrases: ["post-workout", "recovery meal", "high protein"]
+      tone: "health-focused, clear"
   - id: "budget_survival"
     title: "Budget Survival Mode"
     tagline: "Maximum value, minimum fuss."
@@ -62,6 +70,10 @@ personas:
     keyword_theme:
       primary: ["cheap noodles", "best value noodle shop", "budget noodle bowl"]
       related: ["filling meal", "quick bite", "under 100 baht"]
+    language_style:
+      preferred_adjectives: ["value-packed", "filling", "affordable", "substantial"]
+      emphasis_phrases: ["best value", "filling meal", "budget-friendly"]
+      tone: "practical, value-focused"
   - id: "local_explorer"
     title: "Local Explorer Mode"
     tagline: "Street-level flavor, less touristy."
@@ -78,3 +90,7 @@ personas:
     keyword_theme:
       primary: ["local noodle shop", "authentic noodles", "street noodles"]
       related: ["local favorite", "bold broth", "hidden spot"]
+    language_style:
+      preferred_adjectives: ["authentic", "bold", "traditional", "local", "street-style"]
+      emphasis_phrases: ["local favorite", "authentic flavor", "street-style"]
+      tone: "adventurous, descriptive"

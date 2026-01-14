@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <title>{{ page.title }}</title>
+  {% if page.meta_description %}
+  <meta name="description" content="{{ page.meta_description }}">
+  {% endif %}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
     {% include "base/retro.css" %}

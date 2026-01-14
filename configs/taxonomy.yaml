@@ -6,30 +6,44 @@ proteins:
       label: "Pork"
       common: true
       variants: ["pork shoulder", "pork belly", "ground pork", "pork meatballs"]
+      descriptive_adjectives: ["tender", "succulent", "flavorful", "rich"]
+      preparation_verbs: ["braised", "roasted", "simmered", "stewed"]
     - id: "beef"
       label: "Beef"
       common: true
       variants: ["beef brisket", "beef slices", "beef meatballs", "beef tendon"]
+      descriptive_adjectives: ["robust", "hearty", "savory", "bold"]
+      preparation_verbs: ["slow-cooked", "braised", "seared"]
     - id: "chicken"
       label: "Chicken"
       common: true
       variants: ["chicken breast", "chicken thigh", "shredded chicken", "chicken meatballs"]
+      descriptive_adjectives: ["tender", "lean", "mild", "versatile"]
+      preparation_verbs: ["poached", "roasted", "simmered"]
     - id: "fish"
       label: "Fish"
       common: true
       variants: ["fish balls", "fish slices", "mackerel", "tilapia"]
+      descriptive_adjectives: ["delicate", "fresh", "light", "flaky"]
+      preparation_verbs: ["steamed", "poached", "simmered"]
     - id: "seafood"
       label: "Seafood"
       common: true
       variants: ["shrimp", "squid", "crab", "mussels", "scallops"]
+      descriptive_adjectives: ["briny", "fresh", "succulent", "ocean-fresh"]
+      preparation_verbs: ["steamed", "poached", "simmered"]
     - id: "vegetarian"
       label: "Vegetarian"
       common: false
       variants: ["tofu", "mushrooms", "egg", "vegetarian meatballs"]
+      descriptive_adjectives: ["satisfying", "nutritious", "textured", "flavorful"]
+      preparation_verbs: ["braised", "marinated", "simmered"]
     - id: "vegan"
       label: "Vegan"
       common: false
       variants: ["tofu", "mushrooms", "tempeh", "jackfruit"]
+      descriptive_adjectives: ["plant-based", "nutritious", "textured", "wholesome"]
+      preparation_verbs: ["braised", "marinated", "simmered"]
 
 noodles:
   categories:
@@ -37,26 +51,32 @@ noodles:
       label: "Rice Noodle"
       common: true
       variants: ["thin rice noodle", "wide rice noodle", "vermicelli"]
+      descriptive_adjectives: ["smooth", "silky", "light", "delicate"]
     - id: "egg_noodle"
       label: "Egg Noodle"
       common: true
       variants: ["thin egg noodle", "wide egg noodle", "yellow noodle"]
+      descriptive_adjectives: ["chewy", "springy", "satisfying", "textured"]
     - id: "wheat_noodle"
       label: "Wheat Noodle"
       common: true
       variants: ["udon", "ramen-style", "hand-pulled"]
+      descriptive_adjectives: ["thick", "chewy", "substantial", "hearty"]
     - id: "sweet_potato"
       label: "Sweet Potato Noodle"
       common: false
       variants: ["glass noodle", "sweet potato vermicelli"]
+      descriptive_adjectives: ["translucent", "slippery", "light", "delicate"]
     - id: "mung_bean"
       label: "Mung Bean Noodle"
       common: false
       variants: ["glass noodle", "cellophane noodle"]
+      descriptive_adjectives: ["clear", "smooth", "delicate", "light"]
     - id: "vegetable_noodle"
       label: "Vegetable Noodle"
       common: false
       variants: ["zucchini noodle", "carrot noodle", "konjac noodle"]
+      descriptive_adjectives: ["crisp", "fresh", "light", "nutritious"]
 
 broths:
   base_types:
@@ -64,34 +84,50 @@ broths:
       label: "Clear Chicken Broth"
       common: true
       modifiers: ["light", "aromatic", "herbal"]
+      descriptive_phrases: ["light and aromatic", "clear and clean", "herbal and refreshing", "delicate and fragrant"]
+      flavor_profile: ["light", "aromatic", "clean", "herbal", "refreshing"]
     - id: "pork_bone"
       label: "Pork Bone Broth"
       common: true
       modifiers: ["rich", "milky", "creamy"]
+      descriptive_phrases: ["rich and milky", "creamy and satisfying", "full-bodied", "velvety and smooth"]
+      flavor_profile: ["rich", "milky", "creamy", "satisfying", "full-bodied"]
     - id: "beef_bone"
       label: "Beef Bone Broth"
       common: true
       modifiers: ["deep", "robust", "hearty"]
+      descriptive_phrases: ["deep and robust", "hearty and savory", "bold flavor", "rich and complex"]
+      flavor_profile: ["deep", "robust", "hearty", "savory", "bold"]
     - id: "tom_yum"
       label: "Tom Yum"
       common: false
       modifiers: ["spicy", "sour", "aromatic"]
+      descriptive_phrases: ["spicy and sour", "aromatic and tangy", "bold and refreshing", "fiery and zesty"]
+      flavor_profile: ["spicy", "sour", "aromatic", "tangy", "bold", "refreshing"]
     - id: "vegetable"
       label: "Vegetable Broth"
       common: false
       modifiers: ["light", "herbal", "clear"]
+      descriptive_phrases: ["light and herbal", "clean and fresh", "delicate flavor", "herbal and subtle"]
+      flavor_profile: ["light", "herbal", "clean", "fresh", "delicate"]
     - id: "soy"
       label: "Soy Broth"
       common: false
       modifiers: ["savory", "umami", "rich"]
+      descriptive_phrases: ["savory and umami", "rich and complex", "deep flavor", "satisfying and bold"]
+      flavor_profile: ["savory", "umami", "rich", "complex", "deep"]
     - id: "coconut_creamy"
       label: "Coconut/Creamy Broth"
       common: false
       modifiers: ["creamy", "coconut", "rich", "smooth"]
+      descriptive_phrases: ["creamy and smooth", "rich and indulgent", "velvety", "luxurious and satisfying"]
+      flavor_profile: ["creamy", "smooth", "rich", "indulgent", "velvety", "luxurious"]
     - id: "spicy_mala"
       label: "Spicy Mala Broth"
       common: false
       modifiers: ["spicy", "numbing", "aromatic", "bold"]
+      descriptive_phrases: ["spicy and numbing", "aromatic and bold", "intense flavor", "fiery and complex"]
+      flavor_profile: ["spicy", "numbing", "aromatic", "bold", "intense", "fiery"]
 
 toppings:
   categories:

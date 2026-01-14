@@ -12,6 +12,8 @@ from src.synth.menu_generator import (
 from src.schema.models import ShopModifiers, MenuItem
 from src.config.loader import load_yaml
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.fixture
 def taxonomy():

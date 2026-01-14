@@ -17,6 +17,9 @@ generation:
     - "Santitham"
     - "Riverside"
     - "Chang Phueak"
+  users_count: 150  # Number of synthetic users to generate
+  reviews_per_shop: 5  # Number of reviews per shop
+  reviews_per_menu_item: 2  # Number of reviews per menu item (for signature dishes)
 
 paths:
   templates_dir: "templates"
@@ -25,10 +28,14 @@ paths:
 
 quality:
   max_keyword_density: 0.02   # 2%
+
+seo:
+  use_keyword_weaving: true   # Enable natural keyword integration into content
   max_near_duplicate_ratio: 0.05
   near_duplicate_similarity_threshold: 0.985
 
 ai:
-  enabled: true   # Enable AI-enhanced descriptions using Ollama
+  enabled: false   # Enable AI-enhanced descriptions using Ollama (disabled for config-based testing)
   model: "llama3"  # Ollama model to use
   base_url: "http://localhost:11434"  # Ollama API base URL
+  timeout: 120  # Timeout in seconds for Ollama API requests (increased for processing time)

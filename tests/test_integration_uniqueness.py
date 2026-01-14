@@ -18,6 +18,8 @@ from src.render.env import make_env
 from src.render.helpers import build_shop_view
 from src.schema.models import Persona, TraitDef
 
+pytestmark = [pytest.mark.integration, pytest.mark.slow]
+
 
 def test_generated_pages_not_identical():
     """

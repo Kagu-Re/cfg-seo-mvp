@@ -10,16 +10,18 @@ import json
 class OllamaClient:
     """Client for interacting with Ollama API."""
     
-    def __init__(self, base_url: str = "http://localhost:11434", model: str = "llama3"):
+    def __init__(self, base_url: str = "http://localhost:11434", model: str = "llama3", timeout: int = 60):
         """
         Initialize Ollama client.
         
         Args:
             base_url: Base URL for Ollama API (default: http://localhost:11434)
             model: Model name to use (default: llama3)
+            timeout: Timeout in seconds for API requests (default: 60)
         """
         self.base_url = base_url.rstrip('/')
         self.model = model
+        self.timeout = timeout
         self.api_url = f"{self.base_url}/api/generate"
     
     def is_available(self) -> bool:
@@ -53,7 +55,7 @@ class OllamaClient:
             response = requests.post(
                 self.api_url,
                 json=payload,
-                timeout=30  # 30 second timeout
+                timeout=self.timeout
             )
             response.raise_for_status()
             result = response.json()
@@ -89,6 +91,8 @@ class OllamaClient:
             return self._build_shop_highlight_prompt(context, keyword)
         elif description_type == "shop_description":
             return self._build_shop_description_prompt(context, keyword)
+        elif description_type == "review":
+            return self._build_review_prompt(context, keyword)
         else:
             raise ValueError(f"Unknown description type: {description_type}")
     
@@ -199,6 +203,50 @@ Area: {area}{keyword_context}
 Write from the persona's perspective, as if you are that persona describing this {section}. Keep it concise and natural.
 
 Description:"""
+        return prompt
+    
+    def _build_review_prompt(self, context: Dict[str, Any], keyword: Optional[str] = None) -> str:
+        """Build prompt for review generation."""
+        target_type = context.get("target_type", "shop")
+        rating = context.get("rating", 3)
+        shop_name = context.get("shop_name", "")
+        area = context.get("area", "")
+        price_band = context.get("price_band", "")
+        menu_item_name = context.get("menu_item_name", "")
+        persona_id = context.get("persona_id", "")
+        persona_title = context.get("persona", "")
+        
+        keyword_context = f" The page is about: {keyword}." if keyword else ""
+        
+        # Get persona context
+        persona_perspective = self._get_persona_context(persona_id, persona_title) if persona_id else ""
+        
+        if target_type == "shop":
+            prompt = f"""Write a brief, authentic customer review (2-3 sentences, 80-150 characters) for a noodle shop. Do not use quotes.
+
+{persona_perspective}
+
+Shop: {shop_name}
+Area: {area}
+Price: {price_band}
+Rating: {rating} out of 5 stars{keyword_context}
+
+Write naturally in the persona's voice. The review should reflect a {rating}-star experience. Be specific about what you liked or didn't like. Keep it authentic and conversational.
+
+Review:"""
+        else:  # menu_item
+            prompt = f"""Write a brief, authentic customer review (1-2 sentences, 60-120 characters) for a menu item. Do not use quotes.
+
+{persona_perspective}
+
+Dish: {menu_item_name}
+Shop: {shop_name}
+Rating: {rating} out of 5 stars{keyword_context}
+
+Write naturally in the persona's voice. The review should reflect a {rating}-star experience. Focus on the dish itself - taste, texture, value. Keep it authentic and conversational.
+
+Review:"""
+        
         return prompt
 
 

@@ -5,6 +5,7 @@ Falls back to template-based generation if Ollama is unavailable.
 from __future__ import annotations
 from typing import Optional, Dict, Any, List
 from src.ai.ollama_client import get_client, is_ollama_available
+from src.ai.generation_stats import get_stats
 from src.schema.models import Shop, MenuItem, Persona, ShopDescriptions, DescriptionBlock
 
 
@@ -26,7 +27,10 @@ def enhance_menu_item_description_ai(
     Returns:
         Generated description
     """
+    stats = get_stats()
+    
     if not is_ollama_available():
+        stats.record("menu_item", success=False)
         return fallback_description or item.description
     
     try:
@@ -49,12 +53,15 @@ def enhance_menu_item_description_ai(
         )
         
         # Ensure description is reasonable length (fallback if too long/short)
-        if len(description) < 20 or len(description) > 200:
+        if 20 <= len(description) <= 200:
+            stats.record("menu_item", success=True)
+            return description
+        else:
+            stats.record("menu_item", success=False)
             return fallback_description or item.description
-        
-        return description
     except Exception:
         # Fall back to template-based description on any error
+        stats.record("menu_item", success=False, error=True)
         return fallback_description or item.description
 
 
@@ -76,7 +83,10 @@ def enhance_shop_highlights_ai(
     Returns:
         List of highlight strings (2-3 items)
     """
+    stats = get_stats()
+    
     if not is_ollama_available():
+        stats.record("shop_highlight", success=False)
         return fallback_highlights or []
     
     try:
@@ -115,12 +125,15 @@ def enhance_shop_highlights_ai(
                 break
         
         # Ensure we have at least 2 highlights
-        if len(highlights) < 2:
+        if len(highlights) >= 2:
+            stats.record("shop_highlight", success=True)
+            return highlights[:3]  # Max 3 highlights
+        else:
+            stats.record("shop_highlight", success=False)
             return fallback_highlights or []
-        
-        return highlights[:3]  # Max 3 highlights
     except Exception:
         # Fall back to template-based highlights on any error
+        stats.record("shop_highlight", success=False, error=True)
         return fallback_highlights or []
 
 
@@ -142,7 +155,10 @@ def enhance_shop_descriptions_ai(
     Returns:
         ShopDescriptions with enhanced text in DescriptionBlocks
     """
+    stats = get_stats()
+    
     if not is_ollama_available():
+        stats.record("shop_description", success=False)
         return fallback_descriptions or shop.descriptions
     
     try:
@@ -156,6 +172,9 @@ def enhance_shop_descriptions_ai(
             ("kitchen", shop.descriptions.kitchen if shop.descriptions else []),
             ("ingredients", shop.descriptions.ingredients if shop.descriptions else []),
         ]
+        
+        enhanced_count = 0
+        total_blocks = sum(len(blocks) for _, blocks in sections)
         
         for section_name, blocks in sections:
             enhanced_blocks = []
@@ -183,6 +202,7 @@ def enhance_shop_descriptions_ai(
                         text=enhanced_text,
                         confidence=block.confidence
                     ))
+                    enhanced_count += 1
                 else:
                     # Keep original if enhancement is invalid
                     enhanced_blocks.append(block)
@@ -197,7 +217,70 @@ def enhance_shop_descriptions_ai(
             elif section_name == "ingredients":
                 enhanced.ingredients = enhanced_blocks
         
+        # Record stats based on how many blocks were enhanced
+        if enhanced_count > 0:
+            stats.record("shop_description", success=True)
+        else:
+            stats.record("shop_description", success=False)
+        
         return enhanced
     except Exception:
         # Fall back to original descriptions on any error
+        stats.record("shop_description", success=False, error=True)
         return fallback_descriptions or shop.descriptions
+
+
+def enhance_review_text_ai(
+    review: Review,
+    shop: Optional[Shop] = None,
+    menu_item: Optional[MenuItem] = None,
+    persona: Optional[Persona] = None,
+    keyword: Optional[str] = None,
+    fallback_text: Optional[str] = None
+) -> str:
+    """
+    Generate AI-enhanced review text using Ollama.
+    
+    Args:
+        review: Review object (with rating and basic info)
+        shop: Shop object (optional)
+        menu_item: MenuItem object (optional, for menu item reviews)
+        persona: Persona object (optional, for tone)
+        keyword: Primary keyword for the page (optional)
+        fallback_text: Fallback text if AI unavailable
+    
+    Returns:
+        Generated review text
+    """
+    if not is_ollama_available():
+        return fallback_text or review.text
+    
+    try:
+        client = get_client()
+        context = {
+            "target_type": review.target_type,
+            "rating": review.rating,
+            "shop_name": shop.name if shop else "",
+            "area": shop.area if shop else "",
+            "price_band": shop.price_band if shop else "",
+            "menu_item_name": menu_item.name if menu_item else "",
+        }
+        if persona:
+            context["persona"] = persona.title
+            context["persona_id"] = persona.id
+        
+        review_text = client.generate_description(
+            "review",
+            context,
+            keyword
+        )
+        
+        # Clean and validate
+        review_text = review_text.strip().strip('"').strip("'").strip('.').strip()
+        if 40 <= len(review_text) <= 200:  # Reasonable length for reviews
+            return review_text
+        else:
+            return fallback_text or review.text
+    except Exception:
+        # Fall back to template-based review on any error
+        return fallback_text or review.text

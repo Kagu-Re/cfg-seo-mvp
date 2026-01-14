@@ -1,6 +1,9 @@
 from src.schema.models import TraitEstimate, MenuItem, ALLOWED_VARIATIONS
 import pytest
 
+pytestmark = pytest.mark.unit
+
+
 def test_trait_estimate_bounds():
     ok = TraitEstimate(value=50, confidence=0.5)
     assert ok.value == 50

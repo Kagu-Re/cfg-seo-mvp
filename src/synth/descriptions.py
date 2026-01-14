@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import Dict, List, Optional, Any
+import re
 from random import Random
 from src.schema.models import ShopModifiers, Shop, TraitEstimate, ShopDescriptions, DescriptionBlock
 from src.synth.description_taxonomy import (
@@ -10,11 +11,113 @@ from src.synth.description_taxonomy import (
     generate_ingredients_description_components
 )
 
+
+def _substitute_placeholders(pattern: str, context: Dict[str, Any]) -> str:
+    """
+    Substitute placeholders in pattern string with values from context.
+    
+    Supports:
+    - {{var}} - simple substitution
+    - {{var|filter}} - apply filter (title, capitalize, lower)
+    
+    Args:
+        pattern: Pattern string with placeholders
+        context: Dictionary of variable values
+    
+    Returns:
+        String with placeholders replaced
+    """
+    def replace_placeholder(match):
+        full_match = match.group(0)  # {{var}} or {{var|filter}}
+        content = match.group(1)  # var or var|filter
+        
+        if '|' in content:
+            var_name, filter_name = content.split('|', 1)
+            filter_name = filter_name.strip()
+        else:
+            var_name = content.strip()
+            filter_name = None
+        
+        # Get value from context
+        value = context.get(var_name, "")
+        if value is None:
+            value = ""
+        
+        # Convert to string if not already
+        if not isinstance(value, str):
+            value = str(value)
+        
+        # Apply filter
+        if filter_name:
+            if filter_name == "title":
+                value = value.title()
+            elif filter_name == "capitalize":
+                value = value.capitalize()
+            elif filter_name == "lower":
+                value = value.lower()
+            elif filter_name == "upper":
+                value = value.upper()
+        
+        return value
+    
+    # Match {{var}} or {{var|filter}} patterns
+    pattern_re = r'\{\{([^}]+)\}\}'
+    result = re.sub(pattern_re, replace_placeholder, pattern)
+    return result
+
+
+def _apply_sentence_patterns(
+    rng: Random,
+    components: List[Dict[str, str]],
+    patterns_config: Dict[str, Any],
+    area: Optional[str] = None
+) -> List[DescriptionBlock]:
+    """
+    Apply sentence patterns to combine components into full descriptions.
+    
+    Args:
+        rng: Random number generator
+        components: List of component dicts with category and text
+        patterns_config: Dictionary with 'patterns' key containing pattern strings
+        area: Optional area name for patterns that use {{area}}
+    
+    Returns:
+        List of DescriptionBlock objects with combined text
+    """
+    if not components:
+        return []
+    
+    patterns = patterns_config.get("patterns", [])
+    if not patterns:
+        # Fallback: just convert components to blocks
+        return [DescriptionBlock(category=comp.get("category", "general"), text=comp.get("text", "")) for comp in components]
+    
+    # Build context from components
+    context = {}
+    for comp in components:
+        category = comp.get("category", "general")
+        text = comp.get("text", "")
+        context[category] = text
+    
+    # Add area if provided
+    if area:
+        context["area"] = area
+    
+    # Select a pattern and apply it
+    pattern = rng.choice(patterns)
+    combined_text = _substitute_placeholders(pattern, context)
+    
+    # Return as single DescriptionBlock
+    return [DescriptionBlock(category="general", text=combined_text)]
+
+
 def generate_shop_descriptions(
     rng: Random,
     shop: Shop,
     modifiers: ShopModifiers,
-    description_taxonomy: Optional[Dict] = None
+    description_taxonomy: Optional[Dict] = None,
+    sentence_patterns: Optional[Dict[str, Any]] = None,
+    persona: Optional[Any] = None
 ) -> ShopDescriptions:
     """Generate detailed shop descriptions using taxonomy or fallback to templates. Always returns structured format."""
     traits = shop.truth_traits
@@ -35,14 +138,52 @@ def generate_shop_descriptions(
             rng, description_taxonomy, traits, shop.price_band, modifiers.specialties, modifiers.signature_modifiers
         )
         
-        # D1.3: Ensure we have shop-specific facts
-        # Note: Area/service_style info is already in SHOP PROFILE section, don't duplicate in descriptions
+        # Apply persona-aware language selection if persona provided
+        persona_preferred_adjs = []
+        persona_emphasis_phrases = []
+        if persona:
+            # Handle both Persona object and dict
+            if hasattr(persona, 'language_style'):
+                language_style = persona.language_style
+            elif isinstance(persona, dict):
+                language_style = persona.get('language_style', {})
+            else:
+                language_style = {}
+            
+            if language_style:
+                if isinstance(language_style, dict):
+                    persona_preferred_adjs = language_style.get('preferred_adjectives', [])
+                    persona_emphasis_phrases = language_style.get('emphasis_phrases', [])
+                else:
+                    persona_preferred_adjs = getattr(language_style, 'preferred_adjectives', [])
+                    persona_emphasis_phrases = getattr(language_style, 'emphasis_phrases', [])
         
-        # Convert Dict format to DescriptionBlock objects
-        front_blocks = [DescriptionBlock(category=comp.get("category", "general"), text=comp.get("text", "")) for comp in front_components_dict]
-        interior_blocks = [DescriptionBlock(category=comp.get("category", "general"), text=comp.get("text", "")) for comp in interior_components_dict]
-        kitchen_blocks = [DescriptionBlock(category=comp.get("category", "general"), text=comp.get("text", "")) for comp in kitchen_components_dict]
-        ingredients_blocks = [DescriptionBlock(category=comp.get("category", "general"), text=comp.get("text", "")) for comp in ingredients_components_dict]
+        # Apply persona preferences to component selection
+        if persona_preferred_adjs:
+            # Weight components that contain persona-preferred adjectives
+            front_components_dict = _apply_persona_weighting(
+                rng, front_components_dict, persona_preferred_adjs
+            )
+            interior_components_dict = _apply_persona_weighting(
+                rng, interior_components_dict, persona_preferred_adjs
+            )
+            # Kitchen and ingredients less affected by persona language
+        
+        # Apply sentence patterns if available (F2.2)
+        if sentence_patterns:
+            shop_patterns = sentence_patterns.get("shop_description_patterns", {})
+            
+            # Apply patterns to combine components into full descriptions
+            front_blocks = _apply_sentence_patterns(rng, front_components_dict, shop_patterns.get("front", {}), shop.area)
+            interior_blocks = _apply_sentence_patterns(rng, interior_components_dict, shop_patterns.get("interior", {}))
+            kitchen_blocks = _apply_sentence_patterns(rng, kitchen_components_dict, shop_patterns.get("kitchen", {}))
+            ingredients_blocks = _apply_sentence_patterns(rng, ingredients_components_dict, shop_patterns.get("ingredients", {}))
+        else:
+            # Convert Dict format to DescriptionBlock objects (fallback)
+            front_blocks = [DescriptionBlock(category=comp.get("category", "general"), text=comp.get("text", "")) for comp in front_components_dict]
+            interior_blocks = [DescriptionBlock(category=comp.get("category", "general"), text=comp.get("text", "")) for comp in interior_components_dict]
+            kitchen_blocks = [DescriptionBlock(category=comp.get("category", "general"), text=comp.get("text", "")) for comp in kitchen_components_dict]
+            ingredients_blocks = [DescriptionBlock(category=comp.get("category", "general"), text=comp.get("text", "")) for comp in ingredients_components_dict]
         
         return ShopDescriptions(
             front=front_blocks,
@@ -63,6 +204,67 @@ def generate_shop_descriptions(
             kitchen=[DescriptionBlock(category="general", text=kitchen_desc)] if kitchen_desc else [],
             ingredients=[DescriptionBlock(category="general", text=ingredients_desc)] if ingredients_desc else []
         )
+
+def _apply_persona_weighting(
+    rng: Random,
+    components: List[Dict[str, str]],
+    preferred_adjectives: List[str],
+) -> List[Dict[str, str]]:
+    """
+    Weight component selection based on persona preferred adjectives.
+    
+    Components containing preferred adjectives are more likely to be selected.
+    
+    Args:
+        rng: Random number generator
+        components: List of component dictionaries with 'text' field
+        preferred_adjectives: List of preferred adjectives from persona
+    
+    Returns:
+        Weighted list of components (preferred ones may appear more often)
+    """
+    if not preferred_adjectives or not components:
+        return components
+    
+    # Score each component based on preferred adjectives
+    scored_components = []
+    for comp in components:
+        text = comp.get("text", "").lower()
+        score = 1.0  # Base score
+        
+        # Boost score if component contains preferred adjectives
+        for adj in preferred_adjectives:
+            if adj.lower() in text:
+                score += 2.0  # Significant boost
+        
+        scored_components.append((comp, score))
+    
+    # Weighted selection: components with higher scores more likely
+    total_score = sum(score for _, score in scored_components)
+    if total_score == 0:
+        return components
+    
+    # Select components based on weighted scores
+    rand_val = rng.uniform(0, total_score)
+    cumulative = 0.0
+    
+    for comp, score in scored_components:
+        cumulative += score
+        if rand_val <= cumulative:
+            # Return component, but keep original list structure
+            # For now, just return original list (weighting affects selection order)
+            break
+    
+    # Reorder components to prefer those with preferred adjectives
+    preferred = [c for c, s in scored_components if s > 1.0]
+    others = [c for c, s in scored_components if s == 1.0]
+    
+    # Mix preferred and others, but prefer preferred
+    if preferred:
+        # Return preferred first, then others
+        return preferred + others
+    return components
+
 
 def _get_trait_level(trait_value: int) -> str:
     """Convert trait value (0-100) to descriptive level."""
@@ -304,36 +506,102 @@ def enhance_menu_item_description(
     noodle: str,
     broth: str,
     shop_traits: Dict[str, int],
-    is_unique: bool = False
+    is_unique: bool = False,
+    phrase_templates: Optional[Dict[str, Any]] = None,
+    persona: Optional[Any] = None
 ) -> str:
     """Enhance a menu item description with ingredient details."""
     spice_level = shop_traits.get("spice_heat", 50)
     oiliness = shop_traits.get("oiliness", 50)
     
-    spice_desc = {
-        "high": ["boldly spiced", "fiery", "intensely spiced"],
-        "medium_high": ["well-spiced", "flavorful", "spiced"],
-        "medium": ["moderately spiced", "balanced spice"],
-        "low_medium": ["mildly spiced", "gentle spice"],
-        "low": ["subtly spiced", "mild", "delicate"]
-    }[_get_trait_level(spice_level)]
+    # Extract persona language preferences if available
+    persona_preferred_adjs = []
+    if persona:
+        if hasattr(persona, 'language_style'):
+            language_style = persona.language_style
+        elif isinstance(persona, dict):
+            language_style = persona.get('language_style', {})
+        else:
+            language_style = {}
+        
+        if language_style:
+            if isinstance(language_style, dict):
+                persona_preferred_adjs = language_style.get('preferred_adjectives', [])
+            else:
+                persona_preferred_adjs = getattr(language_style, 'preferred_adjectives', [])
     
-    oil_desc = {
-        "high": ["rich and indulgent", "full-bodied"],
-        "medium_high": ["satisfyingly rich"],
-        "medium": ["balanced"],
-        "low_medium": ["light and clean"],
-        "low": ["very light", "minimal oil"]
-    }[_get_trait_level(oiliness)]
-    
-    # Base description may end with period, strip it and add enhancement
-    base_clean = base_description.rstrip('. ')
-    
-    if is_unique:
-        enhancement_prefix = f"{rng.choice(['House specialty', 'Signature preparation', 'Unique take'])} - "
+    # Load phrase templates from config if provided, otherwise use fallback
+    if phrase_templates:
+        spice_levels = phrase_templates.get("spice_levels", {})
+        oiliness_levels = phrase_templates.get("oiliness_levels", {})
+        preparation_styles = phrase_templates.get("preparation_styles", {})
+        menu_item_templates = phrase_templates.get("menu_item_templates", {})
+        
+        # Get spice descriptors
+        level = _get_trait_level(spice_level)
+        spice_level_data = spice_levels.get(level, {})
+        spice_desc = spice_level_data.get("adjectives", ["spiced"])
+        
+        # Prefer persona adjectives if they match spice level
+        if persona_preferred_adjs:
+            # Filter spice descriptors to prefer persona adjectives
+            persona_matching = [adj for adj in spice_desc if any(pa.lower() in adj.lower() or adj.lower() in pa.lower() for pa in persona_preferred_adjs)]
+            if persona_matching:
+                # Boost persona-matching adjectives (prepend them)
+                spice_desc = persona_matching + [adj for adj in spice_desc if adj not in persona_matching]
+        
+        # Get oiliness descriptors (prefer phrases, fallback to adjectives)
+        oil_level_data = oiliness_levels.get(level, {})
+        oil_desc = oil_level_data.get("phrases", oil_level_data.get("adjectives", ["balanced"]))
+        
+        # Prefer persona adjectives for oiliness if available
+        if persona_preferred_adjs:
+            persona_matching = [desc for desc in oil_desc if any(pa.lower() in desc.lower() or desc.lower() in pa.lower() for pa in persona_preferred_adjs)]
+            if persona_matching:
+                oil_desc = persona_matching + [desc for desc in oil_desc if desc not in persona_matching]
+        
+        # Get signature prefix if unique
+        signature_style = preparation_styles.get("signature", {})
+        signature_prefixes = signature_style.get("prefixes", ["House specialty", "Signature preparation", "Unique take"])
+        enhancement_prefix = f"{rng.choice(signature_prefixes)} - " if is_unique else ""
+        
+        # Try to use enhancement patterns from config
+        enhancement_patterns = menu_item_templates.get("enhancement_patterns", [])
+        if enhancement_patterns and isinstance(enhancement_patterns, list) and len(enhancement_patterns) > 0:
+            # Use first pattern structure (can be expanded later)
+            pattern_data = enhancement_patterns[0] if isinstance(enhancement_patterns[0], dict) else {"pattern": enhancement_patterns[0]}
+            pattern = pattern_data.get("pattern", "{{base}}. {{spice_adjective|capitalize}} with {{oil_adjective}} broth.")
+            
+            base_clean = base_description.rstrip('. ')
+            context = {
+                "base": base_clean,
+                "spice_adjective": rng.choice(spice_desc),
+                "oil_adjective": rng.choice(oil_desc),
+                "signature_prefix": enhancement_prefix.rstrip(" - ") if enhancement_prefix else ""
+            }
+            return _substitute_placeholders(pattern, context)
     else:
-        enhancement_prefix = ""
+        # Fallback to original hardcoded logic
+        spice_desc = {
+            "high": ["boldly spiced", "fiery", "intensely spiced"],
+            "medium_high": ["well-spiced", "flavorful", "spiced"],
+            "medium": ["moderately spiced", "balanced spice"],
+            "low_medium": ["mildly spiced", "gentle spice"],
+            "low": ["subtly spiced", "mild", "delicate"]
+        }[_get_trait_level(spice_level)]
+        
+        oil_desc = {
+            "high": ["rich and indulgent", "full-bodied"],
+            "medium_high": ["satisfyingly rich"],
+            "medium": ["balanced"],
+            "low_medium": ["light and clean"],
+            "low": ["very light", "minimal oil"]
+        }[_get_trait_level(oiliness)]
+        
+        base_clean = base_description.rstrip('. ')
+        enhancement_prefix = f"{rng.choice(['House specialty', 'Signature preparation', 'Unique take'])} - " if is_unique else ""
     
+    # Fallback template construction
     templates = [
         f"{base_clean}. {enhancement_prefix}{rng.choice(spice_desc).capitalize()} with {rng.choice(oil_desc)} broth.",
         f"{base_clean}. {enhancement_prefix}Features {rng.choice(spice_desc)} seasoning and {rng.choice(oil_desc)} preparation.",

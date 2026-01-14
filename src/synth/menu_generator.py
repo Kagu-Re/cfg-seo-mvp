@@ -99,9 +99,58 @@ def _generate_common_description(
     rng: Random,
     protein: str,
     noodle: str,
-    broth: str
+    broth: str,
+    sentence_patterns: Optional[Dict[str, Any]] = None,
+    taxonomy: Optional[Any] = None
 ) -> str:
     """Generate common description template."""
+    # Use sentence patterns from config if available
+    if sentence_patterns:
+        menu_patterns = sentence_patterns.get("menu_item_patterns", {})
+        base_patterns = menu_patterns.get("base_description", {}).get("patterns", [])
+        
+        if base_patterns and len(base_patterns) > 0:
+            # Import placeholder substitution
+            from src.synth.descriptions import _substitute_placeholders
+            
+            # Get descriptive labels from taxonomy or use defaults
+            protein_desc = protein.replace('_', ' ')
+            noodle_desc = noodle.replace('_', ' ')
+            broth_desc = broth.replace('_', ' ')
+            
+            # Try to get descriptive phrases from taxonomy if available
+            if taxonomy and hasattr(taxonomy, 'proteins') and hasattr(taxonomy, 'broths'):
+                # Look up protein descriptive adjectives (taxonomy.proteins is Dict[str, Dict])
+                protein_cat = taxonomy.proteins.get(protein, {})
+                if protein_cat and isinstance(protein_cat, dict):
+                    descriptive_adjs = protein_cat.get('descriptive_adjectives', [])
+                    if descriptive_adjs:
+                        protein_desc = f"{rng.choice(descriptive_adjs)} {protein_desc}"
+                
+                # Look up broth descriptive phrases (taxonomy.broths is Dict[str, Dict])
+                broth_type = taxonomy.broths.get(broth, {})
+                if broth_type and isinstance(broth_type, dict):
+                    descriptive_phrases = broth_type.get('descriptive_phrases', [])
+                    if descriptive_phrases:
+                        broth_desc = rng.choice(descriptive_phrases)
+            
+            # Select a pattern and substitute
+            pattern = rng.choice(base_patterns)
+            context = {
+                "protein": protein.replace('_', ' '),
+                "protein_desc": protein_desc,
+                "noodle": noodle.replace('_', ' '),
+                "noodle_desc": noodle_desc,
+                "broth": broth.replace('_', ' '),
+                "broth_desc": broth_desc
+            }
+            result = _substitute_placeholders(pattern, context)
+            # Ensure it ends with period
+            if not result.endswith('.'):
+                result += "."
+            return result
+    
+    # Fallback to original hardcoded templates
     templates = [
         f"Classic {protein.replace('_', ' ')} {noodle.replace('_', ' ')} soup in {broth.replace('_', ' ')} broth.",
         f"Traditional {noodle.replace('_', ' ')} with {protein.replace('_', ' ')} in rich {broth.replace('_', ' ')}.",
@@ -116,7 +165,9 @@ def _generate_unique_description(
     noodle: str,
     broth: str,
     modifiers: ShopModifiers,
-    theme_data: Dict
+    theme_data: Dict,
+    sentence_patterns: Optional[Dict[str, Any]] = None,
+    taxonomy: Optional[Any] = None
 ) -> str:
     """Generate unique description based on shop theme."""
     theme_words = theme_data.get("themes", [])
@@ -126,6 +177,75 @@ def _generate_unique_description(
     noodle_label = noodle.replace("_", " ")
     broth_label = broth.replace("_", " ")
     
+    # Use sentence patterns from config if available
+    if sentence_patterns:
+        menu_patterns = sentence_patterns.get("menu_item_patterns", {})
+        signature_patterns = menu_patterns.get("signature_variations", {}).get("patterns", [])
+        
+        if signature_patterns and len(signature_patterns) > 0:
+            from src.synth.descriptions import _substitute_placeholders
+            
+            # Get descriptive labels
+            protein_desc = protein_label
+            noodle_desc = noodle_label
+            broth_desc = broth_label
+            
+            # Try to get descriptive phrases from taxonomy if available
+            if taxonomy and hasattr(taxonomy, 'proteins') and hasattr(taxonomy, 'broths'):
+                # Look up protein descriptive adjectives (taxonomy.proteins is Dict[str, Dict])
+                protein_cat = taxonomy.proteins.get(protein, {})
+                if protein_cat and isinstance(protein_cat, dict):
+                    descriptive_adjs = protein_cat.get('descriptive_adjectives', [])
+                    if descriptive_adjs:
+                        protein_desc = f"{rng.choice(descriptive_adjs)} {protein_desc}"
+                
+                # Look up broth descriptive phrases (taxonomy.broths is Dict[str, Dict])
+                broth_type = taxonomy.broths.get(broth, {})
+                if broth_type and isinstance(broth_type, dict):
+                    descriptive_phrases = broth_type.get('descriptive_phrases', [])
+                    if descriptive_phrases:
+                        broth_desc = rng.choice(descriptive_phrases)
+            
+            # Build base description first
+            base_context = {
+                "protein": protein_label,
+                "protein_desc": protein_desc,
+                "noodle": noodle_label,
+                "noodle_desc": noodle_desc,
+                "broth": broth_label,
+                "broth_desc": broth_desc
+            }
+            
+            # Generate base using common pattern
+            base_patterns = menu_patterns.get("base_description", {}).get("patterns", [])
+            if base_patterns:
+                base_pattern = rng.choice(base_patterns)
+                base = _substitute_placeholders(base_pattern, base_context)
+            else:
+                base = f"{protein_desc} {noodle_desc} soup in {broth_desc} broth"
+            
+            # Build enhancement with theme words
+            enhancement_parts = []
+            if theme_words:
+                enhancement_parts.extend(theme_words[:2])
+            if specialty and specialty != "special":
+                enhancement_parts.append(specialty)
+            enhancement = ", ".join(enhancement_parts) if enhancement_parts else "distinctive style"
+            
+            # Use signature pattern
+            pattern = rng.choice(signature_patterns)
+            context = {
+                "base": base,
+                "enhancement": enhancement,
+                "specialty": specialty,
+                "theme": theme_words[0] if theme_words else "distinctive"
+            }
+            result = _substitute_placeholders(pattern, context)
+            if not result.endswith('.'):
+                result += "."
+            return result
+    
+    # Fallback to original hardcoded templates
     templates = [
         f"{specialty.capitalize()} {protein_label} {noodle_label} with {broth_label} - {', '.join(theme_words[:2])}.",
         f"House specialty: {protein_label} {noodle_label} in {broth_label}, featuring {specialty}.",
@@ -409,7 +529,9 @@ def generate_common_menu_items(
     count: int,
     price_band: str,
     shop_traits: Dict[str, int] = None,
-    nutrition_config: Optional[Dict] = None
+    nutrition_config: Optional[Dict] = None,
+    phrase_templates: Optional[Dict[str, Any]] = None,
+    sentence_patterns: Optional[Dict[str, Any]] = None
 ) -> List[MenuItem]:
     """
     Generate 80% common menu items from archetype blueprints.
@@ -423,7 +545,10 @@ def generate_common_menu_items(
     
     if not blueprints:
         # Fallback: generate without archetype (old behavior)
-        return _generate_common_items_fallback(rng, taxonomy, count, price_band, shop_traits, nutrition_config)
+        return _generate_common_items_fallback(
+            rng, taxonomy, count, price_band, shop_traits, nutrition_config,
+            phrase_templates, sentence_patterns
+        )
     
     # Select blueprints (deterministically, use count)
     selected_blueprints = rng.sample(blueprints, min(count, len(blueprints)))
@@ -437,13 +562,14 @@ def generate_common_menu_items(
         item_id = blueprint["item_id"]
         
         # Generate description from common templates
-        description = _generate_common_description(rng, protein, noodle, broth)
+        description = _generate_common_description(rng, protein, noodle, broth, sentence_patterns, taxonomy)
         
         # Enhance with trait-based details if traits available
         if shop_traits:
             from src.synth.descriptions import enhance_menu_item_description
             description = enhance_menu_item_description(
-                rng, description, protein, noodle, broth, shop_traits, is_unique=False
+                rng, description, protein, noodle, broth, shop_traits, is_unique=False,
+                phrase_templates=phrase_templates
             )
         
         # Generate ingredient portions (simplified - no weights for MVP)
@@ -488,7 +614,9 @@ def _generate_common_items_fallback(
     count: int,
     price_band: str,
     shop_traits: Dict[str, int] = None,
-    nutrition_config: Optional[Dict] = None
+    nutrition_config: Optional[Dict] = None,
+    phrase_templates: Optional[Dict[str, Any]] = None,
+    sentence_patterns: Optional[Dict[str, Any]] = None
 ) -> List[MenuItem]:
     """Fallback: generate common items without archetype (old behavior)."""
     items = []
@@ -506,12 +634,13 @@ def _generate_common_items_fallback(
         noodle = rng.choice(common_noodles)
         broth = rng.choice(common_broths)
         
-        description = _generate_common_description(rng, protein, noodle, broth)
+        description = _generate_common_description(rng, protein, noodle, broth, sentence_patterns, taxonomy)
         
         if shop_traits:
             from src.synth.descriptions import enhance_menu_item_description
             description = enhance_menu_item_description(
-                rng, description, protein, noodle, broth, shop_traits, is_unique=False
+                rng, description, protein, noodle, broth, shop_traits, is_unique=False,
+                phrase_templates=phrase_templates
             )
         
         ingredient_weights = []
@@ -556,7 +685,9 @@ def generate_unique_menu_items(
     price_band: str,
     existing_items: List[MenuItem],
     shop_traits: Dict[str, int] = None,
-    nutrition_config: Optional[Dict] = None
+    nutrition_config: Optional[Dict] = None,
+    phrase_templates: Optional[Dict[str, Any]] = None,
+    sentence_patterns: Optional[Dict[str, Any]] = None
 ) -> List[MenuItem]:
     """
     Generate 20% unique menu items by applying variations to archetype blueprints.
@@ -571,7 +702,8 @@ def generate_unique_menu_items(
     if not blueprints:
         # Fallback: generate without archetype (old behavior)
         return _generate_unique_items_fallback(
-            rng, taxonomy, shop_modifiers, count, price_band, existing_items, shop_traits, nutrition_config
+            rng, taxonomy, shop_modifiers, count, price_band, existing_items, shop_traits, nutrition_config,
+            phrase_templates, sentence_patterns
         )
     
     # Select blueprints to vary (deterministically)
@@ -617,13 +749,14 @@ def generate_unique_menu_items(
         
         # Generate description using the final protein/noodle/broth values
         # (variation_desc is only for the name, not the description)
-        description = _generate_common_description(rng, protein, noodle, broth)
+        description = _generate_common_description(rng, protein, noodle, broth, sentence_patterns, taxonomy)
         
         # Enhance with trait-based details if traits available
         if shop_traits:
             from src.synth.descriptions import enhance_menu_item_description
             description = enhance_menu_item_description(
-                rng, description, protein, noodle, broth, shop_traits, is_unique=True
+                rng, description, protein, noodle, broth, shop_traits, is_unique=True,
+                phrase_templates=phrase_templates
             )
         
         # Ensure uniqueness by checking similarity
@@ -680,7 +813,9 @@ def _generate_unique_items_fallback(
     price_band: str,
     existing_items: List[MenuItem],
     shop_traits: Dict[str, int] = None,
-    nutrition_config: Optional[Dict] = None
+    nutrition_config: Optional[Dict] = None,
+    phrase_templates: Optional[Dict[str, Any]] = None,
+    sentence_patterns: Optional[Dict[str, Any]] = None
 ) -> List[MenuItem]:
     """Fallback: generate unique items without archetype (old behavior)."""
     items = []
@@ -701,12 +836,16 @@ def _generate_unique_items_fallback(
             noodle = rng.choice(all_noodles)
             broth = rng.choice(all_broths)
         
-        description = _generate_unique_description(rng, protein, noodle, broth, shop_modifiers, theme_data)
+        description = _generate_unique_description(
+            rng, protein, noodle, broth, shop_modifiers, theme_data,
+            sentence_patterns, taxonomy
+        )
         
         if shop_traits:
             from src.synth.descriptions import enhance_menu_item_description
             description = enhance_menu_item_description(
-                rng, description, protein, noodle, broth, shop_traits, is_unique=True
+                rng, description, protein, noodle, broth, shop_traits, is_unique=True,
+                phrase_templates=phrase_templates
             )
         
         if _is_too_similar(description, existing_items):
@@ -753,7 +892,9 @@ def generate_shop_menu(
     price_band: str,
     shop_modifiers: ShopModifiers,
     shop_traits: Dict[str, int] = None,
-    nutrition_config: Optional[Dict] = None
+    nutrition_config: Optional[Dict] = None,
+    phrase_templates: Optional[Dict[str, Any]] = None,
+    sentence_patterns: Optional[Dict[str, Any]] = None
 ) -> Tuple[List[MenuItem], str]:
     """
     Generate complete menu (80% common, 20% unique) using archetype system.
@@ -769,7 +910,8 @@ def generate_shop_menu(
     if not archetype_id or not taxonomy.menu_archetypes or archetype_id not in taxonomy.menu_archetypes:
         # Fallback: generate without archetype (old behavior)
         return _generate_shop_menu_fallback(
-            rng, taxonomy, shop_name, price_band, shop_modifiers, shop_traits, nutrition_config
+            rng, taxonomy, shop_name, price_band, shop_modifiers, shop_traits, nutrition_config,
+            phrase_templates, sentence_patterns
         )
     
     archetype = taxonomy.menu_archetypes[archetype_id]
@@ -787,13 +929,15 @@ def generate_shop_menu(
     # Generate common items from archetype
     common_items = generate_common_menu_items(
         rng, taxonomy, archetype, common_count, price_band,
-        shop_traits if shop_traits else {}, nutrition_config
+        shop_traits if shop_traits else {}, nutrition_config,
+        phrase_templates=phrase_templates, sentence_patterns=sentence_patterns
     )
     
     # Generate unique items by varying archetype items
     unique_items = generate_unique_menu_items(
         rng, taxonomy, archetype, shop_modifiers, unique_count, price_band,
-        common_items, shop_traits if shop_traits else {}, nutrition_config
+        common_items, shop_traits if shop_traits else {}, nutrition_config,
+        phrase_templates=phrase_templates, sentence_patterns=sentence_patterns
     )
     
     # Combine and ensure counts match (allow ±1 for rounding)
@@ -806,7 +950,8 @@ def generate_shop_menu(
         needed = total_expected - len(all_items)
         additional = generate_common_menu_items(
             rng, taxonomy, archetype, needed, price_band,
-            shop_traits if shop_traits else {}, nutrition_config
+            shop_traits if shop_traits else {}, nutrition_config,
+            phrase_templates=phrase_templates, sentence_patterns=sentence_patterns
         )
         all_items.extend(additional)
     elif len(all_items) > total_expected:
@@ -862,6 +1007,8 @@ def _generate_shop_menu_fallback(
     price_band: str,
     shop_modifiers: ShopModifiers,
     shop_traits: Dict[str, int] = None,
+    phrase_templates: Optional[Dict[str, Any]] = None,
+    sentence_patterns: Optional[Dict[str, Any]] = None,
     nutrition_config: Optional[Dict] = None
 ) -> Tuple[List[MenuItem], str]:
     """Fallback: generate menu without archetype (old behavior)."""

@@ -2,6 +2,11 @@
 {% import "base/macros.html" as ui %}
 
 {% block content %}
+{% if shop.structured_data %}
+<script type="application/ld+json">
+{{ shop.structured_data|tojson(indent=2) }}
+</script>
+{% endif %}
 <section>
   <h2>SHOP PROFILE (SYNTHETIC)</h2>
   <div class="shop-meta">
@@ -111,6 +116,32 @@
     {% endfor %}
   </div>
 </section>
+{% endif %}
+
+{% if shop.reviews and shop.reviews|length > 0 %}
+<section>
+  <h2>REVIEWS</h2>
+  <p><em>{{ shop.reviews|length }} review{{ 's' if shop.reviews|length != 1 else '' }}</em></p>
+  <div class="reviews-list">
+    {% for review in shop.reviews %}
+      {% include "cards/review_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if shop.signature_dish and menu_item_reviews %}
+  {% set signature_item = shop.menu|selectattr("name", "equalto", shop.signature_dish)|first %}
+  {% if signature_item and signature_item.id in menu_item_reviews %}
+  <section>
+    <h2>REVIEWS FOR {{ shop.signature_dish|upper }}</h2>
+    <div class="reviews-list">
+      {% for review in menu_item_reviews[signature_item.id] %}
+        {% include "cards/review_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
 {% endif %}
 
 <section>

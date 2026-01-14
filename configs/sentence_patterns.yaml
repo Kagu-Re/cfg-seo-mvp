@@ -1,0 +1,59 @@
+# Sentence Structure Patterns for Description Generation
+# Defines reusable sentence patterns with placeholder substitution
+
+# Shop description patterns
+shop_description_patterns:
+  front:
+    patterns:
+      - "{{appearance}}. {{location}}."
+      - "{{appearance}} with {{location}}."
+      - "Located in {{area}} with {{appearance}}."
+  interior:
+    patterns:
+      - "{{cleanliness}}. {{seating}}. {{atmosphere}}."
+      - "{{atmosphere}} with {{seating}} and {{cleanliness}}."
+      - "Features {{seating}}, {{cleanliness}}, and {{atmosphere}}."
+  kitchen:
+    patterns:
+      - "{{condition}}. {{efficiency}}."
+      - "{{condition}} with {{efficiency}} service."
+      - "{{condition}} kitchen, {{efficiency}}."
+  ingredients:
+    patterns:
+      - "{{quality}} form the base, with {{portions}}. {{preparation}}."
+      - "{{quality}} and {{preparation}} style. {{portions}}."
+      - "Ingredients are {{quality}} and prepared in a {{preparation}} style."
+
+# Menu item patterns
+menu_item_patterns:
+  base_description:
+    patterns:
+      - "{{protein_desc}} {{noodle_desc}} soup in {{broth_desc}} broth"
+      - "Traditional {{noodle_desc}} with {{protein_desc}} in {{broth_desc}}"
+      - "{{broth_desc|title}} {{noodle_desc}} soup topped with {{protein_desc}}"
+      - "Signature {{protein_desc}} {{noodle_desc}} in {{broth_desc}} broth"
+  enhanced_description:
+    patterns:
+      - "{{base}}. {{spice_desc|capitalize}} with {{oil_desc}} broth."
+      - "{{base}}. Features {{spice_desc}} seasoning and {{oil_desc}} preparation."
+      - "{{base}}. {{spice_desc|capitalize}} and {{oil_desc}}."
+      - "{{base}}. {{signature_prefix}} - {{spice_desc|capitalize}} with {{oil_desc}} broth."
+  signature_variations:
+    patterns:
+      - "{{base}}. House specialty - {{enhancement}}."
+      - "{{base}}. Signature preparation - {{enhancement}}."
+      - "{{base}}. Unique take - {{enhancement}}."
+
+# Transition phrases for combining components
+transitions:
+  connecting:
+    - ", "
+    - ". "
+    - " with "
+    - " and "
+    - ", featuring "
+  starting:
+    - ""
+    - "Features "
+    - "Includes "
+    - "Offers "

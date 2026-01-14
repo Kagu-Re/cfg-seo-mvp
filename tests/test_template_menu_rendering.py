@@ -9,6 +9,8 @@ from src.config.loader import load_yaml
 from src.synth.menu_generator import load_taxonomy, generate_shop_menu
 from random import Random
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.fixture
 def jinja_env():

@@ -6,6 +6,8 @@ import pytest
 from src.synth.generate import generate_shops
 from src.config.loader import load_yaml
 
+pytestmark = [pytest.mark.unit, pytest.mark.slow]
+
 
 def test_signature_dish_coverage():
     """Test that ≥95% shops have signature_dish."""

@@ -6,6 +6,8 @@ from pathlib import Path
 from src.schema.validate_taxonomy import validate_taxonomy
 from src.config.loader import load_yaml
 
+pytestmark = [pytest.mark.config, pytest.mark.unit]
+
 
 def test_valid_taxonomy_passes():
     """Test that a valid taxonomy configuration passes validation."""

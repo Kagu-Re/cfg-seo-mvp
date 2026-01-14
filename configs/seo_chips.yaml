@@ -1,0 +1,240 @@
+# SEO Chips Configuration
+# Defines keyword variants, synonyms, semantic terms, and long-tail patterns
+# for natural keyword integration into content.
+
+version: "1.0"
+
+# Primary keywords mapped to their variants
+keywords:
+  # Quiet/Work-friendly keywords
+  "quiet noodle shop":
+    primary: "quiet noodle shop"
+    synonyms:
+      - "peaceful noodle shop"
+      - "calm noodle shop"
+      - "serene noodle restaurant"
+      - "low-noise noodle place"
+    semantic_terms:
+      - "work-friendly"
+      - "laptop-friendly"
+      - "quiet atmosphere"
+      - "peaceful dining"
+      - "low noise level"
+    long_tail_patterns:
+      - "quiet noodle shop for work"
+      - "peaceful noodle restaurant for lunch"
+      - "calm noodle place near me"
+  
+  "fast lunch noodles":
+    primary: "fast lunch noodles"
+    synonyms:
+      - "quick lunch noodles"
+      - "fast service noodles"
+      - "quick noodle lunch"
+      - "speedy noodle shop"
+    semantic_terms:
+      - "quick service"
+      - "fast food"
+      - "lunch spot"
+      - "efficient service"
+      - "minimal wait time"
+    long_tail_patterns:
+      - "fast lunch noodles near me"
+      - "quick noodle lunch spot"
+      - "fast service noodle restaurant"
+  
+  "work-friendly noodles":
+    primary: "work-friendly noodles"
+    synonyms:
+      - "laptop-friendly noodles"
+      - "workplace noodle shop"
+      - "remote work noodles"
+      - "coworking noodle spot"
+    semantic_terms:
+      - "WiFi available"
+      - "quiet workspace"
+      - "laptop-friendly"
+      - "work environment"
+      - "remote work spot"
+    long_tail_patterns:
+      - "work-friendly noodle shop with WiFi"
+      - "laptop-friendly noodle restaurant"
+      - "remote work noodle spot"
+  
+  # High-protein/Athlete keywords
+  "high-protein noodle soup":
+    primary: "high-protein noodle soup"
+    synonyms:
+      - "protein-rich noodle soup"
+      - "high protein noodles"
+      - "protein-packed noodle dish"
+      - "muscle-building noodles"
+    semantic_terms:
+      - "post-workout"
+      - "protein content"
+      - "nutritional value"
+      - "fitness-friendly"
+      - "recovery meal"
+    long_tail_patterns:
+      - "high-protein noodle soup for athletes"
+      - "protein-rich noodle dish post-gym"
+      - "muscle-building noodle meal"
+  
+  "post-gym noodles":
+    primary: "post-gym noodles"
+    synonyms:
+      - "after workout noodles"
+      - "gym recovery noodles"
+      - "post-exercise noodle meal"
+      - "fitness noodle dish"
+    semantic_terms:
+      - "recovery meal"
+      - "post-workout nutrition"
+      - "protein recovery"
+      - "fitness nutrition"
+      - "athlete meal"
+    long_tail_patterns:
+      - "post-gym noodle soup"
+      - "after workout noodle meal"
+      - "gym recovery noodle dish"
+  
+  "light broth noodles":
+    primary: "light broth noodles"
+    synonyms:
+      - "clear broth noodles"
+      - "light soup noodles"
+      - "mild broth noodle dish"
+      - "gentle broth noodles"
+    semantic_terms:
+      - "digestive-friendly"
+      - "light meal"
+      - "easy digestion"
+      - "mild flavor"
+      - "gentle on stomach"
+    long_tail_patterns:
+      - "light broth noodles for sensitive stomach"
+      - "digestive-friendly noodle soup"
+      - "mild broth noodle dish"
+  
+  # Budget keywords
+  "best-value noodle shop":
+    primary: "best-value noodle shop"
+    synonyms:
+      - "cheap noodle shop"
+      - "affordable noodle restaurant"
+      - "budget noodle place"
+      - "inexpensive noodle shop"
+    semantic_terms:
+      - "affordable"
+      - "budget-friendly"
+      - "value for money"
+      - "cheap eats"
+      - "economical"
+    long_tail_patterns:
+      - "best-value noodle shop in [area]"
+      - "affordable noodle restaurant near me"
+      - "budget-friendly noodle place"
+  
+  "cheap best-value noodle shop":
+    primary: "cheap best-value noodle shop"
+    synonyms:
+      - "inexpensive noodle shop"
+      - "budget noodle restaurant"
+      - "affordable noodle place"
+      - "low-cost noodle shop"
+    semantic_terms:
+      - "budget meal"
+      - "cheap eats"
+      - "affordable dining"
+      - "value meal"
+      - "economical option"
+    long_tail_patterns:
+      - "cheap noodle shop in [area]"
+      - "budget noodle restaurant near me"
+      - "affordable noodle place for students"
+  
+  # Local/Explorer keywords
+  "street noodles":
+    primary: "street noodles"
+    synonyms:
+      - "street food noodles"
+      - "street-side noodles"
+      - "local street noodles"
+      - "authentic street noodles"
+    semantic_terms:
+      - "street food"
+      - "local cuisine"
+      - "authentic experience"
+      - "street vendor"
+      - "local favorite"
+    long_tail_patterns:
+      - "best street noodles in [area]"
+      - "authentic street noodle food"
+      - "local street noodle vendor"
+
+# Persona-specific keyword weighting
+persona_weights:
+  nomad_focus:
+    "quiet noodle shop": 1.5
+    "fast lunch noodles": 1.4
+    "work-friendly noodles": 1.3
+    "best-value noodle shop": 0.8
+    "street noodles": 0.6
+  
+  athlete_recovery:
+    "high-protein noodle soup": 1.5
+    "post-gym noodles": 1.4
+    "light broth noodles": 1.3
+    "quiet noodle shop": 0.7
+    "fast lunch noodles": 0.6
+  
+  budget_survival:
+    "best-value noodle shop": 1.5
+    "cheap best-value noodle shop": 1.4
+    "fast lunch noodles": 1.2
+    "street noodles": 1.1
+    "quiet noodle shop": 0.5
+  
+  local_explorer:
+    "street noodles": 1.5
+    "authentic street noodles": 1.4
+    "local street noodles": 1.3
+    "best-value noodle shop": 1.0
+    "quiet noodle shop": 0.7
+
+# Semantic keyword clusters (related terms that can be used together)
+semantic_clusters:
+  quiet_work:
+    - "quiet"
+    - "peaceful"
+    - "work-friendly"
+    - "laptop-friendly"
+    - "low noise"
+  
+  fast_service:
+    - "fast"
+    - "quick"
+    - "efficient"
+    - "speedy"
+    - "minimal wait"
+  
+  protein_fitness:
+    - "high-protein"
+    - "protein-rich"
+    - "post-workout"
+    - "recovery"
+    - "fitness"
+  
+  budget_value:
+    - "cheap"
+    - "affordable"
+    - "budget"
+    - "value"
+    - "inexpensive"
+  
+  authentic_local:
+    - "street"
+    - "local"
+    - "authentic"
+    - "traditional"
+    - "local favorite"

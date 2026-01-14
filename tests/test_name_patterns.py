@@ -7,6 +7,8 @@ from random import Random
 from src.synth.menu_generator import extract_name_theme, load_taxonomy
 from src.config.loader import load_yaml
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.fixture
 def taxonomy():

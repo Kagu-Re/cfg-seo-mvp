@@ -71,7 +71,14 @@ def _generate_unique_notes(rng: Random, shop_name: str, modifiers: ShopModifiers
         "Comfort seating, steady pace, predictable bowl.",
     ])
 
-def generate_shops(city: str, areas: List[str], n: int, seed: int) -> List[Shop]:
+def generate_shops(
+    city: str, 
+    areas: List[str], 
+    n: int, 
+    seed: int,
+    phrase_templates: Optional[Dict[str, Any]] = None,
+    sentence_patterns: Optional[Dict[str, Any]] = None
+) -> List[Shop]:
     rng = Random(seed)
     
     # Load taxonomy
@@ -138,7 +145,8 @@ def generate_shops(city: str, areas: List[str], n: int, seed: int) -> List[Shop]
             
             # Generate menu (with traits for enhanced descriptions)
             menu, signature_dish = generate_shop_menu(
-                rng, taxonomy, shop_name, price_band, modifiers, truth, nutrition_config
+                rng, taxonomy, shop_name, price_band, modifiers, truth, nutrition_config,
+                phrase_templates=phrase_templates, sentence_patterns=sentence_patterns
             )
         
         # Create temporary shop for description generation
@@ -161,8 +169,11 @@ def generate_shops(city: str, areas: List[str], n: int, seed: int) -> List[Shop]
             descriptions=ShopDescriptions()
         )
         
-        # Generate detailed descriptions
-        descriptions = generate_shop_descriptions(rng, temp_shop, modifiers, description_taxonomy)
+        # Generate detailed descriptions (persona will be passed later when rendering per-persona pages)
+        descriptions = generate_shop_descriptions(
+            rng, temp_shop, modifiers, description_taxonomy,
+            sentence_patterns=sentence_patterns, persona=None
+        )
 
         shop = Shop(
             place_id=place_id,

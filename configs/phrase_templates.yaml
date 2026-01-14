@@ -1,0 +1,83 @@
+# Phrase Templates - Reusable descriptive language for sentence building
+# Centralizes all descriptive phrases currently hardcoded in Python
+
+# Spice/heat descriptors (currently in enhance_menu_item_description)
+spice_levels:
+  high:
+    adjectives: ["boldly spiced", "fiery", "intensely spiced", "pungent", "spicy", "hot"]
+    adverbs: ["boldly", "fiery", "intensely", "pungently"]
+    nouns: ["heat", "fire", "spice"]
+  medium_high:
+    adjectives: ["well-spiced", "flavorful", "spiced", "aromatic", "robust"]
+    adverbs: ["well", "generously"]
+    nouns: ["flavor", "aroma"]
+  medium:
+    adjectives: ["moderately spiced", "balanced spice", "seasoned"]
+    adverbs: ["moderately", "balanced"]
+    nouns: ["spice", "flavor"]
+  low_medium:
+    adjectives: ["mildly spiced", "gentle spice", "subtle"]
+    adverbs: ["mildly", "gently"]
+    nouns: ["hint", "touch"]
+  low:
+    adjectives: ["subtly spiced", "mild", "delicate", "light"]
+    adverbs: ["subtly", "lightly"]
+    nouns: ["hint", "touch"]
+
+# Oiliness/richness descriptors
+oiliness_levels:
+  high:
+    adjectives: ["rich and indulgent", "full-bodied", "creamy", "velvety", "luxurious"]
+    phrases: ["rich and indulgent", "full-bodied", "creamy and satisfying", "velvety smooth"]
+  medium_high:
+    adjectives: ["satisfyingly rich", "full", "robust"]
+    phrases: ["satisfyingly rich", "full-bodied", "creamy"]
+  medium:
+    adjectives: ["balanced", "moderate", "standard"]
+    phrases: ["balanced", "moderately rich", "standard richness"]
+  low_medium:
+    adjectives: ["light and clean", "clear", "fresh"]
+    phrases: ["light and clean", "clear and fresh", "lightly seasoned"]
+  low:
+    adjectives: ["very light", "minimal oil", "clean", "crisp"]
+    phrases: ["very light", "minimal oil", "clean and light", "crisp and clear"]
+
+# Preparation style phrases
+preparation_styles:
+  signature:
+    prefixes: ["House specialty", "Signature preparation", "Unique take", "Shop specialty"]
+    suffixes: ["specialty", "signature", "unique preparation"]
+  common:
+    prefixes: ["Classic", "Traditional", "Standard"]
+    suffixes: ["preparation", "style"]
+
+# Menu item sentence templates
+menu_item_templates:
+  base_patterns:
+    - pattern: "{{protein}} {{noodle}} soup in {{broth}} broth"
+      variants:
+        - "Classic {{protein}} {{noodle}} soup in {{broth}} broth"
+        - "Traditional {{noodle}} with {{protein}} in {{broth}}"
+        - "{{broth|title}} {{noodle}} soup topped with {{protein}}"
+        - "Signature {{protein}} {{noodle}} in {{broth}} broth"
+  enhancement_patterns:
+    - pattern: "{{base}}. {{spice_adjective|capitalize}} with {{oil_adjective}} broth."
+    - pattern: "{{base}}. Features {{spice_adjective}} seasoning and {{oil_adjective}} preparation."
+    - pattern: "{{base}}. {{spice_adjective|capitalize}} and {{oil_adjective}}."
+    - pattern: "{{base}}. {{signature_prefix}} - {{spice_adjective|capitalize}} with {{oil_adjective}} broth."
+    - pattern: "{{base}}. {{signature_prefix}} - {{spice_adjective|capitalize}} and {{oil_adjective}}."
+
+# Persona-specific language tones
+persona_tones:
+  nomad_focus:
+    adjectives: ["efficient", "reliable", "consistent", "predictable", "quiet", "focused"]
+    phrases: ["perfect for focused work", "reliable spot", "quiet atmosphere", "fast service"]
+  athlete_recovery:
+    adjectives: ["protein-rich", "digestive-friendly", "light", "nutritious", "recovery"]
+    phrases: ["post-workout", "recovery meal", "protein-forward", "easy digestion"]
+  budget_survival:
+    adjectives: ["value-packed", "filling", "affordable", "substantial", "economical"]
+    phrases: ["best value", "filling meal", "budget-friendly", "maximum value"]
+  local_explorer:
+    adjectives: ["authentic", "bold", "traditional", "local", "street-style"]
+    phrases: ["local favorite", "authentic flavor", "street-style", "bold flavor"]

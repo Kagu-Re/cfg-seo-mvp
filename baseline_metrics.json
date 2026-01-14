@@ -1,0 +1,60 @@
+{
+  "baseline_date": "2026-01-12",
+  "version": "v3",
+  "purpose": "Baseline metrics before v4 SEO enhancements",
+  "generation": {
+    "pages_generated": 132,
+    "output_directory": "output_baseline",
+    "generation_time_estimate": "~5-10 seconds (not measured precisely)"
+  },
+  "quality_gates": {
+    "status": "PASSING",
+    "failed_count": 0,
+    "page_count": 132,
+    "shop_facts": {
+      "failed_count": 0,
+      "total_checked": 132
+    },
+    "report_file": "output_baseline/quality_report.json"
+  },
+  "template_context": {
+    "documentation": "docs/TEMPLATE_CONTEXT_BASELINE.md",
+    "common_variables": [
+      "site",
+      "persona",
+      "page",
+      "urls",
+      "labels"
+    ],
+    "page_types": [
+      "home",
+      "persona_hub",
+      "keyword_feed",
+      "shop_detail"
+    ],
+    "v4_new_variables": [
+      "page.meta_description (optional)",
+      "shop.structured_data (optional)",
+      "page.faqs (optional)"
+    ]
+  },
+  "performance_thresholds": {
+    "shop_generation": {
+      "max_seconds_per_shop": 0.1,
+      "min_shops_per_second": 10
+    },
+    "description_generation": {
+      "max_seconds_per_description": 0.1
+    },
+    "full_pipeline": {
+      "max_seconds_per_shop_with_descriptions": 0.1,
+      "degradation_threshold_percent": 10
+    }
+  },
+  "notes": [
+    "Baseline established before v4 SEO enhancements",
+    "Performance benchmarks will be run via tests/benchmarks/test_generation_performance.py",
+    "v4 changes must not degrade performance by more than 10%",
+    "All new template variables are optional and use conditional rendering"
+  ]
+}

@@ -157,3 +157,64 @@ class Shop(BaseModel):
         if v not in {"$", "$$", "$$$"}:
             raise ValueError("price_band must be $, $$, or $$$")
         return v
+
+
+class User(BaseModel):
+    """User account with activity history for proof of existence."""
+    user_id: str
+    username: str
+    member_since: str  # Date in YYYY-MM-DD format
+    
+    # Proof of existence - activity metrics
+    total_reviews: int = 0
+    shops_visited: int = 0
+    noodles_tried: int = 0
+    claims_submitted: int = 0
+    
+    # Activity history (for credibility)
+    visited_shop_ids: List[str] = Field(default_factory=list)
+    tried_menu_item_ids: List[str] = Field(default_factory=list)
+    
+    @field_validator("total_reviews")
+    @classmethod
+    def _tr(cls, v: int) -> int:
+        if v < 0:
+            raise ValueError("total_reviews must be >= 0")
+        return v
+    
+    @field_validator("shops_visited")
+    @classmethod
+    def _sv(cls, v: int) -> int:
+        if v < 0:
+            raise ValueError("shops_visited must be >= 0")
+        return v
+
+
+class Review(BaseModel):
+    """Review for a shop or menu item."""
+    review_id: str
+    user_id: str
+    username: str  # Denormalized for display
+    
+    # Review target
+    target_type: str  # "shop" or "menu_item"
+    target_id: str  # shop.place_id or menu_item.id
+    
+    # Review content
+    rating: int = Field(ge=1, le=5)  # 1-5 stars
+    title: Optional[str] = None
+    text: str  # Review text content
+    date: str  # Review date in YYYY-MM-DD format
+    
+    # Optional: specific aspects
+    aspects: Dict[str, int] = Field(default_factory=dict)  # e.g., {"taste": 5, "value": 4, "service": 3}
+    
+    # Verification
+    verified: bool = False  # Whether review is verified (e.g., confirmed visit)
+    
+    @field_validator("target_type")
+    @classmethod
+    def _tt(cls, v: str) -> str:
+        if v not in {"shop", "menu_item"}:
+            raise ValueError("target_type must be 'shop' or 'menu_item'")
+        return v

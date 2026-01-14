@@ -12,6 +12,8 @@ from src.render.helpers import build_shop_view
 from src.schema.models import TraitDef
 from src.config.loader import load_yaml as load_yaml_config
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.fixture
 def config():
