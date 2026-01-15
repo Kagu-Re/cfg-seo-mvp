@@ -1,0 +1,311 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Campaigns - Campaign Admin{% endblock %}
+
+{% block content %}
+<div class="campaigns-page">
+    <div class="page-header">
+        <h2>Campaigns</h2>
+        <div class="action-buttons">
+            <button id="archiveAllBtn" class="btn btn-warning" onclick="archiveAllCampaigns()">
+                Archive All Campaigns
+            </button>
+            <button id="generateBtn" class="btn btn-primary" onclick="generateCampaigns()">
+                Generate New Campaigns
+            </button>
+        </div>
+    </div>
+    
+    <div id="statusMessage" class="status-message" style="display: none;"></div>
+    
+    <div id="campaignsList" class="campaigns-list">
+        Loading campaigns...
+    </div>
+</div>
+
+<!-- Modal for full HTML preview -->
+<div id="variationModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Variation Preview</h3>
+            <span class="modal-close" onclick="closeVariationModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <iframe id="modalIframe" src="" style="width: 100%; height: 80vh; border: none;"></iframe>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadCampaigns();
+});
+
+function loadCampaigns() {
+    fetch('/api/campaigns?manifest=output/campaigns/campaign_manifest.json')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('campaignsList').innerHTML = '<p>Error: ' + data.error + '</p>';
+                return;
+            }
+            
+            const campaigns = data.campaigns || [];
+            if (campaigns.length === 0) {
+                document.getElementById('campaignsList').innerHTML = '<p>No campaigns found</p>';
+                return;
+            }
+            
+            const html = campaigns.map(campaign => `
+                <div class="campaign-card">
+                    <div class="campaign-header">
+                        <h3>${campaign.name || campaign.id}</h3>
+                        <span class="campaign-badge ${campaign.winner_variation_id ? 'has-winner' : 'no-winner'}">
+                            ${campaign.winner_variation_id ? 'Winner' : 'No Winner'}
+                        </span>
+                    </div>
+                    <div class="campaign-details">
+                        <p><strong>ID:</strong> ${campaign.id}</p>
+                        <p><strong>Persona:</strong> ${campaign.persona_id}</p>
+                        <p><strong>Type:</strong> ${campaign.type}</p>
+                        <p><strong>Variations:</strong> ${campaign.variation_count}</p>
+                        ${campaign.winner_variation_id ? `<p><strong>Winner:</strong> ${campaign.winner_variation_id}</p>` : ''}
+                    </div>
+                    <div class="campaign-variations">
+                        <h4>Variations</h4>
+                        <ul class="variations-list">
+                            ${campaign.variations
+                                .sort((a, b) => {
+                                    // Sort winners first
+                                    if (a.is_winner && !b.is_winner) return -1;
+                                    if (!a.is_winner && b.is_winner) return 1;
+                                    
+                                    // Then sort by variation type (ad vs landing)
+                                    const typeOrder = { 'ad': 1, 'landing': 2 };
+                                    const aType = a.type?.startsWith('ad') ? 'ad' : (a.type?.startsWith('landing') ? 'landing' : 'other');
+                                    const bType = b.type?.startsWith('ad') ? 'ad' : (b.type?.startsWith('landing') ? 'landing' : 'other');
+                                    if (typeOrder[aType] !== typeOrder[bType]) {
+                                        return (typeOrder[aType] || 99) - (typeOrder[bType] || 99);
+                                    }
+                                    // Then sort by ID
+                                    return (a.id || '').localeCompare(b.id || '');
+                                })
+                                .map((v, idx) => {
+                                    const safeId = v.id.replace(/[^a-zA-Z0-9]/g, '_');
+                                    return `
+                                <li class="variation-item ${v.is_winner ? 'winner' : ''}" data-variation-id="${v.id}">
+                                    <div class="variation-header" onclick="toggleVariation('${campaign.id}', '${safeId}')">
+                                        <span class="variation-id">${v.id}</span>
+                                        <span class="variation-type">${v.type || 'N/A'}</span>
+                                        ${v.is_winner ? '<span class="winner-badge">Winner</span>' : ''}
+                                        <span class="expand-icon">▼</span>
+                                    </div>
+                                    <div class="variation-details" id="details-${campaign.id}-${safeId}" style="display: none;">
+                                        <div class="variation-meta">
+                                            ${v.output_path ? `
+                                                <div class="variation-preview-section">
+                                                    <div class="preview-container">
+                                                        <iframe 
+                                                            class="variation-preview" 
+                                                            src="/campaign-files/${v.output_path.replace(/\\\\/g, '/')}" 
+                                                            title="Preview of ${v.id}"
+                                                            sandbox="allow-same-origin allow-scripts"
+                                                            loading="lazy">
+                                                        </iframe>
+                                                    </div>
+                                                    <button class="btn-preview-popup" 
+                                                            data-output-path="${v.output_path.replace(/\\\\/g, '/').replace(/'/g, '&apos;').replace(/"/g, '&quot;')}" 
+                                                            data-variation-id="${v.id.replace(/'/g, '&apos;').replace(/"/g, '&quot;')}"
+                                                            onclick="openVariationPopup(this.getAttribute('data-output-path'), this.getAttribute('data-variation-id'))">
+                                                        Open Full View
+                                                    </button>
+                                                </div>
+                                            ` : ''}
+                                            ${v.headline ? `<p><strong>Headline:</strong> ${v.headline}</p>` : ''}
+                                            ${v.cta ? `<p><strong>CTA:</strong> ${v.cta}</p>` : ''}
+                                            ${v.metrics ? `
+                                                <div class="variation-metrics">
+                                                    <h5>Metrics</h5>
+                                                    <div class="metrics-grid">
+                                                        ${v.metrics.impressions !== undefined ? `<div class="metric-item"><strong>Impressions:</strong> ${formatNumber(v.metrics.impressions)}</div>` : ''}
+                                                        ${v.metrics.ad_clicks !== undefined ? `<div class="metric-item"><strong>Ad Clicks:</strong> ${formatNumber(v.metrics.ad_clicks)}</div>` : ''}
+                                                        ${v.metrics.cta_clicks !== undefined ? `<div class="metric-item"><strong>CTA Clicks:</strong> ${formatNumber(v.metrics.cta_clicks)}</div>` : ''}
+                                                        ${v.metrics.total_clicks !== undefined ? `<div class="metric-item"><strong>Total Clicks:</strong> ${formatNumber(v.metrics.total_clicks)}</div>` : ''}
+                                                        ${v.metrics.conversions !== undefined ? `<div class="metric-item"><strong>Conversions:</strong> ${formatNumber(v.metrics.conversions)}</div>` : ''}
+                                                        ${v.metrics.ad_ctr !== undefined ? `<div class="metric-item"><strong>Ad CTR:</strong> ${(v.metrics.ad_ctr * 100).toFixed(2)}%</div>` : ''}
+                                                        ${v.metrics.landing_ctr !== undefined ? `<div class="metric-item"><strong>Landing CTR:</strong> ${(v.metrics.landing_ctr * 100).toFixed(2)}%</div>` : ''}
+                                                        ${v.metrics.conversion_rate !== undefined ? `<div class="metric-item"><strong>Conversion Rate:</strong> ${(v.metrics.conversion_rate * 100).toFixed(2)}%</div>` : ''}
+                                                    </div>
+                                                </div>
+                                            ` : '<p class="no-metrics">No metrics available</p>'}
+                                        </div>
+                                    </div>
+                                </li>
+                            `;
+                                }).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('campaignsList').innerHTML = html;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('campaignsList').innerHTML = '<p>Error loading campaigns</p>';
+        });
+}
+
+function formatNumber(num) {
+    if (num === undefined || num === null) return 'N/A';
+    return num.toLocaleString();
+}
+
+function toggleVariation(campaignId, variationIdx) {
+    const detailsId = `details-${campaignId}-${variationIdx}`;
+    const detailsEl = document.getElementById(detailsId);
+    const headerEl = detailsEl.previousElementSibling;
+    const iconEl = headerEl.querySelector('.expand-icon');
+    
+    if (detailsEl.style.display === 'none') {
+        detailsEl.style.display = 'block';
+        iconEl.textContent = '▲';
+        headerEl.classList.add('expanded');
+    } else {
+        detailsEl.style.display = 'none';
+        iconEl.textContent = '▼';
+        headerEl.classList.remove('expanded');
+    }
+}
+
+function openVariationPopup(outputPath, variationId) {
+    if (!outputPath || !variationId) {
+        console.error('openVariationPopup: missing parameters', {outputPath, variationId});
+        return;
+    }
+    
+    const modal = document.getElementById('variationModal');
+    const modalIframe = document.getElementById('modalIframe');
+    const modalTitle = document.getElementById('modalTitle');
+    
+    if (!modal || !modalIframe || !modalTitle) {
+        console.error('openVariationPopup: modal elements not found');
+        return;
+    }
+    
+    // Normalize path: convert backslashes to forward slashes
+    const normalizedPath = outputPath.replace(/\\/g, '/');
+    const iframeSrc = `/campaign-files/${normalizedPath}`;
+    
+    modalTitle.textContent = `Preview: ${variationId}`;
+    modalIframe.src = iframeSrc;
+    modal.style.display = 'flex';
+    
+    // Prevent body scroll when modal is open
+    document.body.style.overflow = 'hidden';
+}
+
+function closeVariationModal() {
+    const modal = document.getElementById('variationModal');
+    const modalIframe = document.getElementById('modalIframe');
+    
+    modal.style.display = 'none';
+    modalIframe.src = ''; // Clear iframe to stop loading
+    document.body.style.overflow = 'auto';
+}
+
+// Close modal when clicking outside of it
+window.onclick = function(event) {
+    const modal = document.getElementById('variationModal');
+    if (event.target === modal) {
+        closeVariationModal();
+    }
+}
+
+function showStatus(message, type = 'info') {
+    const statusEl = document.getElementById('statusMessage');
+    statusEl.textContent = message;
+    statusEl.className = `status-message status-${type}`;
+    statusEl.style.display = 'block';
+    setTimeout(() => {
+        statusEl.style.display = 'none';
+    }, 5000);
+}
+
+function archiveAllCampaigns() {
+    if (!confirm('Are you sure you want to archive ALL campaigns? This action cannot be undone.')) {
+        return;
+    }
+    
+    const btn = document.getElementById('archiveAllBtn');
+    btn.disabled = true;
+    btn.textContent = 'Archiving...';
+    
+    fetch('/api/archive-all', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            manifest: 'output/campaigns/campaign_manifest.json',
+            reason: 'Archived via admin interface'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            showStatus('Error: ' + data.error, 'error');
+        } else {
+            showStatus(data.message || `Archived ${data.archived} campaign(s)`, 'success');
+            loadCampaigns(); // Reload to show updated status
+        }
+    })
+    .catch(error => {
+        showStatus('Error: ' + error.message, 'error');
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btn.textContent = 'Archive All Campaigns';
+    });
+}
+
+function generateCampaigns() {
+    if (!confirm('Generate new campaigns? This will create new campaigns based on the current config.')) {
+        return;
+    }
+    
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+    showStatus('Generating campaigns... This may take a moment.', 'info');
+    
+    fetch('/api/generate-campaigns', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            campaigns_config: 'configs/campaigns.yaml',
+            output_dir: 'output'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            showStatus('Error: ' + data.error, 'error');
+            console.error('Generation error:', data);
+        } else {
+            showStatus('Campaigns generated successfully!', 'success');
+            setTimeout(() => {
+                loadCampaigns(); // Reload after a short delay
+            }, 1000);
+        }
+    })
+    .catch(error => {
+        showStatus('Error: ' + error.message, 'error');
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btn.textContent = 'Generate New Campaigns';
+    });
+}
+</script>
+{% endblock %}

@@ -29,6 +29,44 @@ paths:
 quality:
   max_keyword_density: 0.02   # 2%
 
+traffic_simulation:
+  # Traffic simulation parameters for A/B testing campaigns
+  enabled: true
+  min_sample_size: 100  # Minimum impressions before declaring winner
+  impressions_per_variation: 1000  # Base impressions per variation
+  impressions_variance: 0.2  # ±20% variance in impressions
+  
+  # Click-through rates (CTR) - percentage ranges
+  ad_ctr:
+    min: 0.01  # 1%
+    max: 0.05  # 5%
+    mean: 0.025  # 2.5%
+  
+  landing_ctr:
+    min: 0.02  # 2%
+    max: 0.08  # 8%
+    mean: 0.04  # 4%
+  
+  # Conversion rates - percentage of clicks that convert
+  conversion_rate:
+    min: 0.005  # 0.5%
+    max: 0.03  # 3%
+    mean: 0.015  # 1.5%
+  
+  # Winner determination
+  winner_criteria: "total_clicks"  # "total_clicks", "ctr", "conversion_rate", "combined"
+  combined_score_weights:
+    total_clicks: 0.4
+    ctr: 0.3
+    conversion_rate: 0.3
+  
+  # Keyword promotion for next generation
+  keyword_promotion:
+    enabled: true
+    boost_multiplier: 2.0  # Winning keywords get 2x weight in next generation
+    max_promoted_keywords: 10  # Max keywords to promote per persona
+    fuzzy_variation: 0.3  # 30% of keywords in next gen are new (fuzzy), 70% from winners
+
 seo:
   use_keyword_weaving: true   # Enable natural keyword integration into content
   max_near_duplicate_ratio: 0.05

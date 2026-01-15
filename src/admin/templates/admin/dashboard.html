@@ -1,0 +1,132 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Dashboard - Campaign Admin{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h2>Dashboard</h2>
+    
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+            <h3>Campaigns</h3>
+            <div class="stat-value" id="totalCampaigns">-</div>
+            <div class="stat-label">Total Campaigns</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Variations</h3>
+            <div class="stat-value" id="totalVariations">-</div>
+            <div class="stat-label">Total Variations</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Winners</h3>
+            <div class="stat-value" id="winnersCount">-</div>
+            <div class="stat-label">Campaigns with Winners</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Impressions</h3>
+            <div class="stat-value" id="totalImpressions">-</div>
+            <div class="stat-label">Total Impressions</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Clicks</h3>
+            <div class="stat-value" id="totalClicks">-</div>
+            <div class="stat-label">Total Clicks</div>
+        </div>
+        
+        <div class="stat-card">
+            <h3>CTR</h3>
+            <div class="stat-value" id="avgCTR">-</div>
+            <div class="stat-label">Average CTR</div>
+        </div>
+    </div>
+    
+    <div class="dashboard-section">
+        <h3>Recent Activity</h3>
+        <div id="recentActivity" class="activity-list">
+            Loading...
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadDashboardStats();
+    loadRecentActivity();
+    
+    // Refresh every 30 seconds
+    setInterval(function() {
+        loadDashboardStats();
+        loadRecentActivity();
+    }, 30000);
+});
+
+function loadDashboardStats() {
+    fetch('/api/statistics?manifest=output/campaigns/campaign_manifest.json')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                console.error('Error loading stats:', data.error);
+                return;
+            }
+            
+            const campaigns = data.campaigns || {};
+            const traffic = data.traffic || {};
+            
+            document.getElementById('totalCampaigns').textContent = campaigns.total_campaigns || 0;
+            document.getElementById('totalVariations').textContent = campaigns.total_variations || 0;
+            document.getElementById('winnersCount').textContent = campaigns.winners_count || 0;
+            document.getElementById('totalImpressions').textContent = formatNumber(traffic.total_impressions || 0);
+            document.getElementById('totalClicks').textContent = formatNumber(traffic.total_clicks || 0);
+            document.getElementById('avgCTR').textContent = (traffic.avg_ctr || 0).toFixed(2) + '%';
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+}
+
+function loadRecentActivity() {
+    fetch('/api/audit?limit=10')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('recentActivity').innerHTML = '<p>Error loading activity</p>';
+                return;
+            }
+            
+            const logs = data.logs || [];
+            if (logs.length === 0) {
+                document.getElementById('recentActivity').innerHTML = '<p>No recent activity</p>';
+                return;
+            }
+            
+            const html = logs.map(log => `
+                <div class="activity-item">
+                    <div class="activity-time">${formatTimestamp(log.timestamp)}</div>
+                    <div class="activity-action">${log.action}</div>
+                    <div class="activity-type">${log.type}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('recentActivity').innerHTML = html;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+}
+
+function formatNumber(num) {
+    return num.toLocaleString();
+}
+
+function formatTimestamp(iso) {
+    const date = new Date(iso);
+    return date.toLocaleString();
+}
+</script>
+{% endblock %}
+{% endblock %}

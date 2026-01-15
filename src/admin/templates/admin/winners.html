@@ -1,0 +1,294 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Winners & Keywords - Campaign Admin{% endblock %}
+
+{% block content %}
+<div class="winners-page">
+    <div class="page-header">
+        <h2>Winners & Keyword Promotion</h2>
+        <div class="action-buttons">
+            <button id="runOptimizationBtn" class="btn btn-primary" onclick="runOptimization()">
+                Run Optimization Campaign
+            </button>
+        </div>
+    </div>
+    
+    <div id="statusMessage" class="status-message" style="display: none;"></div>
+    
+    <div class="winners-section">
+        <h3>Winning Variations</h3>
+        <div id="winnersList" class="winners-list">
+            Loading winners...
+        </div>
+    </div>
+    
+    <div class="keywords-section">
+        <h3>Promoted Keywords</h3>
+        <div id="keywordsList" class="keywords-list">
+            Loading keywords...
+        </div>
+    </div>
+    
+    <div class="lineage-section" style="margin-top: 2rem;">
+        <h3>Campaign Lineage & Keyword History</h3>
+        <div id="lineageList" class="lineage-list">
+            Loading lineage...
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadWinners();
+    loadLineageAndKeywordHistory();
+});
+
+function loadWinners() {
+    fetch('/api/winners?manifest=output/campaigns/campaign_manifest.json')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('winnersList').innerHTML = '<p>Error: ' + data.error + '</p>';
+                return;
+            }
+            
+            const winners = data.winners || {};
+            const keywords = data.promoted_keywords || {};
+            
+            // Display winners - handle both new (ad-landing pair) and legacy formats
+            if (Object.keys(winners).length === 0) {
+                document.getElementById('winnersList').innerHTML = '<p>No winners determined yet</p>';
+            } else {
+                const html = Object.entries(winners).map(([campaignId, winner]) => {
+                    // Check if this is the new ad-landing pair format
+                    if (winner.ad_variation_id && winner.landing_variation_id) {
+                        const metrics = winner.metrics || {};
+                        return `
+                            <div class="winner-card">
+                                <h4>${campaignId}</h4>
+                                <div class="winner-pair">
+                                    <div class="winner-ad">
+                                        <h5>Winning Ad</h5>
+                                        <p><strong>Variation:</strong> ${winner.ad_variation_id}</p>
+                                        <p><strong>Headline:</strong> ${winner.ad_headline || 'N/A'}</p>
+                                        <p><strong>CTA:</strong> ${winner.ad_cta || 'N/A'}</p>
+                                    </div>
+                                    <div class="winner-landing">
+                                        <h5>Winning Landing Page</h5>
+                                        <p><strong>Variation:</strong> ${winner.landing_variation_id}</p>
+                                        <p><strong>Headline:</strong> ${winner.landing_headline || 'N/A'}</p>
+                                        <p><strong>CTA:</strong> ${winner.landing_cta || 'N/A'}</p>
+                                    </div>
+                                </div>
+                                <div class="winner-metrics">
+                                    <h5>Full Funnel Metrics</h5>
+                                    <ul>
+                                        <li>Ad Impressions: ${formatNumber(metrics.impressions || 0)}</li>
+                                        <li>Ad Clicks: ${formatNumber(metrics.ad_clicks || 0)}</li>
+                                        <li>Landing CTA Clicks: ${formatNumber(metrics.landing_cta_clicks || metrics.cta_clicks || 0)}</li>
+                                        <li>Total Funnel Clicks: ${formatNumber(metrics.total_funnel_clicks || metrics.total_clicks || 0)}</li>
+                                        <li>Conversions: ${formatNumber(metrics.total_funnel_conversions || metrics.conversions || 0)}</li>
+                                        <li>Ad CTR: ${((metrics.ad_ctr || 0) * 100).toFixed(2)}%</li>
+                                        <li>Landing CTR: ${((metrics.landing_ctr || 0) * 100).toFixed(2)}%</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        // Legacy format
+                        const metrics = winner.metrics || {};
+                        return `
+                            <div class="winner-card">
+                                <h4>${campaignId}</h4>
+                                <p><strong>Variation:</strong> ${winner.variation_id || 'N/A'}</p>
+                                <p><strong>Headline:</strong> ${winner.headline || 'N/A'}</p>
+                                <p><strong>CTA:</strong> ${winner.cta || 'N/A'}</p>
+                                <div class="winner-metrics">
+                                    <h5>Metrics</h5>
+                                    <ul>
+                                        <li>Impressions: ${formatNumber(metrics.impressions || 0)}</li>
+                                        <li>Total Clicks: ${formatNumber(metrics.total_clicks || 0)}</li>
+                                        <li>Conversions: ${formatNumber(metrics.conversions || 0)}</li>
+                                        <li>CTR: ${((metrics.ad_ctr || metrics.ctr || 0) * 100).toFixed(2)}%</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+                document.getElementById('winnersList').innerHTML = html;
+            }
+            
+            // Display promoted keywords
+            if (Object.keys(keywords).length === 0) {
+                document.getElementById('keywordsList').innerHTML = '<p>No promoted keywords yet</p>';
+            } else {
+                const html = Object.entries(keywords).map(([personaId, kwList]) => {
+                    const kwArray = Array.isArray(kwList) ? kwList : [];
+                    return `
+                        <div class="keywords-card">
+                            <h4>${personaId}</h4>
+                            <ul class="keywords-list">
+                                ${kwArray.map(kw => `<li>${kw}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }).join('');
+                document.getElementById('keywordsList').innerHTML = html;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('winnersList').innerHTML = '<p>Error loading winners: ' + error.message + '</p>';
+        });
+}
+
+function loadLineageAndKeywordHistory() {
+    // Load all campaigns first to get their IDs
+    fetch('/api/campaigns?manifest=output/campaigns/campaign_manifest.json')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('lineageList').innerHTML = '<p>Error: ' + data.error + '</p>';
+                return;
+            }
+            
+            const campaigns = data.campaigns || [];
+            if (campaigns.length === 0) {
+                document.getElementById('lineageList').innerHTML = '<p>No campaigns found</p>';
+                return;
+            }
+            
+            // Load lineage and keyword history for each campaign
+            const promises = campaigns.map(campaign => {
+                const campaignId = campaign.id;
+                return Promise.all([
+                    fetch(`/api/lineage?manifest=output/campaigns/campaign_manifest.json&campaign_id=${campaignId}`)
+                        .then(r => r.json()),
+                    fetch(`/api/keyword-history?manifest=output/campaigns/campaign_manifest.json&campaign_id=${campaignId}`)
+                        .then(r => r.json())
+                ]).then(([lineageData, keywordData]) => ({
+                    campaignId,
+                    campaignName: campaign.name,
+                    lineage: lineageData.lineage || [],
+                    keywordHistory: keywordData.keyword_history
+                }));
+            });
+            
+            Promise.all(promises).then(results => {
+                const html = results.map(result => {
+                    let lineageHtml = '';
+                    if (result.lineage && result.lineage.length > 0) {
+                        lineageHtml = `
+                            <div class="lineage-path">
+                                <strong>Lineage:</strong>
+                                ${result.lineage.map((entry, idx) => 
+                                    `<span class="lineage-entry ${entry.is_archived ? 'archived' : ''}">
+                                        ${idx > 0 ? ' → ' : ''}${entry.campaign_name} (Round ${entry.optimization_round}${entry.is_archived ? ', Archived' : ''})
+                                    </span>`
+                                ).join('')}
+                            </div>
+                        `;
+                    } else {
+                        lineageHtml = '<div class="lineage-path"><strong>Lineage:</strong> Base campaign (no parent)</div>';
+                    }
+                    
+                    let keywordHtml = '';
+                    if (result.keywordHistory) {
+                        const kh = result.keywordHistory;
+                        keywordHtml = `
+                            <div class="keyword-history">
+                                <strong>Keyword History:</strong>
+                                <ul>
+                                    <li><strong>Original:</strong> ${kh.original_keyword || 'N/A'}</li>
+                                    ${kh.winning_keyword ? `<li><strong>Winning:</strong> ${kh.winning_keyword}</li>` : ''}
+                                    ${kh.added_keywords && kh.added_keywords.length > 0 ? 
+                                        `<li><strong>Added (${kh.added_keywords.length}):</strong> ${kh.added_keywords.slice(0, 5).join(', ')}${kh.added_keywords.length > 5 ? '...' : ''}</li>` : ''}
+                                    <li><strong>Optimization Round:</strong> ${kh.optimization_round || 0}</li>
+                                </ul>
+                            </div>
+                        `;
+                    } else {
+                        keywordHtml = '<div class="keyword-history"><strong>Keyword History:</strong> Not available</div>';
+                    }
+                    
+                    return `
+                        <div class="lineage-card">
+                            <h4>${result.campaignName} (${result.campaignId})</h4>
+                            ${lineageHtml}
+                            ${keywordHtml}
+                        </div>
+                    `;
+                }).join('');
+                
+                document.getElementById('lineageList').innerHTML = html;
+            }).catch(error => {
+                console.error('Error loading lineage:', error);
+                document.getElementById('lineageList').innerHTML = '<p>Error loading lineage: ' + error.message + '</p>';
+            });
+        })
+        .catch(error => {
+            console.error('Error loading campaigns:', error);
+            document.getElementById('lineageList').innerHTML = '<p>Error loading campaigns: ' + error.message + '</p>';
+        });
+}
+
+function formatNumber(num) {
+    return num.toLocaleString();
+}
+
+function showStatus(message, type = 'info') {
+    const statusEl = document.getElementById('statusMessage');
+    statusEl.textContent = message;
+    statusEl.className = `status-message status-${type}`;
+    statusEl.style.display = 'block';
+    setTimeout(() => {
+        statusEl.style.display = 'none';
+    }, 8000);
+}
+
+function runOptimization() {
+    if (!confirm('Generate optimization campaigns? This will create new campaigns based on winning keywords.')) {
+        return;
+    }
+    
+    const btn = document.getElementById('runOptimizationBtn');
+    btn.disabled = true;
+    btn.textContent = 'Running...';
+    showStatus('Running optimization... This may take a few moments.', 'info');
+    
+    fetch('/api/run-optimization', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            manifest: 'output/campaigns/campaign_manifest.json',
+            campaigns_config: 'configs/campaigns.yaml',
+            output_config: 'configs/campaigns_optimized.yaml',
+            output_dir: 'output'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            showStatus('Error: ' + data.error, 'error');
+            console.error('Optimization error:', data);
+        } else {
+            showStatus('Optimization campaigns generated successfully! Refreshing data...', 'success');
+            setTimeout(() => {
+                loadWinners(); // Reload winners
+                loadLineageAndKeywordHistory(); // Reload lineage
+            }, 2000);
+        }
+    })
+    .catch(error => {
+        showStatus('Error: ' + error.message, 'error');
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btn.textContent = 'Run Optimization Campaign';
+    });
+}
+</script>
+{% endblock %}

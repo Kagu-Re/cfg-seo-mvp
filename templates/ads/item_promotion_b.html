@@ -1,0 +1,59 @@
+{% extends "ads/base_ad.html" %}
+
+{% block ad_content %}
+<div class="ad-item-promotion ad-variant-shop-context">
+  <div class="ad-header" style="margin-bottom: 16px;">
+    <h2 class="ad-headline" style="font-size: 24px; margin: 0 0 8px 0; color: var(--pixel-text); text-transform: uppercase;">
+      {{ campaign.headline|default(item.name) }}
+    </h2>
+    <p style="margin: 0; font-size: 14px; color: var(--pixel-text-dim);">
+      From <strong style="color: var(--pixel-accent-light);">{{ shop.name }}</strong>
+    </p>
+    <p style="margin: 4px 0 0 0; font-size: 12px; color: var(--pixel-text-dim);">
+      {{ shop.area }} · {{ item.price_range }}
+    </p>
+  </div>
+
+  <div class="ad-shop-context" style="background: var(--pixel-surface-light); padding: 12px; border: 2px solid var(--pixel-border); margin: 16px 0;">
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+      <span style="font-size: 12px; color: var(--pixel-text-dim);">
+        <strong>📍</strong> {{ shop.area }}
+      </span>
+      <span style="font-size: 12px; color: var(--pixel-text-dim);">
+        <strong>💰</strong> {{ shop.price_band }}
+      </span>
+      {% if shop.persona_score %}
+      <span style="font-size: 12px; color: var(--pixel-text-dim);">
+        <strong>⭐</strong> {{ "%.0f"|format(shop.persona_score) }}/100 match
+      </span>
+      {% endif %}
+    </div>
+
+    {% if shop.highlights %}
+    <p style="margin: 0; font-size: 13px; line-height: 1.5;">
+      {{ shop.highlights[0] }}
+    </p>
+    {% endif %}
+  </div>
+
+  <div class="ad-item-description" style="margin: 16px 0;">
+    <p style="margin: 0; line-height: 1.6;">
+      {{ item.description }}
+    </p>
+  </div>
+
+  {% if item.is_unique or (shop.signature_dish and item.name == shop.signature_dish) %}
+  <div style="background: var(--pixel-warm); color: var(--pixel-bg); padding: 8px 12px; margin: 16px 0; text-align: center; font-weight: bold; font-size: 13px;">
+    ⭐ This is {{ shop.name }}'s signature dish
+  </div>
+  {% endif %}
+
+  <div class="ad-cta" style="margin-top: 24px; text-align: center;">
+    <a href="{{ landing_url }}" 
+       class="cta-button pixel-border" 
+       style="display: inline-block; padding: 12px 24px; background: var(--pixel-accent); color: var(--pixel-text); text-decoration: none; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; font-size: 16px;">
+      {{ campaign.cta_text|default("Visit " + shop.name) }}
+    </a>
+  </div>
+</div>
+{% endblock %}

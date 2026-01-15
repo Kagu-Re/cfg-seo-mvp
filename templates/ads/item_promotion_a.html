@@ -1,0 +1,46 @@
+{% extends "ads/base_ad.html" %}
+
+{% block ad_content %}
+<div class="ad-item-promotion ad-variant-item-focus">
+  <div class="ad-header" style="text-align: center; margin-bottom: 20px;">
+    {% if item.is_unique or (shop.signature_dish and item.name == shop.signature_dish) %}
+    <div style="background: var(--pixel-warm); color: var(--pixel-bg); padding: 4px 12px; display: inline-block; font-weight: bold; font-size: 12px; text-transform: uppercase; margin-bottom: 12px;">
+      ⭐ SIGNATURE DISH
+    </div>
+    {% endif %}
+    <h2 class="ad-headline" style="font-size: 28px; margin: 0 0 8px 0; color: var(--pixel-accent-light); text-transform: uppercase;">
+      {{ campaign.headline|default(item.name) }}
+    </h2>
+    <p style="margin: 0; color: var(--pixel-text-dim); font-size: 14px;">
+      {{ item.price_range }}
+    </p>
+  </div>
+
+  <div class="ad-item-description" style="margin: 16px 0; padding: 16px; background: var(--pixel-surface-light); border: 2px solid var(--pixel-border);">
+    <p style="margin: 0; line-height: 1.6; font-size: 15px;">
+      {{ item.description }}
+    </p>
+  </div>
+
+  {% if item.ingredient_weights and item.ingredient_weights|length > 0 %}
+  <div class="ad-ingredients" style="margin: 16px 0;">
+    <p style="margin: 0 0 8px 0; font-size: 12px; color: var(--pixel-text-dim); text-transform: uppercase;">Key Ingredients:</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+      {% for ingredient in item.ingredient_weights[:5] %}
+      <span style="background: var(--pixel-surface-light); padding: 4px 8px; border: 2px solid var(--pixel-border); font-size: 12px;">
+        {{ ingredient.label }}
+      </span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="ad-cta" style="margin-top: 24px; text-align: center;">
+    <a href="{{ landing_url }}" 
+       class="cta-button pixel-border" 
+       style="display: inline-block; padding: 12px 24px; background: var(--pixel-accent); color: var(--pixel-text); text-decoration: none; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; font-size: 16px;">
+      {{ campaign.cta_text|default("Order " + item.name) }}
+    </a>
+  </div>
+</div>
+{% endblock %}

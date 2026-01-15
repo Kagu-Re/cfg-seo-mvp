@@ -1,0 +1,60 @@
+{% extends "ads/base_ad.html" %}
+
+{% block ad_content %}
+<div class="ad-shop-promotion ad-variant-benefit">
+  <div class="ad-header" style="margin-bottom: 20px;">
+    <h2 class="ad-headline" style="font-size: 26px; margin: 0 0 12px 0; color: var(--pixel-accent-light); text-transform: uppercase;">
+      {{ shop.name }}
+    </h2>
+    <p class="ad-benefit-tagline" style="font-size: 16px; color: var(--pixel-warm-light); margin: 0; font-weight: bold;">
+      Perfect for {{ persona.title }}
+    </p>
+  </div>
+
+  <div class="ad-benefits" style="margin: 16px 0;">
+    {% if shop.chips %}
+      <div class="benefit-list" style="display: flex; flex-direction: column; gap: 8px;">
+        {% for chip in shop.chips[:4] %}
+        <div style="display: flex; align-items: center; background: var(--pixel-surface-light); padding: 8px; border: 2px solid var(--pixel-border);">
+          <span style="color: var(--pixel-success); margin-right: 8px; font-size: 18px;">✓</span>
+          <span style="flex: 1;">{{ chip.label }}: {{ chip.value }}</span>
+          {% if chip.confidence >= 0.7 %}
+          <span style="font-size: 12px; color: var(--pixel-text-dim);">({{ "%.0f"|format(chip.confidence * 100) }}% confidence)</span>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="ad-description" style="margin: 16px 0; padding: 12px; background: var(--pixel-surface-light); border-left: 4px solid var(--pixel-accent);">
+    <p style="margin: 0; line-height: 1.6;">
+      {% if shop.verdict %}
+        {{ shop.verdict }}
+      {% elif shop.highlights %}
+        {{ shop.highlights[0] }}
+      {% else %}
+        Ideal {{ campaign.target_keyword }} in {{ shop.area }} for {{ persona.title }}.
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="ad-cta" style="margin-top: 24px; text-align: center;">
+    <a href="{{ landing_url }}" 
+       class="cta-button pixel-border" 
+       style="display: inline-block; padding: 12px 24px; background: var(--pixel-accent); color: var(--pixel-text); text-decoration: none; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; font-size: 16px;">
+      {{ campaign.cta_text|default("Discover Benefits") }}
+    </a>
+  </div>
+
+  <div class="ad-meta" style="margin-top: 16px; text-align: center; font-size: 12px; color: var(--pixel-text-dim);">
+    <span>{{ shop.area }}</span>
+    <span style="margin: 0 8px;">·</span>
+    <span>{{ shop.price_band }}</span>
+    {% if shop.persona_score %}
+    <span style="margin: 0 8px;">·</span>
+    <span>Match: {{ "%.0f"|format(shop.persona_score) }}%</span>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

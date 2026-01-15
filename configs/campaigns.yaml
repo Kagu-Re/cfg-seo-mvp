@@ -1,0 +1,120 @@
+campaigns:
+  # Shop promotion campaign example
+  - id: "nomad_focus_quiet_lunch"
+    name: "Quiet Lunch Campaign (Nomad Focus)"
+    persona_id: "nomad_focus"
+    target_keyword: "quiet lunch noodle shop"
+    campaign_type: "shop_promotion"  # Options: "shop_promotion", "item_promotion", "mixed"
+    
+    # Selection criteria - how to pick winners
+    selection:
+      method: "score_based"  # Options: "score_based", "top_k", "random_sample"
+      top_n: 5  # Select top 5 shops
+      min_score: 50.0  # Minimum persona match score (0-100) - adjusted based on actual shop scores
+      filters:
+        area: []  # Empty = any area, or specify: ["Nimman", "Old City"]
+        price_band: []  # Empty = any price, or specify: ["$", "$$"]
+        service_style: []  # Empty = any style
+    
+    # A/B testing configuration
+    ab_test:
+      enabled: true
+      variations_per_campaign: 3  # Generate 3 variations
+      variation_types:
+        - "headline_focus"  # Different headline styles
+        - "cta_style"  # CTA button variations
+        - "social_proof"  # Review/testimonial emphasis
+    
+    # Template references
+    ad_templates:
+      - "ads/shop_promotion_a.html"
+      - "ads/shop_promotion_b.html"
+      - "ads/shop_promotion_c.html"
+    
+    landing_templates:
+      - "pages/campaign_landing_a.html"
+      - "pages/campaign_landing_b.html"
+    
+    # Campaign metadata
+    start_date: "2026-01-15"
+    end_date: "2026-02-15"
+    tracking_id: "campaign_001"
+    description: "Promote quiet, work-friendly noodle shops for nomads in Chiang Mai"
+
+  # Item promotion campaign example
+  - id: "signature_dish_promo"
+    name: "Signature Dish Promotion"
+    campaign_type: "item_promotion"
+    persona_id: "local_explorer"
+    target_keyword: "signature noodle dish"
+    
+    selection:
+      method: "top_k"
+      top_n: 10  # Top 10 signature dishes
+      min_score: 65.0
+      filters:
+        signature_dish_only: true  # Only select signature dishes
+        price_range: []  # Optional: ["$", "$$"]
+    
+    ab_test:
+      enabled: true
+      variations_per_campaign: 2
+      variation_types:
+        - "headline_focus"
+        - "social_proof"
+    
+    ad_templates:
+      - "ads/item_promotion_a.html"
+      - "ads/item_promotion_b.html"
+    
+    landing_templates:
+      - "pages/campaign_landing_a.html"
+      - "pages/campaign_landing_c.html"
+    
+    start_date: "2026-01-20"
+    end_date: "2026-03-20"
+    tracking_id: "campaign_002"
+    description: "Showcase signature dishes from local noodle shops"
+
+  # Mixed campaign example (both shops and items)
+  - id: "athlete_recovery_post_gym"
+    name: "Post-Gym Recovery Campaign"
+    campaign_type: "mixed"
+    persona_id: "athlete_recovery"
+    target_keyword: "post-gym high protein noodles"
+    
+    selection:
+      method: "score_based"
+      top_n: 8  # 8 shops
+      min_score: 50.0  # Adjusted based on actual shop scores (shops typically score 40-60)
+      filters:
+        area: []  # Any area
+        price_band: ["$", "$$"]  # Budget to mid-range only
+    
+    # For mixed campaigns, items are selected from selected shops
+    item_selection:
+      items_per_shop: 2  # Select 2 items per shop
+      prefer_signature: true  # Prefer signature dishes
+      min_item_score: 60.0
+    
+    ab_test:
+      enabled: true
+      variations_per_campaign: 3
+      variation_types:
+        - "headline_focus"
+        - "cta_style"
+        - "layout_style"
+    
+    ad_templates:
+      - "ads/shop_promotion_a.html"
+      - "ads/item_promotion_a.html"
+    
+    landing_templates:
+      - "pages/campaign_landing_a.html"
+      - "pages/campaign_landing_b.html"
+      - "pages/campaign_landing_c.html"
+    
+    start_date: "2026-02-01"
+    end_date: "2026-04-01"
+    tracking_id: "campaign_003"
+    description: "Promote high-protein noodle shops and dishes for post-workout recovery"

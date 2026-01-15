@@ -1,0 +1,99 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Audit Log - Campaign Admin{% endblock %}
+
+{% block content %}
+<div class="audit-page">
+    <h2>Audit Log</h2>
+    
+    <div class="audit-filters">
+        <label>
+            Filter by type:
+            <select id="logTypeFilter">
+                <option value="">All</option>
+                <option value="generation">Generation</option>
+                <option value="simulation">Simulation</option>
+                <option value="winner">Winner</option>
+                <option value="keyword">Keyword</option>
+                <option value="config">Config</option>
+            </select>
+        </label>
+        <button onclick="loadAuditLogs()">Refresh</button>
+    </div>
+    
+    <div id="auditLogs" class="audit-logs">
+        Loading audit logs...
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadAuditLogs();
+});
+
+function loadAuditLogs() {
+    const logType = document.getElementById('logTypeFilter').value;
+    const url = '/api/audit?limit=100' + (logType ? '&type=' + logType : '');
+    
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('auditLogs').innerHTML = '<p>Error: ' + data.error + '</p>';
+                return;
+            }
+            
+            const logs = data.logs || [];
+            if (logs.length === 0) {
+                document.getElementById('auditLogs').innerHTML = '<p>No audit logs found</p>';
+                return;
+            }
+            
+            const html = `
+                <table class="audit-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Type</th>
+                            <th>Action</th>
+                            <th>User</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${logs.map(log => `
+                            <tr>
+                                <td>${formatTimestamp(log.timestamp)}</td>
+                                <td><span class="log-type-badge log-type-${log.type}">${log.type}</span></td>
+                                <td>${log.action}</td>
+                                <td>${log.user || 'system'}</td>
+                                <td>${formatDetails(log.details)}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            document.getElementById('auditLogs').innerHTML = html;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('auditLogs').innerHTML = '<p>Error loading audit logs</p>';
+        });
+}
+
+function formatTimestamp(iso) {
+    const date = new Date(iso);
+    return date.toLocaleString();
+}
+
+function formatDetails(details) {
+    if (!details || Object.keys(details).length === 0) {
+        return '-';
+    }
+    return JSON.stringify(details, null, 2).substring(0, 200) + '...';
+}
+</script>
+{% endblock %}
+{% endblock %}

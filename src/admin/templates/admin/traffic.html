@@ -1,0 +1,139 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Traffic Simulation - Campaign Admin{% endblock %}
+
+{% block content %}
+<div class="traffic-page">
+    <div class="page-header">
+        <h2>Traffic Simulation Metrics</h2>
+        <div class="action-buttons">
+            <button id="runTrafficBtn" class="btn btn-primary" onclick="runTrafficSimulation()">
+                Run Traffic Simulation
+            </button>
+        </div>
+    </div>
+    
+    <div id="statusMessage" class="status-message" style="display: none;"></div>
+    
+    <div id="trafficMetrics" class="traffic-metrics">
+        Loading metrics...
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadTrafficMetrics();
+});
+
+function loadTrafficMetrics() {
+    fetch('/api/traffic?manifest=output/campaigns/campaign_manifest.json')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById('trafficMetrics').innerHTML = '<p>Error: ' + data.error + '</p>';
+                return;
+            }
+            
+            const metrics = data.metrics || [];
+            if (metrics.length === 0) {
+                document.getElementById('trafficMetrics').innerHTML = '<p>No traffic metrics available. Run traffic simulation first.</p>';
+                return;
+            }
+            
+            const html = `
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th>Campaign</th>
+                            <th>Variation</th>
+                            <th>Type</th>
+                            <th>Impressions</th>
+                            <th>Ad Clicks</th>
+                            <th>CTA Clicks</th>
+                            <th>Total Clicks</th>
+                            <th>Conversions</th>
+                            <th>CTR</th>
+                            <th>Conv Rate</th>
+                            <th>Winner</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${metrics.map(m => `
+                            <tr class="${m.is_winner ? 'winner-row' : ''}">
+                                <td>${m.campaign_id}</td>
+                                <td>${m.variation_id}</td>
+                                <td>${m.variation_type}</td>
+                                <td>${formatNumber(m.impressions)}</td>
+                                <td>${formatNumber(m.ad_clicks)}</td>
+                                <td>${formatNumber(m.cta_clicks)}</td>
+                                <td><strong>${formatNumber(m.total_clicks)}</strong></td>
+                                <td>${formatNumber(m.conversions)}</td>
+                                <td>${(m.ad_ctr * 100).toFixed(2)}%</td>
+                                <td>${(m.conversion_rate * 100).toFixed(2)}%</td>
+                                <td>${m.is_winner ? '✓' : ''}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            document.getElementById('trafficMetrics').innerHTML = html;
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('trafficMetrics').innerHTML = '<p>Error loading metrics</p>';
+        });
+}
+
+function formatNumber(num) {
+    return num.toLocaleString();
+}
+
+function showStatus(message, type = 'info') {
+    const statusEl = document.getElementById('statusMessage');
+    statusEl.textContent = message;
+    statusEl.className = `status-message status-${type}`;
+    statusEl.style.display = 'block';
+    setTimeout(() => {
+        statusEl.style.display = 'none';
+    }, 5000);
+}
+
+function runTrafficSimulation() {
+    const btn = document.getElementById('runTrafficBtn');
+    btn.disabled = true;
+    btn.textContent = 'Running...';
+    showStatus('Running traffic simulation... This may take a moment.', 'info');
+    
+    fetch('/api/run-traffic', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            manifest: 'output/campaigns/campaign_manifest.json',
+            config: 'configs/site.yaml'
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            showStatus('Error: ' + data.error, 'error');
+            console.error('Traffic simulation error:', data);
+        } else {
+            showStatus('Traffic simulation completed successfully!', 'success');
+            setTimeout(() => {
+                loadTrafficMetrics(); // Reload metrics after a short delay
+            }, 1000);
+        }
+    })
+    .catch(error => {
+        showStatus('Error: ' + error.message, 'error');
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btn.textContent = 'Run Traffic Simulation';
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base/layout.html" %}
+{% import "base/macros.html" as ui %}
+
+{% block content %}
+<section class="campaign-hero-benefit" style="text-align: center; padding: 50px 20px; background: linear-gradient(135deg, var(--pixel-surface) 0%, var(--pixel-surface-light) 100%); border-bottom: 4px solid var(--pixel-accent); margin-bottom: 30px;">
+  <h1 style="font-size: 40px; margin: 0 0 20px 0; color: var(--pixel-accent-light); text-transform: uppercase; letter-spacing: 2px; text-shadow: 3px 3px 0 rgba(0,0,0,0.3);">
+    {{ campaign.name|upper }}
+  </h1>
+  <p style="font-size: 20px; color: var(--pixel-warm-light); font-weight: bold; margin: 0 0 16px 0;">
+    Perfect for {{ persona.title }}
+  </p>
+  {% if campaign.description %}
+  <p style="font-size: 16px; color: var(--pixel-text-dim); max-width: 700px; margin: 0 auto; line-height: 1.6;">
+    {{ campaign.description }}
+  </p>
+  {% endif %}
+</section>
+
+<section class="benefits-section" style="max-width: 1000px; margin: 0 auto 50px auto; padding: 0 20px;">
+  <h2 style="font-size: 28px; margin: 0 0 24px 0; color: var(--pixel-text); text-transform: uppercase; text-align: center;">
+    Why This Campaign?
+  </h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+    <div style="padding: 24px; background: var(--pixel-surface); border: 3px solid var(--pixel-success);">
+      <div style="font-size: 36px; color: var(--pixel-success); margin-bottom: 12px;">✓</div>
+      <h3 style="font-size: 18px; margin: 0 0 8px 0; color: var(--pixel-text); text-transform: uppercase;">
+        Persona Matched
+      </h3>
+      <p style="font-size: 14px; color: var(--pixel-text-dim); margin: 0; line-height: 1.5;">
+        All shops scored {{ campaign.selection.min_score }}+ for {{ persona.title }} preferences.
+      </p>
+    </div>
+    <div style="padding: 24px; background: var(--pixel-surface); border: 3px solid var(--pixel-accent-light);">
+      <div style="font-size: 36px; color: var(--pixel-accent-light); margin-bottom: 12px;">🎯</div>
+      <h3 style="font-size: 18px; margin: 0 0 8px 0; color: var(--pixel-text); text-transform: uppercase;">
+        Top Picks Only
+      </h3>
+      <p style="font-size: 14px; color: var(--pixel-text-dim); margin: 0; line-height: 1.5;">
+        Curated selection of {{ campaign.selection.top_n }} best {{ campaign.target_keyword }} options.
+      </p>
+    </div>
+    <div style="padding: 24px; background: var(--pixel-surface); border: 3px solid var(--pixel-warm);">
+      <div style="font-size: 36px; color: var(--pixel-warm); margin-bottom: 12px;">⭐</div>
+      <h3 style="font-size: 18px; margin: 0 0 8px 0; color: var(--pixel-text); text-transform: uppercase;">
+        Quality Verified
+      </h3>
+      <p style="font-size: 14px; color: var(--pixel-text-dim); margin: 0; line-height: 1.5;">
+        Every option meets our quality standards for {{ persona.title }}.
+      </p>
+    </div>
+  </div>
+</section>
+
+{% if shops and shops|length > 0 %}
+<section class="featured-shops-benefits" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+  <h2 style="font-size: 24px; margin: 0 0 30px 0; color: var(--pixel-text); text-transform: uppercase; text-align: center;">
+    Featured Shops
+  </h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 40px;">
+    {% for shop in shops %}
+    <div class="shop-card pixel-border" style="background: var(--pixel-surface); padding: 24px;">
+      <h3 style="font-size: 22px; margin: 0 0 16px 0; color: var(--pixel-accent-light); text-transform: uppercase;">
+        {{ shop.name }}
+      </h3>
+      
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+        <span style="background: var(--pixel-surface-light); padding: 4px 8px; border: 2px solid var(--pixel-border); font-size: 12px;">
+          📍 {{ shop.area }}
+        </span>
+        <span style="background: var(--pixel-surface-light); padding: 4px 8px; border: 2px solid var(--pixel-border); font-size: 12px;">
+          💰 {{ shop.price_band }}
+        </span>
+        {% if shop.persona_score %}
+        <span style="background: var(--pixel-success); color: var(--pixel-bg); padding: 4px 8px; border: 2px solid var(--pixel-border); font-size: 12px; font-weight: bold;">
+          {{ "%.0f"|format(shop.persona_score) }}% Match
+        </span>
+        {% endif %}
+      </div>
+      
+      {% if shop.chips %}
+      <div style="margin: 16px 0;">
+        <p style="font-size: 12px; color: var(--pixel-text-dim); text-transform: uppercase; margin: 0 0 8px 0;">Key Benefits:</p>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          {% for chip in shop.chips[:4] %}
+          <div style="display: flex; align-items: center; background: var(--pixel-surface-light); padding: 6px 8px; border-left: 3px solid var(--pixel-success);">
+            <span style="color: var(--pixel-success); margin-right: 8px; font-size: 14px;">✓</span>
+            <span style="flex: 1; font-size: 13px;">{{ chip.label }}: {{ chip.value }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      
+      {% if shop.highlights and shop.highlights|length > 0 %}
+      <div style="margin: 16px 0; padding: 12px; background: var(--pixel-surface-light); border-left: 4px solid var(--pixel-accent);">
+        <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+          {{ shop.highlights[0] }}
+        </p>
+      </div>
+      {% endif %}
+      
+      {% if shop.signature_dish %}
+      <div style="background: var(--pixel-warm); color: var(--pixel-bg); padding: 10px; border: 2px solid var(--pixel-border); margin: 16px 0; text-align: center;">
+        <p style="margin: 0; font-size: 13px; font-weight: bold; text-transform: uppercase;">
+          ⭐ SIGNATURE: {{ shop.signature_dish }}
+        </p>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if items and items|length > 0 %}
+<section class="featured-items-benefits" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+  <h2 style="font-size: 24px; margin: 0 0 24px 0; color: var(--pixel-text); text-transform: uppercase; text-align: center;">
+    Featured Items
+  </h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 40px;">
+    {% for item_data in items %}
+      {% set item = item_data[0] %}
+      {% set shop = item_data[1] %}
+      <div class="item-card pixel-border" style="background: var(--pixel-surface); padding: 20px;">
+        {% if item.is_unique or (shop.signature_dish and item.name == shop.signature_dish) %}
+        <div style="background: var(--pixel-warm); color: var(--pixel-bg); padding: 6px 10px; display: inline-block; font-weight: bold; font-size: 11px; text-transform: uppercase; margin-bottom: 12px; border: 2px solid var(--pixel-border);">
+          ⭐ SIGNATURE DISH
+        </div>
+        {% endif %}
+        <h3 style="font-size: 18px; margin: 0 0 8px 0; color: var(--pixel-text); text-transform: uppercase;">
+          {{ item.name }}
+        </h3>
+        <p style="font-size: 12px; color: var(--pixel-text-dim); margin: 0 0 12px 0;">
+          From <strong style="color: var(--pixel-accent-light);">{{ shop.name }}</strong> · {{ item.price_range }}
+        </p>
+        <p style="font-size: 14px; line-height: 1.5; margin: 0 0 12px 0;">
+          {{ item.description[:140] }}{% if item.description|length > 140 %}...{% endif %}
+        </p>
+        {% if item.ingredient_weights and item.ingredient_weights|length > 0 %}
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;">
+          {% for ingredient in item.ingredient_weights[:4] %}
+          <span style="background: var(--pixel-surface-light); padding: 3px 6px; border: 1px solid var(--pixel-border); font-size: 11px;">
+            {{ ingredient.label }}
+          </span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="campaign-cta" style="max-width: 800px; margin: 60px auto; padding: 50px 30px; text-align: center; background: linear-gradient(135deg, var(--pixel-surface) 0%, var(--pixel-surface-light) 100%); border: 4px solid var(--pixel-accent);">
+  <h2 style="font-size: 32px; margin: 0 0 20px 0; color: var(--pixel-text); text-transform: uppercase; letter-spacing: 2px;">
+    Start Your Journey
+  </h2>
+  <p style="font-size: 18px; color: var(--pixel-text-dim); margin: 0 0 16px 0; line-height: 1.6;">
+    Discover {{ shops|length if shops else 0 }} carefully selected {{ campaign.target_keyword }} perfect for {{ persona.title }}.
+  </p>
+  <div style="margin: 24px 0; font-size: 16px; color: var(--pixel-text-dim);">
+    <p style="margin: 8px 0;">✓ Persona-matched recommendations</p>
+    <p style="margin: 8px 0;">✓ Quality-verified options</p>
+    <p style="margin: 8px 0;">✓ {{ persona.title }}-optimized selections</p>
+  </div>
+  <a href="{{ urls.persona_hub }}" 
+     class="cta-button pixel-border" 
+     style="display: inline-block; padding: 18px 36px; background: var(--pixel-accent); color: var(--pixel-text); text-decoration: none; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; font-size: 20px; margin-top: 16px;">
+    Explore Recommendations
+  </a>
+</section>
+{% endblock %}

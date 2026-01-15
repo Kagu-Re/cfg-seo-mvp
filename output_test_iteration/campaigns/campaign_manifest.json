@@ -1,0 +1,874 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-01-14T21:29:40.597443",
+  "campaigns": [
+    {
+      "campaign_id": "signature_dish_promo",
+      "campaign_name": "Signature Dish Promotion",
+      "persona_id": "local_explorer",
+      "campaign_type": "item_promotion",
+      "generation_date": "2026-01-14T21:28:44.915615",
+      "selected_shops": [],
+      "selected_items": [
+        {
+          "id": "unique-1",
+          "name": "Tofu and Wheat Noodle Soup with Egg Noodle",
+          "shop": "Lantern Noodle #6",
+          "score": 88.91077532197315
+        },
+        {
+          "id": "unique-2",
+          "name": "Light Vegetable Noodle Soup with Wheat Noodle",
+          "shop": "Lantern Noodle #6",
+          "score": 88.91077532197315
+        },
+        {
+          "id": "unique-1",
+          "name": "Tom Yum Tofu Noodles with Fish",
+          "shop": "Bamboo Cart #6",
+          "score": 85.77730785171381
+        },
+        {
+          "id": "unique-2",
+          "name": "Tofu and Wheat Noodle Soup with Beef",
+          "shop": "Bamboo Cart #6",
+          "score": 85.77730785171381
+        },
+        {
+          "id": "unique-1",
+          "name": "Mushroom Noodle Soup with Sweet Potato Noodle",
+          "shop": "Golden Workshop #9",
+          "score": 79.92620546512698
+        },
+        {
+          "id": "unique-2",
+          "name": "Light Vegetable Noodle Soup with Chicken",
+          "shop": "Golden Workshop #9",
+          "score": 79.92620546512698
+        },
+        {
+          "id": "unique-1",
+          "name": "Classic Pork Noodle Soup with Beef",
+          "shop": "Hidden Corner #6",
+          "score": 79.3977222041566
+        },
+        {
+          "id": "unique-2",
+          "name": "Clear Beef Noodle Soup with Egg Noodle",
+          "shop": "Hidden Corner #6",
+          "score": 79.3977222041566
+        },
+        {
+          "id": "unique-1",
+          "name": "Light Vegetable Noodle Soup with Chicken",
+          "shop": "Quiet Workshop #2",
+          "score": 79.32139636786252
+        },
+        {
+          "id": "unique-2",
+          "name": "Egg Noodle with Vegetables with Rice Noodle",
+          "shop": "Quiet Workshop #2",
+          "score": 79.32139636786252
+        }
+      ],
+      "variations": [
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_000_headline_focus_item_unique-1",
+          "variation_type": "headline_focus",
+          "template": "ads/item_promotion_a.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_000_headline_focus_item_unique-1.html",
+          "shops": [
+            {
+              "place_id": "NS-0166",
+              "name": "Lantern Noodle #6"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-1",
+              "name": "Tofu and Wheat Noodle Soup with Egg Noodle",
+              "score": 88.91077532197315
+            }
+          ],
+          "metrics": {
+            "impressions": 982.0,
+            "ad_clicks": 22.0,
+            "cta_clicks": 14.0,
+            "total_clicks": 36.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.02240325865580448,
+            "landing_ctr": 0.013944223107569721,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_000_headline_focus_item_unique-2",
+          "variation_type": "headline_focus",
+          "template": "ads/item_promotion_a.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_000_headline_focus_item_unique-2.html",
+          "shops": [
+            {
+              "place_id": "NS-0166",
+              "name": "Lantern Noodle #6"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-2",
+              "name": "Light Vegetable Noodle Soup with Wheat Noodle",
+              "score": 88.91077532197315
+            }
+          ],
+          "metrics": {
+            "impressions": 1010.0,
+            "ad_clicks": 38.0,
+            "cta_clicks": 27.0,
+            "total_clicks": 65.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.03762376237623762,
+            "landing_ctr": 0.025763358778625955,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_000_headline_focus_item_unique-1",
+          "variation_type": "headline_focus",
+          "template": "ads/item_promotion_a.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_000_headline_focus_item_unique-1.html",
+          "shops": [
+            {
+              "place_id": "NS-0154",
+              "name": "Bamboo Cart #6"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-1",
+              "name": "Tom Yum Tofu Noodles with Fish",
+              "score": 85.77730785171381
+            }
+          ],
+          "metrics": {
+            "impressions": 982.0,
+            "ad_clicks": 22.0,
+            "cta_clicks": 14.0,
+            "total_clicks": 36.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.02240325865580448,
+            "landing_ctr": 0.013944223107569721,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_000_headline_focus_item_unique-2",
+          "variation_type": "headline_focus",
+          "template": "ads/item_promotion_a.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_000_headline_focus_item_unique-2.html",
+          "shops": [
+            {
+              "place_id": "NS-0154",
+              "name": "Bamboo Cart #6"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-2",
+              "name": "Tofu and Wheat Noodle Soup with Beef",
+              "score": 85.77730785171381
+            }
+          ],
+          "metrics": {
+            "impressions": 1010.0,
+            "ad_clicks": 38.0,
+            "cta_clicks": 27.0,
+            "total_clicks": 65.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.03762376237623762,
+            "landing_ctr": 0.025763358778625955,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_000_headline_focus_item_unique-1",
+          "variation_type": "headline_focus",
+          "template": "ads/item_promotion_a.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_000_headline_focus_item_unique-1.html",
+          "shops": [
+            {
+              "place_id": "NS-0093",
+              "name": "Golden Workshop #9"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-1",
+              "name": "Mushroom Noodle Soup with Sweet Potato Noodle",
+              "score": 79.92620546512698
+            }
+          ],
+          "metrics": {
+            "impressions": 982.0,
+            "ad_clicks": 22.0,
+            "cta_clicks": 14.0,
+            "total_clicks": 36.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.02240325865580448,
+            "landing_ctr": 0.013944223107569721,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_000_headline_focus_item_unique-2",
+          "variation_type": "headline_focus",
+          "template": "ads/item_promotion_a.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_000_headline_focus_item_unique-2.html",
+          "shops": [
+            {
+              "place_id": "NS-0093",
+              "name": "Golden Workshop #9"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-2",
+              "name": "Light Vegetable Noodle Soup with Chicken",
+              "score": 79.92620546512698
+            }
+          ],
+          "metrics": {
+            "impressions": 1010.0,
+            "ad_clicks": 38.0,
+            "cta_clicks": 27.0,
+            "total_clicks": 65.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.03762376237623762,
+            "landing_ctr": 0.025763358778625955,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_000_headline_focus_item_unique-1",
+          "variation_type": "headline_focus",
+          "template": "ads/item_promotion_a.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_000_headline_focus_item_unique-1.html",
+          "shops": [
+            {
+              "place_id": "NS-0010",
+              "name": "Hidden Corner #6"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-1",
+              "name": "Classic Pork Noodle Soup with Beef",
+              "score": 79.3977222041566
+            }
+          ],
+          "metrics": {
+            "impressions": 982.0,
+            "ad_clicks": 22.0,
+            "cta_clicks": 14.0,
+            "total_clicks": 36.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.02240325865580448,
+            "landing_ctr": 0.013944223107569721,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_000_headline_focus_item_unique-2",
+          "variation_type": "headline_focus",
+          "template": "ads/item_promotion_a.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_000_headline_focus_item_unique-2.html",
+          "shops": [
+            {
+              "place_id": "NS-0010",
+              "name": "Hidden Corner #6"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-2",
+              "name": "Clear Beef Noodle Soup with Egg Noodle",
+              "score": 79.3977222041566
+            }
+          ],
+          "metrics": {
+            "impressions": 1010.0,
+            "ad_clicks": 38.0,
+            "cta_clicks": 27.0,
+            "total_clicks": 65.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.03762376237623762,
+            "landing_ctr": 0.025763358778625955,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_000_headline_focus_item_unique-1",
+          "variation_type": "headline_focus",
+          "template": "ads/item_promotion_a.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_000_headline_focus_item_unique-1.html",
+          "shops": [
+            {
+              "place_id": "NS-0078",
+              "name": "Quiet Workshop #2"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-1",
+              "name": "Light Vegetable Noodle Soup with Chicken",
+              "score": 79.32139636786252
+            }
+          ],
+          "metrics": {
+            "impressions": 982.0,
+            "ad_clicks": 22.0,
+            "cta_clicks": 14.0,
+            "total_clicks": 36.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.02240325865580448,
+            "landing_ctr": 0.013944223107569721,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_000_headline_focus_item_unique-2",
+          "variation_type": "headline_focus",
+          "template": "ads/item_promotion_a.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_000_headline_focus_item_unique-2.html",
+          "shops": [
+            {
+              "place_id": "NS-0078",
+              "name": "Quiet Workshop #2"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-2",
+              "name": "Egg Noodle with Vegetables with Rice Noodle",
+              "score": 79.32139636786252
+            }
+          ],
+          "metrics": {
+            "impressions": 1010.0,
+            "ad_clicks": 38.0,
+            "cta_clicks": 27.0,
+            "total_clicks": 65.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.03762376237623762,
+            "landing_ctr": 0.025763358778625955,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_001_social_proof_item_unique-1",
+          "variation_type": "social_proof",
+          "template": "ads/item_promotion_b.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_001_social_proof_item_unique-1.html",
+          "shops": [
+            {
+              "place_id": "NS-0166",
+              "name": "Lantern Noodle #6"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-1",
+              "name": "Tofu and Wheat Noodle Soup with Egg Noodle",
+              "score": 88.91077532197315
+            }
+          ],
+          "metrics": {
+            "impressions": 1100.0,
+            "ad_clicks": 45.0,
+            "cta_clicks": 30.0,
+            "total_clicks": 75.0,
+            "conversions": 1.0,
+            "ad_ctr": 0.04090909090909091,
+            "landing_ctr": 0.026200873362445413,
+            "conversion_rate": 0.013333333333333334
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_001_social_proof_item_unique-2",
+          "variation_type": "social_proof",
+          "template": "ads/item_promotion_b.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_001_social_proof_item_unique-2.html",
+          "shops": [
+            {
+              "place_id": "NS-0166",
+              "name": "Lantern Noodle #6"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-2",
+              "name": "Light Vegetable Noodle Soup with Wheat Noodle",
+              "score": 88.91077532197315
+            }
+          ],
+          "metrics": {
+            "impressions": 1027.0,
+            "ad_clicks": 21.0,
+            "cta_clicks": 12.0,
+            "total_clicks": 33.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.02044790652385589,
+            "landing_ctr": 0.011450381679389313,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_001_social_proof_item_unique-1",
+          "variation_type": "social_proof",
+          "template": "ads/item_promotion_b.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_001_social_proof_item_unique-1.html",
+          "shops": [
+            {
+              "place_id": "NS-0154",
+              "name": "Bamboo Cart #6"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-1",
+              "name": "Tom Yum Tofu Noodles with Fish",
+              "score": 85.77730785171381
+            }
+          ],
+          "metrics": {
+            "impressions": 1100.0,
+            "ad_clicks": 45.0,
+            "cta_clicks": 30.0,
+            "total_clicks": 75.0,
+            "conversions": 1.0,
+            "ad_ctr": 0.04090909090909091,
+            "landing_ctr": 0.026200873362445413,
+            "conversion_rate": 0.013333333333333334
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_001_social_proof_item_unique-2",
+          "variation_type": "social_proof",
+          "template": "ads/item_promotion_b.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_001_social_proof_item_unique-2.html",
+          "shops": [
+            {
+              "place_id": "NS-0154",
+              "name": "Bamboo Cart #6"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-2",
+              "name": "Tofu and Wheat Noodle Soup with Beef",
+              "score": 85.77730785171381
+            }
+          ],
+          "metrics": {
+            "impressions": 1027.0,
+            "ad_clicks": 21.0,
+            "cta_clicks": 12.0,
+            "total_clicks": 33.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.02044790652385589,
+            "landing_ctr": 0.011450381679389313,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_001_social_proof_item_unique-1",
+          "variation_type": "social_proof",
+          "template": "ads/item_promotion_b.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_001_social_proof_item_unique-1.html",
+          "shops": [
+            {
+              "place_id": "NS-0093",
+              "name": "Golden Workshop #9"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-1",
+              "name": "Mushroom Noodle Soup with Sweet Potato Noodle",
+              "score": 79.92620546512698
+            }
+          ],
+          "metrics": {
+            "impressions": 1100.0,
+            "ad_clicks": 45.0,
+            "cta_clicks": 30.0,
+            "total_clicks": 75.0,
+            "conversions": 1.0,
+            "ad_ctr": 0.04090909090909091,
+            "landing_ctr": 0.026200873362445413,
+            "conversion_rate": 0.013333333333333334
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_001_social_proof_item_unique-2",
+          "variation_type": "social_proof",
+          "template": "ads/item_promotion_b.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_001_social_proof_item_unique-2.html",
+          "shops": [
+            {
+              "place_id": "NS-0093",
+              "name": "Golden Workshop #9"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-2",
+              "name": "Light Vegetable Noodle Soup with Chicken",
+              "score": 79.92620546512698
+            }
+          ],
+          "metrics": {
+            "impressions": 1027.0,
+            "ad_clicks": 21.0,
+            "cta_clicks": 12.0,
+            "total_clicks": 33.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.02044790652385589,
+            "landing_ctr": 0.011450381679389313,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_001_social_proof_item_unique-1",
+          "variation_type": "social_proof",
+          "template": "ads/item_promotion_b.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_001_social_proof_item_unique-1.html",
+          "shops": [
+            {
+              "place_id": "NS-0010",
+              "name": "Hidden Corner #6"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-1",
+              "name": "Classic Pork Noodle Soup with Beef",
+              "score": 79.3977222041566
+            }
+          ],
+          "metrics": {
+            "impressions": 1100.0,
+            "ad_clicks": 45.0,
+            "cta_clicks": 30.0,
+            "total_clicks": 75.0,
+            "conversions": 1.0,
+            "ad_ctr": 0.04090909090909091,
+            "landing_ctr": 0.026200873362445413,
+            "conversion_rate": 0.013333333333333334
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_001_social_proof_item_unique-2",
+          "variation_type": "social_proof",
+          "template": "ads/item_promotion_b.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_001_social_proof_item_unique-2.html",
+          "shops": [
+            {
+              "place_id": "NS-0010",
+              "name": "Hidden Corner #6"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-2",
+              "name": "Clear Beef Noodle Soup with Egg Noodle",
+              "score": 79.3977222041566
+            }
+          ],
+          "metrics": {
+            "impressions": 1027.0,
+            "ad_clicks": 21.0,
+            "cta_clicks": 12.0,
+            "total_clicks": 33.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.02044790652385589,
+            "landing_ctr": 0.011450381679389313,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_001_social_proof_item_unique-1",
+          "variation_type": "social_proof",
+          "template": "ads/item_promotion_b.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_001_social_proof_item_unique-1.html",
+          "shops": [
+            {
+              "place_id": "NS-0078",
+              "name": "Quiet Workshop #2"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-1",
+              "name": "Light Vegetable Noodle Soup with Chicken",
+              "score": 79.32139636786252
+            }
+          ],
+          "metrics": {
+            "impressions": 1100.0,
+            "ad_clicks": 45.0,
+            "cta_clicks": 30.0,
+            "total_clicks": 75.0,
+            "conversions": 1.0,
+            "ad_ctr": 0.04090909090909091,
+            "landing_ctr": 0.026200873362445413,
+            "conversion_rate": 0.013333333333333334
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "ad_001_social_proof_item_unique-2",
+          "variation_type": "social_proof",
+          "template": "ads/item_promotion_b.html",
+          "output_path": "campaigns\\signature_dish_promo\\ads\\ad_001_social_proof_item_unique-2.html",
+          "shops": [
+            {
+              "place_id": "NS-0078",
+              "name": "Quiet Workshop #2"
+            }
+          ],
+          "items": [
+            {
+              "id": "unique-2",
+              "name": "Egg Noodle with Vegetables with Rice Noodle",
+              "score": 79.32139636786252
+            }
+          ],
+          "metrics": {
+            "impressions": 1027.0,
+            "ad_clicks": 21.0,
+            "cta_clicks": 12.0,
+            "total_clicks": 33.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.02044790652385589,
+            "landing_ctr": 0.011450381679389313,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "landing_000_headline_focus",
+          "variation_type": "headline_focus",
+          "template": "pages/campaign_landing_a.html",
+          "output_path": "campaigns\\signature_dish_promo\\landing\\landing_000_headline_focus.html",
+          "shops": [],
+          "items": [
+            {
+              "id": "unique-1",
+              "name": "Tofu and Wheat Noodle Soup with Egg Noodle",
+              "shop": "Lantern Noodle #6",
+              "score": 88.91077532197315
+            },
+            {
+              "id": "unique-2",
+              "name": "Light Vegetable Noodle Soup with Wheat Noodle",
+              "shop": "Lantern Noodle #6",
+              "score": 88.91077532197315
+            },
+            {
+              "id": "unique-1",
+              "name": "Tom Yum Tofu Noodles with Fish",
+              "shop": "Bamboo Cart #6",
+              "score": 85.77730785171381
+            },
+            {
+              "id": "unique-2",
+              "name": "Tofu and Wheat Noodle Soup with Beef",
+              "shop": "Bamboo Cart #6",
+              "score": 85.77730785171381
+            },
+            {
+              "id": "unique-1",
+              "name": "Mushroom Noodle Soup with Sweet Potato Noodle",
+              "shop": "Golden Workshop #9",
+              "score": 79.92620546512698
+            },
+            {
+              "id": "unique-2",
+              "name": "Light Vegetable Noodle Soup with Chicken",
+              "shop": "Golden Workshop #9",
+              "score": 79.92620546512698
+            },
+            {
+              "id": "unique-1",
+              "name": "Classic Pork Noodle Soup with Beef",
+              "shop": "Hidden Corner #6",
+              "score": 79.3977222041566
+            },
+            {
+              "id": "unique-2",
+              "name": "Clear Beef Noodle Soup with Egg Noodle",
+              "shop": "Hidden Corner #6",
+              "score": 79.3977222041566
+            },
+            {
+              "id": "unique-1",
+              "name": "Light Vegetable Noodle Soup with Chicken",
+              "shop": "Quiet Workshop #2",
+              "score": 79.32139636786252
+            },
+            {
+              "id": "unique-2",
+              "name": "Egg Noodle with Vegetables with Rice Noodle",
+              "shop": "Quiet Workshop #2",
+              "score": 79.32139636786252
+            }
+          ],
+          "metrics": {
+            "impressions": 823.0,
+            "ad_clicks": 0.0,
+            "cta_clicks": 24.0,
+            "total_clicks": 24.0,
+            "conversions": 0.0,
+            "ad_ctr": 0.0,
+            "landing_ctr": 0.02916160388821385,
+            "conversion_rate": 0.0
+          },
+          "is_winner": false
+        },
+        {
+          "campaign_id": "signature_dish_promo",
+          "variation_id": "landing_001_social_proof",
+          "variation_type": "social_proof",
+          "template": "pages/campaign_landing_c.html",
+          "output_path": "campaigns\\signature_dish_promo\\landing\\landing_001_social_proof.html",
+          "shops": [],
+          "items": [
+            {
+              "id": "unique-1",
+              "name": "Tofu and Wheat Noodle Soup with Egg Noodle",
+              "shop": "Lantern Noodle #6",
+              "score": 88.91077532197315
+            },
+            {
+              "id": "unique-2",
+              "name": "Light Vegetable Noodle Soup with Wheat Noodle",
+              "shop": "Lantern Noodle #6",
+              "score": 88.91077532197315
+            },
+            {
+              "id": "unique-1",
+              "name": "Tom Yum Tofu Noodles with Fish",
+              "shop": "Bamboo Cart #6",
+              "score": 85.77730785171381
+            },
+            {
+              "id": "unique-2",
+              "name": "Tofu and Wheat Noodle Soup with Beef",
+              "shop": "Bamboo Cart #6",
+              "score": 85.77730785171381
+            },
+            {
+              "id": "unique-1",
+              "name": "Mushroom Noodle Soup with Sweet Potato Noodle",
+              "shop": "Golden Workshop #9",
+              "score": 79.92620546512698
+            },
+            {
+              "id": "unique-2",
+              "name": "Light Vegetable Noodle Soup with Chicken",
+              "shop": "Golden Workshop #9",
+              "score": 79.92620546512698
+            },
+            {
+              "id": "unique-1",
+              "name": "Classic Pork Noodle Soup with Beef",
+              "shop": "Hidden Corner #6",
+              "score": 79.3977222041566
+            },
+            {
+              "id": "unique-2",
+              "name": "Clear Beef Noodle Soup with Egg Noodle",
+              "shop": "Hidden Corner #6",
+              "score": 79.3977222041566
+            },
+            {
+              "id": "unique-1",
+              "name": "Light Vegetable Noodle Soup with Chicken",
+              "shop": "Quiet Workshop #2",
+              "score": 79.32139636786252
+            },
+            {
+              "id": "unique-2",
+              "name": "Egg Noodle with Vegetables with Rice Noodle",
+              "shop": "Quiet Workshop #2",
+              "score": 79.32139636786252
+            }
+          ],
+          "metrics": {
+            "impressions": 876.0,
+            "ad_clicks": 0.0,
+            "cta_clicks": 77.0,
+            "total_clicks": 77.0,
+            "conversions": 1.0,
+            "ad_ctr": 0.0,
+            "landing_ctr": 0.08789954337899543,
+            "conversion_rate": 0.012987012987012988
+          },
+          "is_winner": true
+        }
+      ],
+      "selection_method": "top_k",
+      "selection_scores": {
+        "NS-0166:unique-1": 88.91077532197315,
+        "NS-0166:unique-2": 88.91077532197315,
+        "NS-0154:unique-1": 85.77730785171381,
+        "NS-0154:unique-2": 85.77730785171381,
+        "NS-0093:unique-1": 79.92620546512698,
+        "NS-0093:unique-2": 79.92620546512698,
+        "NS-0010:unique-1": 79.3977222041566,
+        "NS-0010:unique-2": 79.3977222041566,
+        "NS-0078:unique-1": 79.32139636786252,
+        "NS-0078:unique-2": 79.32139636786252
+      },
+      "winner_variation_id": "landing_001_social_proof"
+    }
+  ]
+}
