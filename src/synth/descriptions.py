@@ -10,6 +10,7 @@ from src.synth.description_taxonomy import (
     generate_kitchen_description_components,
     generate_ingredients_description_components
 )
+from src.synth.rhythm_aware import combine_with_rhythm
 
 
 def _substitute_placeholders(pattern: str, context: Dict[str, Any]) -> str:
@@ -70,16 +71,21 @@ def _apply_sentence_patterns(
     rng: Random,
     components: List[Dict[str, str]],
     patterns_config: Dict[str, Any],
-    area: Optional[str] = None
+    area: Optional[str] = None,
+    rhythm_thresholds: Optional[Dict[str, float]] = None
 ) -> List[DescriptionBlock]:
     """
     Apply sentence patterns to combine components into full descriptions.
+    
+    Uses rhythm-aware combination when multiple components are present to ensure
+    varied sentence lengths and punctuation diversity.
     
     Args:
         rng: Random number generator
         components: List of component dicts with category and text
         patterns_config: Dictionary with 'patterns' key containing pattern strings
         area: Optional area name for patterns that use {{area}}
+        rhythm_thresholds: Optional dict with 'sentence_length_variance' and 'punctuation_diversity'
     
     Returns:
         List of DescriptionBlock objects with combined text
@@ -87,6 +93,34 @@ def _apply_sentence_patterns(
     if not components:
         return []
     
+    # Extract component texts for rhythm-aware combination
+    component_texts = [comp.get("text", "").strip() for comp in components if comp.get("text", "").strip()]
+    
+    # If we have multiple components, try rhythm-aware combination
+    if len(component_texts) >= 2:
+        # Get rhythm thresholds (defaults from policy)
+        min_variance = 0.3
+        min_diversity = 0.5
+        if rhythm_thresholds:
+            min_variance = rhythm_thresholds.get("sentence_length_variance", 0.3)
+            min_diversity = rhythm_thresholds.get("punctuation_diversity", 0.5)
+        
+        # Try rhythm-aware combination
+        try:
+            combined_text = combine_with_rhythm(
+                rng,
+                component_texts,
+                min_variance=min_variance,
+                min_punct_diversity=min_diversity
+            )
+            
+            # Return as single DescriptionBlock with rhythm-aware text
+            return [DescriptionBlock(category="general", text=combined_text)]
+        except Exception:
+            # Fallback to original pattern-based approach
+            pass
+    
+    # Fallback: use original pattern-based approach
     patterns = patterns_config.get("patterns", [])
     if not patterns:
         # Fallback: just convert components to blocks
@@ -173,11 +207,17 @@ def generate_shop_descriptions(
         if sentence_patterns:
             shop_patterns = sentence_patterns.get("shop_description_patterns", {})
             
-            # Apply patterns to combine components into full descriptions
-            front_blocks = _apply_sentence_patterns(rng, front_components_dict, shop_patterns.get("front", {}), shop.area)
-            interior_blocks = _apply_sentence_patterns(rng, interior_components_dict, shop_patterns.get("interior", {}))
-            kitchen_blocks = _apply_sentence_patterns(rng, kitchen_components_dict, shop_patterns.get("kitchen", {}))
-            ingredients_blocks = _apply_sentence_patterns(rng, ingredients_components_dict, shop_patterns.get("ingredients", {}))
+            # Rhythm thresholds (defaults from policy, can be overridden)
+            rhythm_thresholds = {
+                "sentence_length_variance": 0.3,
+                "punctuation_diversity": 0.5
+            }
+            
+            # Apply patterns to combine components into full descriptions with rhythm awareness
+            front_blocks = _apply_sentence_patterns(rng, front_components_dict, shop_patterns.get("front", {}), shop.area, rhythm_thresholds)
+            interior_blocks = _apply_sentence_patterns(rng, interior_components_dict, shop_patterns.get("interior", {}), None, rhythm_thresholds)
+            kitchen_blocks = _apply_sentence_patterns(rng, kitchen_components_dict, shop_patterns.get("kitchen", {}), None, rhythm_thresholds)
+            ingredients_blocks = _apply_sentence_patterns(rng, ingredients_components_dict, shop_patterns.get("ingredients", {}), None, rhythm_thresholds)
         else:
             # Convert Dict format to DescriptionBlock objects (fallback)
             front_blocks = [DescriptionBlock(category=comp.get("category", "general"), text=comp.get("text", "")) for comp in front_components_dict]
