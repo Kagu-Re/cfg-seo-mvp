@@ -14,7 +14,8 @@ from src.admin.data_loader import (
     load_traffic_metrics,
     load_winning_keywords,
     get_campaign_statistics,
-    get_traffic_statistics
+    get_traffic_statistics,
+    get_optimization_proof
 )
 
 # Get the admin module directory
@@ -383,6 +384,12 @@ def audit_view():
     return render_template('admin/audit.html')
 
 
+@app.route('/optimization-proof')
+def optimization_proof_view():
+    """Optimization proof view showing effectiveness across rounds."""
+    return render_template('admin/optimization_proof.html')
+
+
 @app.route('/api/archive-all', methods=['POST'])
 def api_archive_all():
     """API endpoint to archive all campaigns."""
@@ -508,6 +515,22 @@ def api_run_traffic():
         })
     except subprocess.TimeoutExpired:
         return jsonify({'error': 'Traffic simulation timed out'}), 500
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/optimization-proof')
+def api_optimization_proof():
+    """API endpoint for optimization proof analysis."""
+    try:
+        manifest_path = request.args.get('manifest', 'output/campaigns/campaign_manifest.json')
+        data = get_optimization_proof(manifest_path)
+        response = jsonify(data)
+        # Prevent caching - ensure fresh data on each request
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 

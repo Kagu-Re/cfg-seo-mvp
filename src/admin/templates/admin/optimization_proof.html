@@ -1,0 +1,1168 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Optimization Proof - Campaign Admin{% endblock %}
+
+{% block content %}
+<div class="optimization-proof-page">
+    <div class="page-header">
+        <div class="header-content">
+            <div>
+                <h2>Optimization Proof Dashboard</h2>
+                <p class="subtitle">Evidence-based analysis: Is optimization actually improving performance?</p>
+            </div>
+            <div class="header-actions">
+                <button id="refreshBtn" class="btn btn-primary" onclick="loadOptimizationProof()" title="Refresh data from manifest">
+                    🔄 Refresh Data
+                </button>
+                <div id="lastUpdated" class="last-updated" style="display: none;">
+                    Last updated: <span id="lastUpdatedTime">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="statusMessage" class="status-message" style="display: none;"></div>
+    
+    <!-- Decision Cards - Key Insights Upfront -->
+    <div class="decision-cards-section" id="decisionCards" style="display: none;">
+        <div class="decision-card improving">
+            <div class="decision-icon">📈</div>
+            <div class="decision-content">
+                <h4>Optimization Status</h4>
+                <div class="decision-value" id="optimizationStatus">-</div>
+                <div class="decision-detail" id="optimizationDetail">-</div>
+            </div>
+        </div>
+        <div class="decision-card">
+            <div class="decision-icon">🎯</div>
+            <div class="decision-content">
+                <h4>Best Performer</h4>
+                <div class="decision-value" id="bestPerformer">-</div>
+                <div class="decision-detail" id="bestPerformerDetail">-</div>
+            </div>
+        </div>
+        <div class="decision-card">
+            <div class="decision-icon">📊</div>
+            <div class="decision-content">
+                <h4>Trend Analysis</h4>
+                <div class="decision-value" id="trendAnalysis">-</div>
+                <div class="decision-detail" id="trendDetail">-</div>
+            </div>
+        </div>
+        <div class="decision-card">
+            <div class="decision-icon">⚠️</div>
+            <div class="decision-content">
+                <h4>Action Needed</h4>
+                <div class="decision-value" id="actionNeeded">-</div>
+                <div class="decision-detail" id="actionDetail">-</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Overall Statistics with Trend Visualization -->
+    <div class="overall-stats-section" id="overallStats" style="display: none;">
+        <h3>Optimization Performance Summary</h3>
+        <div class="stats-grid">
+            <div class="stat-card highlight">
+                <h4>Improvement Rate</h4>
+                <div class="stat-value large" id="improvementRate">-</div>
+                <div class="stat-sublabel" id="improvementRateDetail">-</div>
+            </div>
+            <div class="stat-card">
+                <h4>Average Improvement</h4>
+                <div class="stat-value" id="avgImprovement">-</div>
+                <div class="stat-sublabel">per optimization round</div>
+            </div>
+            <div class="stat-card">
+                <h4>Total Optimizations</h4>
+                <div class="stat-value" id="totalRounds">-</div>
+                <div class="stat-sublabel" id="totalRoundsDetail">-</div>
+            </div>
+            <div class="stat-card">
+                <h4>Campaign Lineages</h4>
+                <div class="stat-value" id="totalLineages">-</div>
+                <div class="stat-sublabel">actively optimizing</div>
+            </div>
+        </div>
+        
+        <!-- Trend Chart -->
+        <div class="trend-chart-container">
+            <h4>Performance Trend Across Rounds</h4>
+            <canvas id="trendChart" width="800" height="300"></canvas>
+            <div class="chart-legend" id="chartLegend"></div>
+        </div>
+    </div>
+    
+    <!-- Filters and Controls -->
+    <div class="controls-section" id="controlsSection" style="display: none;">
+        <div class="filters">
+            <label>
+                <span>Filter by:</span>
+                <select id="filterType">
+                    <option value="all">All Lineages</option>
+                    <option value="improving">Only Improving</option>
+                    <option value="declining">Declining Performance</option>
+                    <option value="stable">Stable Performance</option>
+                </select>
+            </label>
+            <label>
+                <span>Sort by:</span>
+                <select id="sortType">
+                    <option value="rounds">Number of Rounds</option>
+                    <option value="improvement">Best Improvement</option>
+                    <option value="latest">Latest Round First</option>
+                    <option value="name">Campaign Name</option>
+                </select>
+            </label>
+            <button id="exportBtn" class="btn btn-secondary" onclick="exportData()">Export Data (JSON)</button>
+        </div>
+    </div>
+    
+    <!-- Detailed Lineages with Side-by-Side Comparison -->
+    <div class="lineages-section">
+        <h3>Campaign Lineages: Before & After Analysis</h3>
+        <div id="lineagesList" class="lineages-list">
+            Loading optimization proof data...
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Chart.js for trend visualization
+let Chart = null;
+let trendChart = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Load Chart.js
+    const chartScript = document.createElement('script');
+    chartScript.src = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
+    chartScript.onload = function() {
+        Chart = window.Chart;
+        loadOptimizationProof();
+    };
+    chartScript.onerror = function() {
+        console.warn('Chart.js failed to load, charts will be disabled');
+        loadOptimizationProof();
+    };
+    document.head.appendChild(chartScript);
+});
+
+function loadOptimizationProof() {
+    // Show loading state
+    const refreshBtn = document.getElementById('refreshBtn');
+    const originalText = refreshBtn.textContent;
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = '⏳ Loading...';
+    
+    // Add cache-busting timestamp to ensure fresh data
+    const cacheBuster = '?_t=' + Date.now();
+    fetch('/api/optimization-proof?manifest=output/campaigns/campaign_manifest.json' + cacheBuster, {
+        cache: 'no-store',
+        headers: {
+            'Cache-Control': 'no-cache'
+        }
+    })
+        .then(response => response.json())
+        .then(data => {
+            // Update last updated timestamp
+            const now = new Date();
+            document.getElementById('lastUpdatedTime').textContent = now.toLocaleString();
+            document.getElementById('lastUpdated').style.display = 'block';
+            
+            if (data.error) {
+                document.getElementById('lineagesList').innerHTML = '<p class="error">Error: ' + data.error + '</p>';
+                refreshBtn.disabled = false;
+                refreshBtn.textContent = originalText;
+                return;
+            }
+            
+            const lineages = data.lineages || [];
+            const overallStats = data.overall_stats || {};
+            
+            if (lineages.length === 0) {
+                document.getElementById('lineagesList').innerHTML = 
+                    '<p>No optimization lineages found. Run optimization campaigns to see proof.</p>';
+                refreshBtn.disabled = false;
+                refreshBtn.textContent = originalText;
+                return;
+            }
+            
+            // Populate decision cards
+            populateDecisionCards(lineages, overallStats);
+            
+            // Populate overall stats
+            populateOverallStats(overallStats, lineages);
+            
+            // Create trend chart
+            createTrendChart(lineages);
+            
+            // Show controls
+            document.getElementById('controlsSection').style.display = 'block';
+            
+            // Display lineages
+            displayLineages(lineages);
+            
+            // Setup filters (store lineages for filtering)
+            window.currentLineages = lineages;
+            setupFilters(lineages);
+            
+            // Restore button
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = originalText;
+            
+            // Show success message briefly
+            showStatusMessage('Data refreshed successfully', 'success');
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('lineagesList').innerHTML = '<p class="error">Error loading optimization proof data: ' + error.message + '</p>';
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = originalText;
+            showStatusMessage('Error loading data: ' + error.message, 'error');
+        });
+}
+
+function showStatusMessage(message, type) {
+    const statusEl = document.getElementById('statusMessage');
+    statusEl.textContent = message;
+    statusEl.className = 'status-message ' + type;
+    statusEl.style.display = 'block';
+    setTimeout(() => {
+        statusEl.style.display = 'none';
+    }, 3000);
+}
+
+function populateDecisionCards(lineages, stats) {
+    // Optimization Status
+    const improvementRate = stats.improvement_rate || 0;
+    const improvingCount = stats.improving_transitions || 0;
+    const totalTransitions = stats.total_transitions || 0;
+    
+    if (improvementRate >= 50) {
+        document.getElementById('optimizationStatus').innerHTML = '<span class="status-good">STRONG</span>';
+        document.getElementById('optimizationDetail').textContent = `${improvingCount}/${totalTransitions} transitions improved`;
+    } else if (improvementRate > 0) {
+        document.getElementById('optimizationStatus').innerHTML = '<span class="status-warning">MIXED</span>';
+        document.getElementById('optimizationDetail').textContent = `${improvingCount}/${totalTransitions} transitions improved`;
+    } else {
+        document.getElementById('optimizationStatus').innerHTML = '<span class="status-bad">NEEDS REVIEW</span>';
+        document.getElementById('optimizationDetail').textContent = 'No improvements detected';
+    }
+    
+    // Best Performer
+    let bestLineage = null;
+    let bestImprovement = -Infinity;
+    lineages.forEach(l => {
+        const avgImprovement = l.improvements.reduce((sum, imp) => sum + (imp.improvement_pct || 0), 0) / Math.max(1, l.improvements.length);
+        if (avgImprovement > bestImprovement) {
+            bestImprovement = avgImprovement;
+            bestLineage = l;
+        }
+    });
+    
+    if (bestLineage) {
+        document.getElementById('bestPerformer').textContent = bestLineage.base_campaign_name;
+        document.getElementById('bestPerformerDetail').textContent = 
+            `Avg: ${bestImprovement > 0 ? '+' : ''}${bestImprovement.toFixed(1)}% over ${bestLineage.total_rounds} rounds`;
+    }
+    
+    // Trend Analysis
+    const avgImprovement = stats.average_improvement_pct || 0;
+    if (avgImprovement > 5) {
+        document.getElementById('trendAnalysis').innerHTML = '<span class="status-good">UPWARD</span>';
+        document.getElementById('trendDetail').textContent = `${avgImprovement.toFixed(1)}% average improvement`;
+    } else if (avgImprovement > 0) {
+        document.getElementById('trendAnalysis').innerHTML = '<span class="status-warning">FLAT</span>';
+        document.getElementById('trendDetail').textContent = `${avgImprovement.toFixed(1)}% average improvement`;
+    } else {
+        document.getElementById('trendAnalysis').innerHTML = '<span class="status-bad">DOWNWARD</span>';
+        document.getElementById('trendDetail').textContent = `${avgImprovement.toFixed(1)}% average change`;
+    }
+    
+    // Action Needed
+    const needsAction = improvementRate < 30 || avgImprovement < 0;
+    if (needsAction) {
+        document.getElementById('actionNeeded').innerHTML = '<span class="status-bad">YES</span>';
+        document.getElementById('actionDetail').textContent = 'Review optimization strategy';
+    } else {
+        document.getElementById('actionNeeded').innerHTML = '<span class="status-good">NO</span>';
+        document.getElementById('actionDetail').textContent = 'Optimization on track';
+    }
+    
+    document.getElementById('decisionCards').style.display = 'grid';
+}
+
+function populateOverallStats(stats, lineages) {
+    const improvementRate = stats.improvement_rate || 0;
+    const avgImprovement = stats.average_improvement_pct || 0;
+    const totalRounds = stats.total_optimization_rounds || 0;
+    const totalLineages = stats.total_lineages || 0;
+    
+    document.getElementById('improvementRate').innerHTML = 
+        `<span class="${improvementRate >= 50 ? 'value-good' : improvementRate > 0 ? 'value-warning' : 'value-bad'}">${improvementRate.toFixed(1)}%</span>`;
+    document.getElementById('improvementRateDetail').textContent = 
+        `${stats.improving_transitions || 0} of ${stats.total_transitions || 0} transitions improved`;
+    
+    document.getElementById('avgImprovement').innerHTML = 
+        `<span class="${avgImprovement > 0 ? 'value-good' : 'value-bad'}">${avgImprovement > 0 ? '+' : ''}${avgImprovement.toFixed(2)}%</span>`;
+    
+    document.getElementById('totalRounds').textContent = totalRounds;
+    document.getElementById('totalRoundsDetail').textContent = `${totalLineages} lineages × ${(totalRounds / totalLineages).toFixed(1)} avg rounds`;
+    
+    document.getElementById('totalLineages').textContent = totalLineages;
+    
+    document.getElementById('overallStats').style.display = 'block';
+}
+
+function createTrendChart(lineages) {
+    const canvas = document.getElementById('trendChart');
+    if (!canvas) return;
+    
+    if (!Chart || typeof Chart === 'undefined') {
+        // Chart.js not loaded yet, wait a bit
+        setTimeout(() => createTrendChart(lineages), 100);
+        return;
+    }
+    
+    // Extract data for chart: average metrics across all lineages per round
+    const maxRounds = Math.max(...lineages.map(l => l.total_rounds), 0);
+    const roundData = {};
+    
+    lineages.forEach(lineage => {
+        lineage.rounds.forEach(round => {
+            const roundNum = round.optimization_round;
+            if (!roundData[roundNum]) {
+                roundData[roundNum] = {
+                    conversions: [],
+                    clicks: [],
+                    ctr: []
+                };
+            }
+            if (round.metrics) {
+                if (round.metrics.conversions !== undefined) roundData[roundNum].conversions.push(round.metrics.conversions);
+                if (round.metrics.total_clicks !== undefined) roundData[roundNum].clicks.push(round.metrics.total_clicks);
+                if (round.metrics.ad_ctr !== undefined) roundData[roundNum].ctr.push(round.metrics.ad_ctr * 100);
+            }
+        });
+    });
+    
+    // Calculate averages
+    const labels = [];
+    const conversionsData = [];
+    const clicksData = [];
+    const ctrData = [];
+    
+    for (let i = 0; i <= maxRounds; i++) {
+        if (roundData[i]) {
+            labels.push(`Round ${i}`);
+            const convs = roundData[i].conversions;
+            const clicks = roundData[i].clicks;
+            const ctrs = roundData[i].ctr;
+            
+            conversionsData.push(convs.length > 0 ? convs.reduce((a, b) => a + b, 0) / convs.length : 0);
+            clicksData.push(clicks.length > 0 ? clicks.reduce((a, b) => a + b, 0) / clicks.length : 0);
+            ctrData.push(ctrs.length > 0 ? ctrs.reduce((a, b) => a + b, 0) / ctrs.length : 0);
+        }
+    }
+    
+    if (trendChart) {
+        trendChart.destroy();
+    }
+    
+    trendChart = new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Conversions (avg)',
+                    data: conversionsData,
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                    yAxisID: 'y',
+                    tension: 0.1
+                },
+                {
+                    label: 'Total Clicks (avg)',
+                    data: clicksData,
+                    borderColor: 'rgb(54, 162, 235)',
+                    backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                    yAxisID: 'y',
+                    tension: 0.1
+                },
+                {
+                    label: 'CTR % (avg)',
+                    data: ctrData,
+                    borderColor: 'rgb(255, 99, 132)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                    yAxisID: 'y1',
+                    tension: 0.1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Average Performance Metrics Across Optimization Rounds'
+                },
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Conversions / Clicks'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'CTR (%)'
+                    },
+                    grid: {
+                        drawOnChartArea: false,
+                    },
+                }
+            }
+        }
+    });
+}
+
+function displayLineages(lineages) {
+    const html = lineages.map(lineage => {
+        const rounds = lineage.rounds || [];
+        const improvements = lineage.improvements || [];
+        
+        // Calculate lineage summary
+        const avgImprovement = improvements.length > 0 
+            ? improvements.reduce((sum, imp) => sum + (imp.improvement_pct || 0), 0) / improvements.length 
+            : 0;
+        const isImproving = avgImprovement > 0;
+        const improvementCount = improvements.filter(imp => imp.is_improving).length;
+        
+        // Build rounds comparison table
+        let roundsTable = '<div class="rounds-comparison-table"><table><thead><tr>' +
+            '<th>Round</th><th>Conversions</th><th>Clicks</th><th>CTR</th><th>Conv Rate</th>' +
+            '<th>vs Previous</th><th>Keyword</th></tr></thead><tbody>';
+        
+        for (let i = 0; i < rounds.length; i++) {
+            const round = rounds[i];
+            const metrics = round.metrics || {};
+            const keywordInfo = round.keyword_info || {};
+            
+            let improvementCell = '';
+            if (i > 0) {
+                const improvement = improvements[i - 1];
+                if (improvement && improvement.has_comparison) {
+                    const impPct = improvement.improvement_pct;
+                    const isPositive = improvement.is_improving;
+                    improvementCell = `<td class="${isPositive ? 'improvement-positive' : 'improvement-negative'}">${impPct > 0 ? '+' : ''}${impPct.toFixed(1)}%</td>`;
+                } else {
+                    improvementCell = '<td>-</td>';
+                }
+            } else {
+                improvementCell = '<td class="baseline">Baseline</td>';
+            }
+            
+            const keyword = keywordInfo.winning || keywordInfo.original || 'N/A';
+            
+            roundsTable += `<tr class="${round.is_archived ? 'archived' : ''} ${i === rounds.length - 1 ? 'latest' : ''}">` +
+                `<td><strong>R${round.optimization_round}</strong></td>` +
+                `<td>${formatNumber(metrics.conversions || 0)}</td>` +
+                `<td>${formatNumber(metrics.total_clicks || 0)}</td>` +
+                `<td>${metrics.ad_ctr !== undefined ? (metrics.ad_ctr * 100).toFixed(2) + '%' : '-'}</td>` +
+                `<td>${metrics.conversion_rate !== undefined ? (metrics.conversion_rate * 100).toFixed(2) + '%' : '-'}</td>` +
+                improvementCell +
+                `<td><small>${keyword}</small></td>` +
+                `</tr>`;
+        }
+        
+        roundsTable += '</tbody></table></div>';
+        
+        // Improvement breakdown
+        let improvementBreakdown = '';
+        if (improvements.length > 0) {
+            improvementBreakdown = '<div class="improvement-breakdown"><h5>Improvement Breakdown</h5><ul>';
+            improvements.forEach((imp, idx) => {
+                if (imp.has_comparison) {
+                    const fromRound = rounds[idx].optimization_round;
+                    const toRound = rounds[idx + 1].optimization_round;
+                    const details = imp.improvements || {};
+                    
+                    improvementBreakdown += `<li>` +
+                        `<strong>R${toRound} vs R${fromRound}:</strong> ` +
+                        `<span class="${imp.is_improving ? 'improvement-positive' : 'improvement-negative'}">${imp.improvement_pct > 0 ? '+' : ''}${imp.improvement_pct.toFixed(1)}%</span> ` +
+                        `(${details.conversions ? (details.conversions.improvement_pct > 0 ? '+' : '') + details.conversions.improvement_pct.toFixed(1) + '% conversions' : 'N/A'}, ` +
+                        `${details.total_clicks ? (details.total_clicks.improvement_pct > 0 ? '+' : '') + details.total_clicks.improvement_pct.toFixed(1) + '% clicks' : 'N/A'})` +
+                        `</li>`;
+                }
+            });
+            improvementBreakdown += '</ul></div>';
+        }
+        
+        return `
+            <div class="lineage-card ${isImproving ? 'improving' : 'declining'}">
+                <div class="lineage-header">
+                    <div class="lineage-title">
+                        <h4>${lineage.base_campaign_name}</h4>
+                        <span class="persona-badge">${lineage.persona_id}</span>
+                        <span class="rounds-badge">${lineage.total_rounds} rounds</span>
+                        ${isImproving ? '<span class="status-badge improving-badge">IMPROVING</span>' : 
+                          avgImprovement < -5 ? '<span class="status-badge declining-badge">DECLINING</span>' : 
+                          '<span class="status-badge stable-badge">STABLE</span>'}
+                    </div>
+                    <div class="lineage-summary-stats">
+                        <div class="summary-stat">
+                            <span class="label">Avg Improvement:</span>
+                            <span class="value ${isImproving ? 'positive' : 'negative'}">${avgImprovement > 0 ? '+' : ''}${avgImprovement.toFixed(1)}%</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="label">Improving Transitions:</span>
+                            <span class="value">${improvementCount}/${improvements.length}</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="label">Latest Round:</span>
+                            <span class="value">R${rounds[rounds.length - 1]?.optimization_round || 0}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                ${roundsTable}
+                
+                ${improvementBreakdown}
+                
+                ${rounds.length > 0 && rounds[rounds.length - 1].winner_margin ? `
+                    <div class="winner-margin-analysis">
+                        <h5>Winner Margin Analysis (Latest Round)</h5>
+                        <p>
+                            Winner outperformed second-best by 
+                            <strong>${rounds[rounds.length - 1].winner_margin.margin_percentage.toFixed(1)}%</strong>
+                            (${formatNumber(rounds[rounds.length - 1].winner_margin.winner_total_clicks)} vs 
+                            ${formatNumber(rounds[rounds.length - 1].winner_margin.second_best_clicks)} clicks)
+                        </p>
+                    </div>
+                ` : ''}
+            </div>
+        `;
+    }).join('');
+    
+    document.getElementById('lineagesList').innerHTML = html;
+}
+
+function setupFilters(lineages) {
+    const filterType = document.getElementById('filterType');
+    const sortType = document.getElementById('sortType');
+    
+    // Remove existing event listeners by cloning elements
+    const newFilterType = filterType.cloneNode(true);
+    filterType.parentNode.replaceChild(newFilterType, filterType);
+    const newSortType = sortType.cloneNode(true);
+    sortType.parentNode.replaceChild(newSortType, sortType);
+    
+    function applyFilters() {
+        const filter = newFilterType.value;
+        const sort = newSortType.value;
+        
+        // Use stored lineages if available, otherwise use passed parameter
+        const sourceLineages = window.currentLineages || lineages;
+        let filtered = [...sourceLineages];
+        
+        // Apply filter
+        if (filter === 'improving') {
+            filtered = filtered.filter(l => {
+                const avgImp = l.improvements.reduce((sum, imp) => sum + (imp.improvement_pct || 0), 0) / Math.max(1, l.improvements.length);
+                return avgImp > 0;
+            });
+        } else if (filter === 'declining') {
+            filtered = filtered.filter(l => {
+                const avgImp = l.improvements.reduce((sum, imp) => sum + (imp.improvement_pct || 0), 0) / Math.max(1, l.improvements.length);
+                return avgImp < -5;
+            });
+        } else if (filter === 'stable') {
+            filtered = filtered.filter(l => {
+                const avgImp = l.improvements.reduce((sum, imp) => sum + (imp.improvement_pct || 0), 0) / Math.max(1, l.improvements.length);
+                return avgImp >= -5 && avgImp <= 0;
+            });
+        }
+        
+        // Apply sort
+        filtered.sort((a, b) => {
+            if (sort === 'rounds') return b.total_rounds - a.total_rounds;
+            if (sort === 'improvement') {
+                const aAvg = a.improvements.reduce((sum, imp) => sum + (imp.improvement_pct || 0), 0) / Math.max(1, a.improvements.length);
+                const bAvg = b.improvements.reduce((sum, imp) => sum + (imp.improvement_pct || 0), 0) / Math.max(1, b.improvements.length);
+                return bAvg - aAvg;
+            }
+            if (sort === 'latest') {
+                const aLatest = a.rounds[a.rounds.length - 1]?.optimization_round || 0;
+                const bLatest = b.rounds[b.rounds.length - 1]?.optimization_round || 0;
+                return bLatest - aLatest;
+            }
+            if (sort === 'name') return a.base_campaign_name.localeCompare(b.base_campaign_name);
+            return 0;
+        });
+        
+        // Re-render with filtered/sorted data
+        const container = document.getElementById('lineagesList');
+        const originalContent = container.innerHTML;
+        displayLineages(filtered);
+        
+        // Show message if no results
+        if (filtered.length === 0) {
+            container.innerHTML = '<p>No lineages match the selected filter.</p>';
+        }
+    }
+    
+        newFilterType.addEventListener('change', applyFilters);
+        newSortType.addEventListener('change', applyFilters);
+    }
+    
+    // Initial filter setup
+    applyFilters();
+
+function exportData() {
+    // Add cache-busting timestamp to ensure fresh data
+    const cacheBuster = '?_t=' + Date.now();
+    fetch('/api/optimization-proof?manifest=output/campaigns/campaign_manifest.json' + cacheBuster, {
+        cache: 'no-store',
+        headers: {
+            'Cache-Control': 'no-cache'
+        }
+    })
+        .then(response => response.json())
+        .then(data => {
+            const jsonStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `optimization_proof_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+}
+
+function formatNumber(num) {
+    if (num === undefined || num === null) return 'N/A';
+    return num.toLocaleString();
+}
+</script>
+
+<style>
+.optimization-proof-page {
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.page-header {
+    margin-bottom: 2rem;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.page-header h2 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 1rem;
+}
+
+.header-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.last-updated {
+    font-size: 0.85rem;
+    color: #666;
+    font-style: italic;
+}
+
+.last-updated span {
+    font-weight: 500;
+    color: #333;
+}
+
+.btn-primary {
+    background: #007bff;
+    color: white;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #0056b3;
+}
+
+.btn-primary:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.status-message {
+    padding: 0.75rem 1rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.status-message.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.status-message.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Decision Cards */
+.decision-cards-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.decision-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-left: 4px solid #ddd;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.decision-card.improving {
+    border-left-color: #4caf50;
+}
+
+.decision-icon {
+    font-size: 2.5rem;
+}
+
+.decision-content h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.9rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.decision-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+}
+
+.decision-detail {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.status-good {
+    color: #2e7d32;
+}
+
+.status-warning {
+    color: #f57c00;
+}
+
+.status-bad {
+    color: #c62828;
+}
+
+.value-good {
+    color: #2e7d32;
+}
+
+.value-warning {
+    color: #f57c00;
+}
+
+.value-bad {
+    color: #c62828;
+}
+
+/* Overall Stats */
+.overall-stats-section {
+    background: white;
+    border-radius: 8px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.overall-stats-section h3 {
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: #f9f9f9;
+    border-radius: 6px;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.stat-card.highlight {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.stat-card.highlight h4 {
+    color: rgba(255,255,255,0.9);
+}
+
+.stat-card h4 {
+    margin: 0 0 0.75rem 0;
+    font-size: 0.9rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.stat-card.highlight .stat-value {
+    color: white;
+}
+
+.stat-value.large {
+    font-size: 2.5rem;
+}
+
+.stat-sublabel {
+    font-size: 0.85rem;
+    color: #999;
+}
+
+.stat-card.highlight .stat-sublabel {
+    color: rgba(255,255,255,0.8);
+}
+
+/* Trend Chart */
+.trend-chart-container {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 2px solid #eee;
+}
+
+.trend-chart-container h4 {
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+#trendChart {
+    max-height: 300px;
+}
+
+.chart-legend {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: #666;
+}
+
+/* Controls */
+.controls-section {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.filters {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.filters label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.filters select {
+    padding: 0.5rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+/* Lineage Cards */
+.lineages-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.lineage-card {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.lineage-card.improving {
+    border-left: 4px solid #4caf50;
+}
+
+.lineage-card.declining {
+    border-left: 4px solid #f44336;
+}
+
+.lineage-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid #eee;
+}
+
+.lineage-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.lineage-title h4 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.persona-badge {
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.rounds-badge {
+    background: #f5f5f5;
+    color: #666;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.improving-badge {
+    background: #e8f5e9;
+    color: #2e7d32;
+}
+
+.declining-badge {
+    background: #ffebee;
+    color: #c62828;
+}
+
+.stable-badge {
+    background: #fff3e0;
+    color: #f57c00;
+}
+
+.lineage-summary-stats {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.summary-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.summary-stat .label {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.summary-stat .value {
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.summary-stat .value.positive {
+    color: #2e7d32;
+}
+
+.summary-stat .value.negative {
+    color: #c62828;
+}
+
+/* Rounds Comparison Table */
+.rounds-comparison-table {
+    margin: 1.5rem 0;
+    overflow-x: auto;
+}
+
+.rounds-comparison-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.rounds-comparison-table th {
+    background: #f5f5f5;
+    padding: 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid #ddd;
+}
+
+.rounds-comparison-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid #eee;
+}
+
+.rounds-comparison-table tr.latest {
+    background: #f0f7ff;
+}
+
+.rounds-comparison-table tr.archived {
+    opacity: 0.6;
+}
+
+.rounds-comparison-table td.baseline {
+    color: #666;
+    font-style: italic;
+}
+
+/* Improvement Breakdown */
+.improvement-breakdown {
+    background: #f9f9f9;
+    padding: 1rem;
+    border-radius: 6px;
+    margin-top: 1.5rem;
+}
+
+.improvement-breakdown h5 {
+    margin: 0 0 0.75rem 0;
+    font-size: 1rem;
+    color: #333;
+}
+
+.improvement-breakdown ul {
+    margin: 0;
+    padding-left: 1.5rem;
+    list-style: none;
+}
+
+.improvement-breakdown li {
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+}
+
+/* Winner Margin */
+.winner-margin-analysis {
+    background: #e3f2fd;
+    padding: 1rem;
+    border-radius: 6px;
+    margin-top: 1.5rem;
+}
+
+.winner-margin-analysis h5 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+    color: #1976d2;
+}
+
+.winner-margin-analysis p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+/* Buttons */
+.btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+}
+
+.error {
+    color: #c62828;
+    padding: 1rem;
+    background: #ffebee;
+    border-radius: 4px;
+}
+</style>
+{% endblock %}

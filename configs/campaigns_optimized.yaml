@@ -1,6 +1,6 @@
 campaigns:
-- id: nomad_focus_quiet_lunch_opt_r3
-  name: Quiet Lunch Campaign (Nomad Focus) (Optimized R3)
+- id: nomad_focus_quiet_lunch_opt_r5
+  name: Quiet Lunch Campaign (Nomad Focus) (Optimized R5)
   persona_id: nomad_focus
   target_keyword: quiet lunch noodle shop
   campaign_type: shop_promotion
@@ -30,11 +30,11 @@ campaigns:
   - pages/campaign_landing_b.html
   start_date: '2026-01-16'
   end_date: '2026-03-16'
-  tracking_id: campaign_001_opt_r3
+  tracking_id: campaign_001_opt_r5
   description: 'Optimization campaign based on winning keywords: quiet lunch noodle
     shop, quiet lunch noodle shop in Old City, quiet lunch noodle shop in Nimman'
-- id: signature_dish_promo_opt_r3
-  name: Signature Dish Promotion (Optimized R3)
+- id: signature_dish_promo_opt_r5
+  name: Signature Dish Promotion (Optimized R5)
   persona_id: local_explorer
   target_keyword: signature noodle dish
   campaign_type: item_promotion
@@ -61,11 +61,11 @@ campaigns:
   - pages/campaign_landing_c.html
   start_date: '2026-01-16'
   end_date: '2026-03-16'
-  tracking_id: campaign_002_opt_r3
+  tracking_id: campaign_002_opt_r5
   description: 'Optimization campaign based on winning keywords: signature noodle
     dish, signature noodle dish in Old City, signature noodle dish in Nimman'
-- id: athlete_recovery_post_gym_opt_r3
-  name: Post-Gym Recovery Campaign (Optimized R3)
+- id: athlete_recovery_post_gym_opt_r5
+  name: Post-Gym Recovery Campaign (Optimized R5)
   persona_id: athlete_recovery
   target_keyword: post-gym high protein noodles
   campaign_type: mixed
@@ -99,15 +99,15 @@ campaigns:
   - pages/campaign_landing_c.html
   start_date: '2026-01-16'
   end_date: '2026-03-16'
-  tracking_id: campaign_003_opt_r3
+  tracking_id: campaign_003_opt_r5
   description: 'Optimization campaign based on winning keywords: post-gym high protein
     noodles, post-gym high protein noodles in Old City, post-gym high protein noodles
     in Nimman'
 _metadata:
   optimization_metadata:
-    nomad_focus_quiet_lunch_opt_r3:
-      parent_campaign_id: nomad_focus_quiet_lunch_opt_r2
-      optimization_round: 3
+    nomad_focus_quiet_lunch_opt_r5:
+      parent_campaign_id: nomad_focus_quiet_lunch_opt_r4
+      optimization_round: 5
       lineage_path:
       - nomad_focus_quiet_lunch
       original_keyword: quiet lunch noodle shop
@@ -118,9 +118,9 @@ _metadata:
       - quiet lunch noodle shop for breakfast
       - quiet lunch noodle shop for lunch
       - quiet lunch noodle shop (cashless)
-    signature_dish_promo_opt_r3:
-      parent_campaign_id: signature_dish_promo_opt_r2
-      optimization_round: 3
+    signature_dish_promo_opt_r5:
+      parent_campaign_id: signature_dish_promo_opt_r4
+      optimization_round: 5
       lineage_path:
       - signature_dish_promo
       original_keyword: signature noodle dish
@@ -131,9 +131,9 @@ _metadata:
       - signature noodle dish for breakfast
       - signature noodle dish for lunch
       - signature noodle dish (cashless)
-    athlete_recovery_post_gym_opt_r3:
-      parent_campaign_id: athlete_recovery_post_gym_opt_r2
-      optimization_round: 3
+    athlete_recovery_post_gym_opt_r5:
+      parent_campaign_id: athlete_recovery_post_gym_opt_r4
+      optimization_round: 5
       lineage_path:
       - athlete_recovery_post_gym
       original_keyword: post-gym high protein noodles
@@ -144,5 +144,5 @@ _metadata:
       - post-gym high protein noodles for breakfast
       - post-gym high protein noodles for lunch
       - post-gym high protein noodles (cashless)
-  generated_at: '2026-01-15T18:05:38.526975'
+  generated_at: '2026-01-15T19:14:15.247969'
   source_manifest: output\campaigns\campaign_manifest.json
