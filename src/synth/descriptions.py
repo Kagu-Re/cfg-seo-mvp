@@ -98,12 +98,11 @@ def _apply_sentence_patterns(
     
     # If we have multiple components, try rhythm-aware combination
     if len(component_texts) >= 2:
-        # Get rhythm thresholds (defaults from policy)
-        min_variance = 0.3
-        min_diversity = 0.5
-        if rhythm_thresholds:
-            min_variance = rhythm_thresholds.get("sentence_length_variance", 0.3)
-            min_diversity = rhythm_thresholds.get("punctuation_diversity", 0.5)
+        # Get rhythm thresholds (load from policy if not provided)
+        if rhythm_thresholds is None:
+            rhythm_thresholds = load_rhythm_thresholds()
+        min_variance = rhythm_thresholds.get("sentence_length_variance", 0.3)
+        min_diversity = rhythm_thresholds.get("punctuation_diversity", 0.5)
         
         # Try rhythm-aware combination
         try:
@@ -207,11 +206,8 @@ def generate_shop_descriptions(
         if sentence_patterns:
             shop_patterns = sentence_patterns.get("shop_description_patterns", {})
             
-            # Rhythm thresholds (defaults from policy, can be overridden)
-            rhythm_thresholds = {
-                "sentence_length_variance": 0.3,
-                "punctuation_diversity": 0.5
-            }
+            # Rhythm thresholds (load from policy bundle)
+            rhythm_thresholds = load_rhythm_thresholds()
             
             # Apply patterns to combine components into full descriptions with rhythm awareness
             front_blocks = _apply_sentence_patterns(rng, front_components_dict, shop_patterns.get("front", {}), shop.area, rhythm_thresholds)
@@ -475,6 +471,7 @@ def _generate_kitchen_description(
     # Generate components separately for rhythm-aware combination
     if specialty_mod:
         # Multi-sentence: combine with rhythm
+        rhythm_thresholds = load_rhythm_thresholds()
         components = [
             f"{rng.choice(kitchen_clean).capitalize()} with {rng.choice(efficiency)} workflow",
             f"{specialty_mod.capitalize()}"
@@ -482,8 +479,8 @@ def _generate_kitchen_description(
         return combine_with_rhythm(
             rng,
             components,
-            min_variance=0.3,
-            min_punct_diversity=0.5,
+            min_variance=rhythm_thresholds.get("sentence_length_variance", 0.3),
+            min_punct_diversity=rhythm_thresholds.get("punctuation_diversity", 0.5),
             max_attempts=10
         )
     else:
@@ -570,11 +567,12 @@ def _generate_ingredients_description(
                 specialty_ingredient.capitalize()
             ]
         
+        rhythm_thresholds = load_rhythm_thresholds()
         return combine_with_rhythm(
             rng,
             components,
-            min_variance=0.3,
-            min_punct_diversity=0.5,
+            min_variance=rhythm_thresholds.get("sentence_length_variance", 0.3),
+            min_punct_diversity=rhythm_thresholds.get("punctuation_diversity", 0.5),
             max_attempts=10
         )
     else:
@@ -589,12 +587,13 @@ def _generate_ingredients_description(
         # Check if result has multiple sentences and apply rhythm enhancement
         sentences = [s.strip() for s in re.split(r'[.!?;]+', result) if s.strip()]
         if len(sentences) >= 2:
+            rhythm_thresholds = load_rhythm_thresholds()
             components = [s.strip() for s in sentences if s.strip()]
             return combine_with_rhythm(
                 rng,
                 components,
-                min_variance=0.3,
-                min_punct_diversity=0.5,
+                min_variance=rhythm_thresholds.get("sentence_length_variance", 0.3),
+                min_punct_diversity=rhythm_thresholds.get("punctuation_diversity", 0.5),
                 max_attempts=10
             )
         
@@ -693,20 +692,22 @@ def enhance_menu_item_description(
                 components = [s.strip() for s in sentences if s.strip()]
                 if len(components) >= 2:
                     # Use combine_with_rhythm to create better rhythm
+                    rhythm_thresholds = load_rhythm_thresholds()
                     combined_text = combine_with_rhythm(
                         rng,
                         components,
-                        min_variance=0.3,
-                        min_punct_diversity=0.5,
+                        min_variance=rhythm_thresholds.get("sentence_length_variance", 0.3),
+                        min_punct_diversity=rhythm_thresholds.get("punctuation_diversity", 0.5),
                         max_attempts=10
                     )
                 else:
                     # Fallback to enhance_text_rhythm if combine fails
+                    rhythm_thresholds = load_rhythm_thresholds()
                     combined_text = enhance_text_rhythm(
                         rng,
                         combined_text,
-                        target_variance=0.3,
-                        target_diversity=0.5
+                        target_variance=rhythm_thresholds.get("sentence_length_variance", 0.3),
+                        target_diversity=rhythm_thresholds.get("punctuation_diversity", 0.5)
                     )
             
             return combined_text
@@ -750,20 +751,22 @@ def enhance_menu_item_description(
         components = [s.strip() for s in sentences if s.strip()]
         if len(components) >= 2:
             # Use combine_with_rhythm to create better rhythm
+            rhythm_thresholds = load_rhythm_thresholds()
             combined_text = combine_with_rhythm(
                 rng,
                 components,
-                min_variance=0.3,
-                min_punct_diversity=0.5,
+                min_variance=rhythm_thresholds.get("sentence_length_variance", 0.3),
+                min_punct_diversity=rhythm_thresholds.get("punctuation_diversity", 0.5),
                 max_attempts=10
             )
         else:
             # Fallback to enhance_text_rhythm if combine fails
+            rhythm_thresholds = load_rhythm_thresholds()
             combined_text = enhance_text_rhythm(
                 rng,
                 combined_text,
-                target_variance=0.3,
-                target_diversity=0.5
+                target_variance=rhythm_thresholds.get("sentence_length_variance", 0.3),
+                target_diversity=rhythm_thresholds.get("punctuation_diversity", 0.5)
             )
     
     return combined_text

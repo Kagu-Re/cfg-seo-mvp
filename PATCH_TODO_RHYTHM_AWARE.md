@@ -79,11 +79,13 @@ Bake rhythm awareness into content generation to prevent rhythm issues from the 
   - [ ] Update `_generate_ingredients_description()` to use rhythm-aware combination
   - [ ] When combining multiple sentences, use `combine_with_rhythm()`
 
-- [ ] R2.3: Load rhythm thresholds from policy [P1]
-  - [ ] Read `sentence_length_variance` threshold from policy bundle
-  - [ ] Read `punctuation_diversity` threshold from policy bundle
-  - [ ] Pass thresholds to rhythm functions
-  - [ ] Default to 0.3 and 0.5 if not in policy
+- [x] R2.3: Load rhythm thresholds from policy [P1] ✅
+  - [x] Read `sentence_length_variance` threshold from policy bundle ✅
+  - [x] Read `punctuation_diversity` threshold from policy bundle ✅
+  - [x] Pass thresholds to rhythm functions ✅
+  - [x] Default to 0.3 and 0.5 if not in policy ✅
+  - Created `load_rhythm_thresholds()` in `src/harness/config.py`
+  - Updated all hardcoded threshold values to use loaded thresholds
 
 **Win condition**: Description generation produces text with better rhythm metrics.
 

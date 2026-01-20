@@ -247,14 +247,16 @@ def _generate_unique_description(
             # Apply rhythm-aware enhancement if we have multiple sentences
             import re
             from src.synth.rhythm_aware import enhance_text_rhythm
+            from src.harness.config import load_rhythm_thresholds
             sentences = [s.strip() for s in re.split(r'[.!?;]+', result) if s.strip()]
             if len(sentences) >= 2:
                 # Use rhythm-aware enhancement to improve punctuation diversity
+                rhythm_thresholds = load_rhythm_thresholds()
                 result = enhance_text_rhythm(
                     rng,
                     result,
-                    target_variance=0.3,
-                    target_diversity=0.5
+                    target_variance=rhythm_thresholds.get("sentence_length_variance", 0.3),
+                    target_diversity=rhythm_thresholds.get("punctuation_diversity", 0.5)
                 )
             
             return result
