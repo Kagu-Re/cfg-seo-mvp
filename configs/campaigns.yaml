@@ -149,7 +149,7 @@ campaigns:
         - "headline_focus"      # Headline-driven ads
         - "cta_style"           # CTA-focused variations
         - "social_proof"        # Social proof emphasis
-        - "benefit_highlight"   # Benefit-focused messaging
+        - "layout_style"        # Layout-focused variations
     
     # All ad templates to showcase different layouts
     ad_templates:
