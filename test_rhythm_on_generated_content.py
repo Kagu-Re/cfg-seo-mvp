@@ -87,8 +87,9 @@ def test_rhythm_on_generated_pages():
     
     # Find generated HTML files
     output_dirs = [
-        Path("output_test/campaigns"),
-        Path("output_test_with/campaigns"),
+        Path("output_test_rhythm/campaigns"),  # New generation with rhythm-aware
+        Path("output_test/campaigns"),  # Baseline (if exists)
+        Path("output_test_with/campaigns"),  # Alternative baseline (if exists)
     ]
     
     results = []
@@ -165,7 +166,9 @@ def test_rhythm_on_description_blocks():
     harness = Harness()
     
     # Try to load shop data from manifest or generated files
-    manifest_path = Path("output_test/campaigns/campaign_manifest.json")
+    manifest_path = Path("output_test_rhythm/campaigns/campaign_manifest.json")
+    if not manifest_path.exists():
+        manifest_path = Path("output_test/campaigns/campaign_manifest.json")
     if not manifest_path.exists():
         manifest_path = Path("output_test_with/campaigns/campaign_manifest.json")
     
@@ -312,13 +315,27 @@ def main():
     print(f"    - In HTML pages: {len(page_results)}")
     print(f"    - In description blocks: {len(desc_results)}")
     
+    # Baseline comparison (from previous test run)
+    baseline_issues = 4  # From initial test run
     if total_issues > 0:
+        improvement_pct = ((baseline_issues - total_issues) / baseline_issues * 100) if baseline_issues > 0 else 0
+        print(f"\n  [IMPROVEMENT] Baseline had {baseline_issues} issues")
+        if improvement_pct > 0:
+            print(f"    Reduction: {improvement_pct:.1f}% ({baseline_issues} -> {total_issues})")
+        elif improvement_pct < 0:
+            print(f"    Increase: {abs(improvement_pct):.1f}% ({baseline_issues} -> {total_issues})")
+        else:
+            print(f"    No change: {baseline_issues} -> {total_issues}")
+        
         print(f"\n  [ACTION] Consider:")
         print(f"    - Reviewing content generation to add more sentence variety")
         print(f"    - Using repair system to fix detected rhythm issues")
         print(f"    - Adjusting rhythm thresholds if needed")
     else:
-        print(f"\n  [OK] No rhythm issues detected in generated content")
+        improvement_pct = 100.0 if baseline_issues > 0 else 0
+        print(f"\n  [SUCCESS] No rhythm issues detected in generated content!")
+        if baseline_issues > 0:
+            print(f"    Improvement: {improvement_pct:.1f}% reduction ({baseline_issues} -> 0)")
         print(f"    Note: Rhythm validators require multiple sentences to detect issues")
         print(f"    Single-sentence content (like headlines) won't trigger rhythm warnings")
     
