@@ -472,13 +472,28 @@ def _generate_kitchen_description(
         elif "traditional recipes" in specialties:
             specialty_mod = "uses traditional preparation methods"
     
-    templates = [
-        f"{rng.choice(kitchen_clean).capitalize()} with {rng.choice(efficiency)} workflow. {specialty_mod.capitalize()}." if specialty_mod else f"{rng.choice(kitchen_clean).capitalize()} with {rng.choice(efficiency)} workflow.",
-        f"The cooking area is {rng.choice(efficiency)} and maintains {rng.choice(kitchen_clean)}. {specialty_mod.capitalize()}." if specialty_mod else f"The cooking area is {rng.choice(efficiency)} and maintains {rng.choice(kitchen_clean)}.",
-        f"{rng.choice(kitchen_clean).capitalize()}, {rng.choice(efficiency)}. {specialty_mod.capitalize()}." if specialty_mod else f"{rng.choice(kitchen_clean).capitalize()}, {rng.choice(efficiency)}.",
-    ]
-    
-    return rng.choice(templates)
+    # Generate components separately for rhythm-aware combination
+    if specialty_mod:
+        # Multi-sentence: combine with rhythm
+        components = [
+            f"{rng.choice(kitchen_clean).capitalize()} with {rng.choice(efficiency)} workflow",
+            f"{specialty_mod.capitalize()}"
+        ]
+        return combine_with_rhythm(
+            rng,
+            components,
+            min_variance=0.3,
+            min_punct_diversity=0.5,
+            max_attempts=10
+        )
+    else:
+        # Single sentence: return as-is
+        templates = [
+            f"{rng.choice(kitchen_clean).capitalize()} with {rng.choice(efficiency)} workflow.",
+            f"The cooking area is {rng.choice(efficiency)} and maintains {rng.choice(kitchen_clean)}.",
+            f"{rng.choice(kitchen_clean).capitalize()}, {rng.choice(efficiency)}.",
+        ]
+        return rng.choice(templates)
 
 def _generate_ingredients_description(
     rng: Random,
@@ -531,13 +546,59 @@ def _generate_ingredients_description(
         elif "vegetarian options" in specialties:
             specialty_ingredient = "offers quality vegetarian options"
     
-    templates = [
-        f"Uses {rng.choice(quality_desc)} with {rng.choice(protein_focus)}. {rng.choice(oil_desc).capitalize()} preparation. {specialty_ingredient.capitalize()}." if specialty_ingredient else f"Uses {rng.choice(quality_desc)} with {rng.choice(protein_focus)}. {rng.choice(oil_desc).capitalize()} preparation.",
-        f"{rng.choice(quality_desc).capitalize()} form the base, with {rng.choice(protein_focus)}. {specialty_ingredient.capitalize()}." if specialty_ingredient else f"{rng.choice(quality_desc).capitalize()} form the base, with {rng.choice(protein_focus)}.",
-        f"Ingredients are {rng.choice(quality_desc)} and prepared in a {rng.choice(oil_desc)} style. {specialty_ingredient.capitalize()}." if specialty_ingredient else f"Ingredients are {rng.choice(quality_desc)} and prepared in a {rng.choice(oil_desc)} style.",
-    ]
-    
-    return rng.choice(templates)
+    # Generate components separately for rhythm-aware combination
+    if specialty_ingredient:
+        # Multi-sentence: combine with rhythm
+        # Create base sentence components
+        base_options = [
+            f"Uses {rng.choice(quality_desc)} with {rng.choice(protein_focus)}",
+            f"{rng.choice(quality_desc).capitalize()} form the base, with {rng.choice(protein_focus)}",
+            f"Ingredients are {rng.choice(quality_desc)} and prepared in a {rng.choice(oil_desc)} style"
+        ]
+        base_sentence = rng.choice(base_options)
+        
+        # Add oil preparation if not already included
+        if "prepared" not in base_sentence.lower():
+            components = [
+                base_sentence,
+                f"{rng.choice(oil_desc).capitalize()} preparation",
+                specialty_ingredient.capitalize()
+            ]
+        else:
+            components = [
+                base_sentence,
+                specialty_ingredient.capitalize()
+            ]
+        
+        return combine_with_rhythm(
+            rng,
+            components,
+            min_variance=0.3,
+            min_punct_diversity=0.5,
+            max_attempts=10
+        )
+    else:
+        # Single or two sentences: check and combine if needed
+        templates = [
+            f"Uses {rng.choice(quality_desc)} with {rng.choice(protein_focus)}. {rng.choice(oil_desc).capitalize()} preparation.",
+            f"{rng.choice(quality_desc).capitalize()} form the base, with {rng.choice(protein_focus)}.",
+            f"Ingredients are {rng.choice(quality_desc)} and prepared in a {rng.choice(oil_desc)} style.",
+        ]
+        result = rng.choice(templates)
+        
+        # Check if result has multiple sentences and apply rhythm enhancement
+        sentences = [s.strip() for s in re.split(r'[.!?;]+', result) if s.strip()]
+        if len(sentences) >= 2:
+            components = [s.strip() for s in sentences if s.strip()]
+            return combine_with_rhythm(
+                rng,
+                components,
+                min_variance=0.3,
+                min_punct_diversity=0.5,
+                max_attempts=10
+            )
+        
+        return result
 
 def enhance_menu_item_description(
     rng: Random,
