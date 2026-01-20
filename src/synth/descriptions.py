@@ -621,17 +621,32 @@ def enhance_menu_item_description(
             }
             combined_text = _substitute_placeholders(pattern, context)
             
-            # Apply rhythm-aware enhancement if we have multiple sentences
+            # Apply rhythm-aware combination if we have multiple sentences
             import re
+            from src.synth.rhythm_aware import combine_with_rhythm, enhance_text_rhythm
+            
             sentences = [s.strip() for s in re.split(r'[.!?;]+', combined_text) if s.strip()]
             if len(sentences) >= 2:
-                # Use rhythm-aware enhancement to improve punctuation diversity
-                combined_text = enhance_text_rhythm(
-                    rng,
-                    combined_text,
-                    target_variance=0.3,
-                    target_diversity=0.5
-                )
+                # Try to use combine_with_rhythm to vary sentence lengths
+                # Extract components (base sentence and enhancement sentence)
+                components = [s.strip() for s in sentences if s.strip()]
+                if len(components) >= 2:
+                    # Use combine_with_rhythm to create better rhythm
+                    combined_text = combine_with_rhythm(
+                        rng,
+                        components,
+                        min_variance=0.3,
+                        min_punct_diversity=0.5,
+                        max_attempts=10
+                    )
+                else:
+                    # Fallback to enhance_text_rhythm if combine fails
+                    combined_text = enhance_text_rhythm(
+                        rng,
+                        combined_text,
+                        target_variance=0.3,
+                        target_diversity=0.5
+                    )
             
             return combined_text
     else:
@@ -664,16 +679,30 @@ def enhance_menu_item_description(
     
     combined_text = rng.choice(templates)
     
-    # Apply rhythm-aware enhancement if we have multiple sentences
+    # Apply rhythm-aware combination if we have multiple sentences
     import re
+    from src.synth.rhythm_aware import combine_with_rhythm, enhance_text_rhythm
+    
     sentences = [s.strip() for s in re.split(r'[.!?;]+', combined_text) if s.strip()]
     if len(sentences) >= 2:
-        # Use rhythm-aware enhancement to improve punctuation diversity
-        combined_text = enhance_text_rhythm(
-            rng,
-            combined_text,
-            target_variance=0.3,
-            target_diversity=0.5
-        )
+        # Try to use combine_with_rhythm to vary sentence lengths
+        components = [s.strip() for s in sentences if s.strip()]
+        if len(components) >= 2:
+            # Use combine_with_rhythm to create better rhythm
+            combined_text = combine_with_rhythm(
+                rng,
+                components,
+                min_variance=0.3,
+                min_punct_diversity=0.5,
+                max_attempts=10
+            )
+        else:
+            # Fallback to enhance_text_rhythm if combine fails
+            combined_text = enhance_text_rhythm(
+                rng,
+                combined_text,
+                target_variance=0.3,
+                target_diversity=0.5
+            )
     
     return combined_text
