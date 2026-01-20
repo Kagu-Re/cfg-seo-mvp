@@ -243,6 +243,20 @@ def _generate_unique_description(
             result = _substitute_placeholders(pattern, context)
             if not result.endswith('.'):
                 result += "."
+            
+            # Apply rhythm-aware enhancement if we have multiple sentences
+            import re
+            from src.synth.rhythm_aware import enhance_text_rhythm
+            sentences = [s.strip() for s in re.split(r'[.!?;]+', result) if s.strip()]
+            if len(sentences) >= 2:
+                # Use rhythm-aware enhancement to improve punctuation diversity
+                result = enhance_text_rhythm(
+                    rng,
+                    result,
+                    target_variance=0.3,
+                    target_diversity=0.5
+                )
+            
             return result
     
     # Fallback to original hardcoded templates

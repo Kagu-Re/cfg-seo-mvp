@@ -10,7 +10,7 @@ from src.synth.description_taxonomy import (
     generate_kitchen_description_components,
     generate_ingredients_description_components
 )
-from src.synth.rhythm_aware import combine_with_rhythm
+from src.synth.rhythm_aware import combine_with_rhythm, enhance_text_rhythm
 
 
 def _substitute_placeholders(pattern: str, context: Dict[str, Any]) -> str:
@@ -619,7 +619,21 @@ def enhance_menu_item_description(
                 "oil_adjective": rng.choice(oil_desc),
                 "signature_prefix": enhancement_prefix.rstrip(" - ") if enhancement_prefix else ""
             }
-            return _substitute_placeholders(pattern, context)
+            combined_text = _substitute_placeholders(pattern, context)
+            
+            # Apply rhythm-aware enhancement if we have multiple sentences
+            import re
+            sentences = [s.strip() for s in re.split(r'[.!?;]+', combined_text) if s.strip()]
+            if len(sentences) >= 2:
+                # Use rhythm-aware enhancement to improve punctuation diversity
+                combined_text = enhance_text_rhythm(
+                    rng,
+                    combined_text,
+                    target_variance=0.3,
+                    target_diversity=0.5
+                )
+            
+            return combined_text
     else:
         # Fallback to original hardcoded logic
         spice_desc = {
@@ -648,4 +662,18 @@ def enhance_menu_item_description(
         f"{base_clean}. {enhancement_prefix}{rng.choice(spice_desc).capitalize()} and {rng.choice(oil_desc)}.",
     ]
     
-    return rng.choice(templates)
+    combined_text = rng.choice(templates)
+    
+    # Apply rhythm-aware enhancement if we have multiple sentences
+    import re
+    sentences = [s.strip() for s in re.split(r'[.!?;]+', combined_text) if s.strip()]
+    if len(sentences) >= 2:
+        # Use rhythm-aware enhancement to improve punctuation diversity
+        combined_text = enhance_text_rhythm(
+            rng,
+            combined_text,
+            target_variance=0.3,
+            target_diversity=0.5
+        )
+    
+    return combined_text
