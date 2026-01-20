@@ -118,3 +118,60 @@ campaigns:
     end_date: "2026-04-01"
     tracking_id: "campaign_003"
     description: "Promote high-protein noodle shops and dishes for post-workout recovery"
+
+  # Demo campaign: Rhythm & Persuasion Showcase
+  # This campaign demonstrates the new rhythm-aware and persuasion-aware generation system
+  - id: "rhythm_persuasion_demo"
+    name: "Rhythm & Persuasion Demo Campaign"
+    campaign_type: "mixed"  # Both shops and items for full demonstration
+    persona_id: "local_explorer"
+    target_keyword: "authentic local noodle experience"
+    
+    selection:
+      method: "score_based"
+      top_n: 6  # Select 6 shops for variety
+      min_score: 60.0  # Good match for local_explorer persona
+      filters:
+        area: ["Old City", "Nimman"]  # Focus on popular areas
+        price_band: ["$", "$$"]  # Accessible pricing
+    
+    # For mixed campaigns, items are selected from selected shops
+    item_selection:
+      items_per_shop: 2  # Select 2 items per shop (1 common + 1 unique ideally)
+      prefer_signature: true  # Prefer signature dishes to showcase unique descriptions
+      min_item_score: 70.0  # High-quality items
+    
+    # A/B testing: Multiple variations to showcase rhythm diversity
+    ab_test:
+      enabled: true
+      variations_per_campaign: 4  # Generate 4 variations to show diversity
+      variation_types:
+        - "headline_focus"      # Headline-driven ads
+        - "cta_style"           # CTA-focused variations
+        - "social_proof"        # Social proof emphasis
+        - "benefit_highlight"   # Benefit-focused messaging
+    
+    # All ad templates to showcase different layouts
+    ad_templates:
+      - "ads/shop_promotion_a.html"  # Headline focus
+      - "ads/shop_promotion_b.html"  # CTA style
+      - "ads/shop_promotion_c.html"  # Social proof
+      - "ads/item_promotion_a.html"  # Item headline focus
+      - "ads/item_promotion_b.html"  # Item with shop context
+      - "ads/item_promotion_c.html"  # Item social proof
+    
+    # All landing templates to show different page structures
+    landing_templates:
+      - "pages/campaign_landing_a.html"  # Headline focus
+      - "pages/campaign_landing_b.html"  # CTA style
+      - "pages/campaign_landing_c.html"  # Social proof
+    
+    # Campaign metadata
+    start_date: "2026-01-25"
+    end_date: "2026-03-25"
+    tracking_id: "campaign_demo_001"
+    description: "Demo campaign showcasing rhythm-aware generation, persuasion balance, and multi-variation A/B testing. Features shops with multi-sentence descriptions and signature dishes with enhanced rhythm."
+    
+    # Additional campaign features to demonstrate system
+    show_subheadline: true  # Enable subheadlines for more text variety
+    show_reviews: true      # Include social proof elements
