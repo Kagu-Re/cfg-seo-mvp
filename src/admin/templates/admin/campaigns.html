@@ -62,9 +62,17 @@ function loadCampaigns() {
                 <div class="campaign-card">
                     <div class="campaign-header">
                         <h3>${campaign.name || campaign.id}</h3>
-                        <span class="campaign-badge ${campaign.winner_variation_id ? 'has-winner' : 'no-winner'}">
-                            ${campaign.winner_variation_id ? 'Winner' : 'No Winner'}
-                        </span>
+                        <div class="campaign-badges">
+                            <span class="campaign-badge ${campaign.winner_variation_id ? 'has-winner' : 'no-winner'}">
+                                ${campaign.winner_variation_id ? 'Winner' : 'No Winner'}
+                            </span>
+                            ${campaign.warning_count > 0 ? `
+                                <span class="campaign-badge warning-badge ${campaign.warning_score < 0.7 ? 'error' : (campaign.warning_score < 0.9 ? 'warn' : 'info')}" 
+                                      title="Warning Score: ${campaign.warning_score.toFixed(3)}">
+                                    ⚠ ${campaign.warning_count} Warning${campaign.warning_count !== 1 ? 's' : ''}
+                                </span>
+                            ` : ''}
+                        </div>
                     </div>
                     <div class="campaign-details">
                         <p><strong>ID:</strong> ${campaign.id}</p>
@@ -72,6 +80,10 @@ function loadCampaigns() {
                         <p><strong>Type:</strong> ${campaign.type}</p>
                         <p><strong>Variations:</strong> ${campaign.variation_count}</p>
                         ${campaign.winner_variation_id ? `<p><strong>Winner:</strong> ${campaign.winner_variation_id}</p>` : ''}
+                        ${campaign.warning_count > 0 ? `
+                            <p><strong>Warning Score:</strong> <span class="${campaign.warning_score < 0.7 ? 'error' : (campaign.warning_score < 0.9 ? 'warn' : '')}">${campaign.warning_score.toFixed(3)}</span></p>
+                            <p><strong>Warnings:</strong> ${campaign.warning_count} (Errors: ${campaign.warnings_by_severity?.error || 0}, Warnings: ${campaign.warnings_by_severity?.warn || 0})</p>
+                        ` : ''}
                     </div>
                     <div class="campaign-variations">
                         <h4>Variations</h4>

@@ -1,0 +1,139 @@
+# Relations Graph v1 - Concept relationships
+version: "1.0"
+metadata:
+  schema_version: 1
+  last_updated: "2026-01-20"
+  description: "Relations between concepts (hierarchy, dependencies, constraints)"
+
+relations:
+  # Persona → Trait requirements
+  - source: "persona.nomad_focus"
+    relation_type: "requires"
+    target: "trait.quiet"
+    weight: 1.5
+    description: "Nomad focus requires quiet environment"
+  
+  - source: "persona.nomad_focus"
+    relation_type: "requires"
+    target: "trait.fast_service"
+    weight: 1.2
+    description: "Nomad focus requires fast service"
+  
+  - source: "persona.athlete_recovery"
+    relation_type: "requires"
+    target: "trait.high_protein"
+    weight: 1.3
+    description: "Athlete recovery requires high protein"
+  
+  - source: "persona.athlete_recovery"
+    relation_type: "requires"
+    target: "constraint.digestion_safe"
+    weight: 1.2
+    description: "Athlete recovery requires digestion-safe food"
+  
+  - source: "persona.budget_survival"
+    relation_type: "requires"
+    target: "trait.affordable"
+    weight: 1.4
+    description: "Budget survival requires affordability"
+  
+  - source: "persona.local_explorer"
+    relation_type: "requires"
+    target: "trait.authentic"
+    weight: 1.1
+    description: "Local explorer requires authentic experience"
+  
+  # Intent → Trait requirements
+  - source: "intent.quiet_lunch"
+    relation_type: "requires"
+    target: "trait.quiet"
+    weight: 1.5
+    description: "Quiet lunch requires quiet environment"
+  
+  - source: "intent.recovery_meal"
+    relation_type: "requires"
+    target: "trait.high_protein"
+    weight: 1.3
+    description: "Recovery meal requires high protein"
+  
+  - source: "intent.budget_meal"
+    relation_type: "requires"
+    target: "trait.affordable"
+    weight: 1.4
+    description: "Budget meal requires affordability"
+  
+  - source: "intent.authentic_experience"
+    relation_type: "requires"
+    target: "trait.authentic"
+    weight: 1.2
+    description: "Authentic experience requires authentic traits"
+  
+  # Hierarchy relations (broader/narrower)
+  - source: "intent.quiet_lunch"
+    relation_type: "broader"
+    target: "intent.lunch"
+    description: "Quiet lunch is a type of lunch"
+  
+  - source: "intent.recovery_meal"
+    relation_type: "broader"
+    target: "intent.meal"
+    description: "Recovery meal is a type of meal"
+  
+  # Constraint conflicts (cannot_coexist)
+  - source: "constraint.low_risk"
+    relation_type: "cannot_coexist"
+    target: "trait.authentic"
+    weight: 0.8
+    description: "Low risk preference conflicts with adventurous authentic experiences"
+  
+  - source: "constraint.work_friendly"
+    relation_type: "cannot_coexist"
+    target: "intent.authentic_experience"
+    weight: 0.6
+    description: "Work-friendly environments often conflict with authentic local spots"
+  
+  # Logical entailments (implies)
+  - source: "offer.quiet_workspace"
+    relation_type: "implies"
+    target: "trait.quiet"
+    description: "Quiet workspace implies quiet trait"
+  
+  - source: "offer.quiet_workspace"
+    relation_type: "implies"
+    target: "constraint.work_friendly"
+    description: "Quiet workspace implies work-friendly constraint"
+  
+  - source: "offer.recovery_nutrition"
+    relation_type: "implies"
+    target: "trait.high_protein"
+    description: "Recovery nutrition implies high protein"
+  
+  - source: "offer.recovery_nutrition"
+    relation_type: "implies"
+    target: "constraint.digestion_safe"
+    description: "Recovery nutrition implies digestion-safe constraint"
+  
+  # Related concepts (related_to)
+  - source: "persona.nomad_focus"
+    relation_type: "related_to"
+    target: "intent.quiet_lunch"
+    weight: 0.9
+    description: "Nomad focus is related to quiet lunch intent"
+  
+  - source: "persona.athlete_recovery"
+    relation_type: "related_to"
+    target: "intent.recovery_meal"
+    weight: 0.9
+    description: "Athlete recovery is related to recovery meal intent"
+  
+  - source: "persona.budget_survival"
+    relation_type: "related_to"
+    target: "intent.budget_meal"
+    weight: 0.9
+    description: "Budget survival is related to budget meal intent"
+  
+  - source: "persona.local_explorer"
+    relation_type: "related_to"
+    target: "intent.authentic_experience"
+    weight: 0.9
+    description: "Local explorer is related to authentic experience intent"

@@ -1,6 +1,34 @@
+# Virtual environments
 .venv/
+venv/
+
+# Python cache/artifacts
 __pycache__/
-*.pyc
-output/
-data/synth/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Environment/local settings
 .env
+.env.*
+.python-version
+
+# Build/output artifacts (generated site content)
+output/
+output_*/
+out_searchshot/
+
+# Generated data/logs
+data/synth/
+data/audit/*.log
+
+# OS/Editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

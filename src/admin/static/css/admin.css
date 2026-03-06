@@ -134,6 +134,46 @@ h2 {
     color: white;
 }
 
+.campaign-badges {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.warning-badge {
+    background-color: #ffc107;
+    color: #333;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+.warning-badge.error {
+    background-color: #dc3545;
+    color: white;
+}
+
+.warning-badge.warn {
+    background-color: #ffc107;
+    color: #333;
+}
+
+.warning-badge.info {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.error {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.warn {
+    color: #ffc107;
+    font-weight: bold;
+}
+
 .campaign-details p {
     margin: 0.5rem 0;
 }

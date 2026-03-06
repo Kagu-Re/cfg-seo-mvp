@@ -1,0 +1,83 @@
+# Concept Mapping - Maps existing configs to concept IDs
+version: "1.0"
+metadata:
+  schema_version: 1
+  last_updated: "2026-01-20"
+  description: "Mapping from existing personas/keywords/traits to concept IDs"
+
+# Persona ID to concept ID mapping
+persona_mapping:
+  nomad_focus: "persona.nomad_focus"
+  athlete_recovery: "persona.athlete_recovery"
+  budget_survival: "persona.budget_survival"
+  local_explorer: "persona.local_explorer"
+
+# Keyword to intent concept mapping
+keyword_mapping:
+  # Nomad Focus keywords
+  "quiet lunch noodle shop": "intent.quiet_lunch"
+  "quiet lunch": "intent.quiet_lunch"
+  "work-friendly noodles": "intent.quiet_lunch"
+  "fast lunch noodles": "intent.quiet_lunch"
+  
+  # Athlete Recovery keywords
+  "post-gym noodles": "intent.recovery_meal"
+  "post-gym meal": "intent.recovery_meal"
+  "high-protein noodle soup": "intent.recovery_meal"
+  "light broth noodles": "intent.recovery_meal"
+  "recovery meal": "intent.recovery_meal"
+  
+  # Budget Survival keywords
+  "cheap noodles": "intent.budget_meal"
+  "best value noodle shop": "intent.budget_meal"
+  "budget noodle bowl": "intent.budget_meal"
+  "cheap meal": "intent.budget_meal"
+  "budget meal": "intent.budget_meal"
+  
+  # Local Explorer keywords
+  "local noodle shop": "intent.authentic_experience"
+  "authentic noodles": "intent.authentic_experience"
+  "street noodles": "intent.authentic_experience"
+  "local favorite": "intent.authentic_experience"
+
+# Trait label to trait concept mapping
+trait_mapping:
+  # Direct trait mappings
+  "Quiet": "trait.quiet"
+  "Fast service": "trait.fast_service"
+  "High protein": "trait.high_protein"
+  "Clean": "trait.clean"
+  "Cheap": "trait.affordable"
+  "Local vibe": "trait.authentic"
+  "Authentic feel": "trait.authentic"
+  
+  # Trait ID to concept mappings (from traits.yaml)
+  "noise_level": "trait.quiet"  # Low noise = quiet
+  "speed_service": "trait.fast_service"
+  "wait_time": "trait.fast_service"  # Low wait = fast
+  "protein_density": "trait.high_protein"
+  "cleanliness": "trait.clean"
+  "price_value": "trait.affordable"
+  "tourist_density": "trait.authentic"  # Low tourist = authentic
+
+# Constraint mappings (from persona traits and keywords)
+constraint_mapping:
+  "Low friction": "constraint.work_friendly"
+  "Predictable digestion": "constraint.digestion_safe"
+  "Not too oily": "constraint.digestion_safe"
+  "low spice": "constraint.digestion_safe"
+  "light broth": "constraint.digestion_safe"
+
+# Offer mappings (derived from persona + intent combinations)
+offer_mapping:
+  # Nomad Focus + Quiet Lunch = Quiet Workspace
+  "quiet_workspace": "offer.quiet_workspace"
+  "work_friendly": "offer.quiet_workspace"
+  
+  # Athlete Recovery + Recovery Meal = Recovery Nutrition
+  "recovery_nutrition": "offer.recovery_nutrition"
+  "post_workout": "offer.recovery_nutrition"
+  
+  # Budget Survival + Budget Meal = Budget Value
+  "budget_value": "offer.budget_value"
+  "value_meal": "offer.budget_value"

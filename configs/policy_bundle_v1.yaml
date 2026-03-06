@@ -1,0 +1,39 @@
+# PolicyBundle v1 - Policy configuration for content generation harness
+version: "1.0"
+metadata:
+  schema_version: 1
+  last_updated: "2026-01-20"
+  description: "Policy configuration for semantic vocabulary harness"
+
+# Text-level policies (rendering and rhythm quality)
+text_level_policies:
+  # Keyword dominance threshold (ratio of words)
+  keyword_dominance_threshold: 0.02  # 2% maximum for any keyword
+  
+  # Phrase reuse distance (minimum sentences between repeats)
+  phrase_reuse_distance: 3  # sentences
+  
+  # Rhythm thresholds
+  rhythm_thresholds:
+    # Minimum coefficient of variation for sentence lengths
+    sentence_length_variance: 0.3
+    # Minimum punctuation diversity (unique types / total punctuation)
+    punctuation_diversity: 0.5
+
+# Persuasion distribution policies
+persuasion_distribution:
+  # Maximum ratio of urgency markers (words)
+  urgency_max_ratio: 0.3  # 30%
+  
+  # Whether proof is required
+  proof_required: false  # Optional for now
+
+# Claims policy (from claims_policy.yaml)
+claims_policy:
+  assert_threshold: 0.60  # Minimum confidence for strong claims
+  hint_threshold: 0.30    # Minimum confidence for hedged claims
+
+# Labels (from claims_policy.yaml)
+labels:
+  verified_min: 0.75
+  likely_min: 0.45

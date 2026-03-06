@@ -1,0 +1,167 @@
+# Concept Registry v1 - Stable semantic vocabulary
+version: "1.0"
+metadata:
+  schema_version: 1
+  last_updated: "2026-01-20"
+  description: "Stable concept registry for semantic vocabulary harness"
+
+concepts:
+  # Persona concepts
+  - concept_id: "persona.nomad_focus"
+    type: "persona"
+    definition: "Persona prioritizing quiet, fast, predictable choices for work"
+    scope_note: "Not focused on authenticity or adventure, prioritizes productivity"
+    examples: ["quiet noodle shop", "work-friendly noodles", "fast lunch"]
+    exclusions: ["loud", "touristy", "adventurous"]
+  
+  - concept_id: "persona.athlete_recovery"
+    type: "persona"
+    definition: "Persona prioritizing protein-rich, digestion-safe meals post-workout"
+    scope_note: "Focus on nutrition and recovery, not just taste"
+    examples: ["post-gym noodles", "high-protein soup", "recovery meal"]
+    exclusions: ["greasy", "heavy", "spicy"]
+  
+  - concept_id: "persona.budget_survival"
+    type: "persona"
+    definition: "Persona prioritizing maximum value and affordability"
+    scope_note: "Value-focused, not necessarily quality-focused"
+    examples: ["cheap noodles", "budget meal", "value-packed"]
+    exclusions: ["premium", "expensive", "luxury"]
+  
+  - concept_id: "persona.local_explorer"
+    type: "persona"
+    definition: "Persona seeking authentic, local, less-touristy experiences"
+    scope_note: "Adventure-focused, not convenience-focused"
+    examples: ["local noodle shop", "authentic noodles", "street noodles"]
+    exclusions: ["tourist", "westernized", "chain"]
+  
+  # Intent concepts
+  - concept_id: "intent.quiet_lunch"
+    type: "intent"
+    definition: "Seeking quiet environment for lunch"
+    scope_note: "Different from 'quick lunch' (speed focus) or 'cheap lunch' (price focus)"
+    examples: ["quiet lunch spot", "peaceful meal", "calm dining"]
+    exclusions: ["loud", "busy", "noisy"]
+  
+  - concept_id: "intent.recovery_meal"
+    type: "intent"
+    definition: "Post-workout meal for recovery and protein"
+    scope_note: "Nutrition-focused, not just satisfying hunger"
+    examples: ["post-gym meal", "recovery food", "protein meal"]
+    exclusions: ["indulgent", "comfort food"]
+  
+  - concept_id: "intent.budget_meal"
+    type: "intent"
+    definition: "Affordable meal with good value"
+    scope_note: "Price-conscious, not necessarily quality-conscious"
+    examples: ["cheap meal", "budget food", "value meal"]
+    exclusions: ["premium", "expensive"]
+  
+  - concept_id: "intent.authentic_experience"
+    type: "intent"
+    definition: "Seeking authentic, local, traditional experience"
+    scope_note: "Cultural experience focus, not convenience"
+    examples: ["local favorite", "authentic spot", "traditional place"]
+    exclusions: ["tourist", "westernized"]
+  
+  # Trait concepts
+  - concept_id: "trait.quiet"
+    type: "trait"
+    definition: "Low noise level, peaceful atmosphere"
+    scope_note: "Measured by noise_level trait (low is good)"
+    examples: ["quiet", "peaceful", "calm"]
+    exclusions: ["loud", "noisy", "busy"]
+  
+  - concept_id: "trait.fast_service"
+    type: "trait"
+    definition: "Quick service, minimal wait time"
+    scope_note: "Measured by speed_service and wait_time traits"
+    examples: ["fast", "quick", "efficient"]
+    exclusions: ["slow", "delayed"]
+  
+  - concept_id: "trait.high_protein"
+    type: "trait"
+    definition: "High protein content in meals"
+    scope_note: "Measured by protein_density trait"
+    examples: ["protein-rich", "high protein", "nutritious"]
+    exclusions: ["low protein", "carb-heavy"]
+  
+  - concept_id: "trait.clean"
+    type: "trait"
+    definition: "Clean environment and hygiene"
+    scope_note: "Measured by cleanliness trait"
+    examples: ["clean", "hygienic", "well-maintained"]
+    exclusions: ["dirty", "unclean"]
+  
+  - concept_id: "trait.affordable"
+    type: "trait"
+    definition: "Good value for price"
+    scope_note: "Measured by price_value trait"
+    examples: ["affordable", "value-packed", "budget-friendly"]
+    exclusions: ["expensive", "overpriced"]
+  
+  - concept_id: "trait.authentic"
+    type: "trait"
+    definition: "Authentic, traditional, local character"
+    scope_note: "Measured by tourist_density (low) and local indicators"
+    examples: ["authentic", "traditional", "local"]
+    exclusions: ["tourist", "westernized"]
+  
+  # Constraint concepts
+  - concept_id: "constraint.low_risk"
+    type: "constraint"
+    definition: "Preferring predictable, low-risk choices"
+    scope_note: "Not necessarily cheap, but reliable and safe"
+    examples: ["predictable", "reliable", "safe choice"]
+    exclusions: ["adventurous", "risky", "experimental"]
+  
+  - concept_id: "constraint.work_friendly"
+    type: "constraint"
+    definition: "Suitable for working during meal"
+    scope_note: "Requires quiet, seating, wifi-friendly environment"
+    examples: ["work-friendly", "laptop-friendly", "quiet workspace"]
+    exclusions: ["social", "loud", "distracting"]
+  
+  - concept_id: "constraint.digestion_safe"
+    type: "constraint"
+    definition: "Easy to digest, not too heavy or spicy"
+    scope_note: "Measured by digestive_safety and oiliness traits"
+    examples: ["digestive-friendly", "light", "not greasy"]
+    exclusions: ["heavy", "greasy", "spicy"]
+  
+  # Offer concepts
+  - concept_id: "offer.quiet_workspace"
+    type: "offer"
+    definition: "Quiet environment suitable for work"
+    scope_note: "Combines quiet + seating + work-friendly"
+    examples: ["quiet workspace", "work spot", "peaceful office"]
+    exclusions: ["social space", "loud cafe"]
+  
+  - concept_id: "offer.recovery_nutrition"
+    type: "offer"
+    definition: "Protein-rich meal for post-workout recovery"
+    scope_note: "High protein + easy digestion"
+    examples: ["recovery meal", "post-workout food", "protein boost"]
+    exclusions: ["comfort food", "indulgent"]
+  
+  - concept_id: "offer.budget_value"
+    type: "offer"
+    definition: "Affordable meal with good value"
+    scope_note: "Low price + filling + decent quality"
+    examples: ["budget meal", "value deal", "affordable option"]
+    exclusions: ["premium", "expensive"]
+  
+  # Proof concepts
+  - concept_id: "proof.case_study"
+    type: "proof"
+    definition: "Example success story or detailed example"
+    scope_note: "Not a testimonial (single quote), but detailed narrative"
+    examples: ["case study", "success story", "example"]
+    exclusions: ["testimonial", "review"]
+  
+  - concept_id: "proof.social_proof"
+    type: "proof"
+    definition: "Evidence of popularity or trust from others"
+    scope_note: "Reviews, ratings, recommendations"
+    examples: ["trusted by", "recommended", "popular choice"]
+    exclusions: ["unproven", "unknown"]

@@ -18,6 +18,7 @@ class AuditLogType(str, Enum):
     KEYWORD_PROMOTION = "keyword"
     MANIFEST_UPDATE = "manifest"
     ADMIN_ACTION = "admin"
+    HARNESS_WARNING = "harness_warning"  # Phase 3: Harness warnings
 
 
 class AuditLogger:
@@ -80,6 +81,42 @@ class AuditLogger:
                 'campaign_count': campaign_count,
                 'output_dir': output_dir,
                 'config_path': config_path
+            },
+            metadata=metadata
+        )
+    
+    def log_harness_warnings(
+        self,
+        campaign_id: str,
+        variation_id: str,
+        warning_count: int,
+        warning_score: float,
+        warnings_by_family: Dict[str, int],
+        warnings_by_severity: Dict[str, int],
+        metadata: Optional[Dict[str, Any]] = None
+    ) -> None:
+        """
+        Log harness warnings for a campaign variation (Phase 3).
+        
+        Args:
+            campaign_id: Campaign ID
+            variation_id: Variation ID
+            warning_count: Total number of warnings
+            warning_score: Overall warning score (0-1, higher = worse)
+            warnings_by_family: Warning counts by family
+            warnings_by_severity: Warning counts by severity
+            metadata: Additional metadata
+        """
+        self.log(
+            AuditLogType.HARNESS_WARNING,
+            f"Harness warnings for {campaign_id}/{variation_id}",
+            details={
+                'campaign_id': campaign_id,
+                'variation_id': variation_id,
+                'warning_count': warning_count,
+                'warning_score': warning_score,
+                'warnings_by_family': warnings_by_family,
+                'warnings_by_severity': warnings_by_severity
             },
             metadata=metadata
         )

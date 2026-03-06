@@ -153,6 +153,12 @@ class CampaignManifestEntry(BaseModel):
     is_archived: bool = Field(default=False, description="Whether this campaign is archived")
     archived_at: Optional[str] = Field(default=None, description="ISO timestamp when campaign was archived")
     archive_reason: Optional[str] = Field(default=None, description="Reason for archiving")
+    
+    # Harness warnings (Phase 3)
+    warning_count: int = Field(default=0, description="Total number of harness warnings")
+    warning_score: float = Field(default=1.0, ge=0.0, le=1.0, description="Overall warning score (1.0 = perfect, 0.0 = worst)")
+    warnings_by_family: Dict[str, int] = Field(default_factory=dict, description="Warning counts by family (rendering, rhythm, persuasion, semantic)")
+    warnings_by_severity: Dict[str, int] = Field(default_factory=dict, description="Warning counts by severity (error, warn, info)")
 
 
 class CampaignManifest(BaseModel):

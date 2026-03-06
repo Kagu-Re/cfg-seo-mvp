@@ -233,6 +233,63 @@ def api_lineage():
         return jsonify({'error': str(e)}), 500
 
 
+@app.route('/api/warnings')
+def api_warnings():
+    """API endpoint for harness warnings (Phase 3)."""
+    try:
+        manifest_path = request.args.get('manifest', 'output/campaigns/campaign_manifest.json')
+        data = load_campaign_data(manifest_path)
+        
+        # Extract warning data from campaigns
+        warnings_data = []
+        total_warnings = 0
+        warnings_by_family: Dict[str, int] = {}
+        warnings_by_severity: Dict[str, int] = {}
+        
+        for campaign in data.get('campaigns', []):
+            warning_count = campaign.get('warning_count', 0)
+            warning_score = campaign.get('warning_score', 1.0)
+            family_counts = campaign.get('warnings_by_family', {})
+            severity_counts = campaign.get('warnings_by_severity', {})
+            
+            if warning_count > 0:
+                warnings_data.append({
+                    'campaign_id': campaign.get('campaign_id'),
+                    'campaign_name': campaign.get('campaign_name'),
+                    'persona_id': campaign.get('persona_id'),
+                    'warning_count': warning_count,
+                    'warning_score': warning_score,
+                    'warnings_by_family': family_counts,
+                    'warnings_by_severity': severity_counts
+                })
+                
+                total_warnings += warning_count
+                
+                # Aggregate by family
+                for family, count in family_counts.items():
+                    warnings_by_family[family] = warnings_by_family.get(family, 0) + count
+                
+                # Aggregate by severity
+                for severity, count in severity_counts.items():
+                    warnings_by_severity[severity] = warnings_by_severity.get(severity, 0) + count
+        
+        # Get warning logs from audit
+        warning_logs = get_audit_logs(limit=100, log_type='harness_warning')
+        
+        return jsonify({
+            'warnings': warnings_data,
+            'statistics': {
+                'total_warnings': total_warnings,
+                'campaigns_with_warnings': len(warnings_data),
+                'warnings_by_family': warnings_by_family,
+                'warnings_by_severity': warnings_by_severity
+            },
+            'recent_logs': warning_logs[:20]  # Last 20 warning logs
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
 @app.route('/api/keyword-history')
 def api_keyword_history():
     """API endpoint for keyword history."""
@@ -382,6 +439,12 @@ def winners_view():
 def audit_view():
     """Audit log view."""
     return render_template('admin/audit.html')
+
+
+@app.route('/warnings')
+def warnings_view():
+    """Warning dashboard view (Phase 3)."""
+    return render_template('admin/warnings.html')
 
 
 @app.route('/optimization-proof')

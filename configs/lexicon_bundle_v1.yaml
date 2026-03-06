@@ -1,0 +1,214 @@
+# LexiconBundle v1 - Lexicon configuration for content generation harness
+version: "1.0"
+metadata:
+  schema_version: 1
+  last_updated: "2026-01-20"
+  description: "Lexicon configuration for semantic vocabulary harness"
+
+# Concepts map - Multi-label store per concept
+# Each concept can have:
+#   - preferred_label: Default label
+#   - alternates: List of alternative labels
+#   - variants: Context-specific variants (channel, tone, locale)
+concepts:
+  "persona.nomad_focus":
+    preferred_label: "Nomad Focus Mode"
+    alternates: ["work mode", "focus mode", "productivity mode"]
+    variants:
+      landing:
+        en: "Quiet Workspace-Friendly"
+        th: "เหมาะสำหรับทำงาน"
+      ad:
+        en: "Work-Friendly"
+      email:
+        en: "Quiet & Focused"
+      calm:
+        en: "Peaceful Workspace"
+      punchy:
+        en: "Focus Mode"
+  
+  "persona.athlete_recovery":
+    preferred_label: "Athlete Recovery Mode"
+    alternates: ["recovery mode", "post-workout mode"]
+    variants:
+      landing:
+        en: "Post-Workout Recovery"
+      ad:
+        en: "Recovery Mode"
+      email:
+        en: "Athlete Recovery"
+      calm:
+        en: "Recovery Focus"
+      punchy:
+        en: "Post-Gym Mode"
+  
+  "persona.budget_survival":
+    preferred_label: "Budget Survival Mode"
+    alternates: ["budget mode", "value mode"]
+    variants:
+      landing:
+        en: "Maximum Value"
+      ad:
+        en: "Budget Mode"
+      email:
+        en: "Value-Focused"
+      calm:
+        en: "Affordable Options"
+      punchy:
+        en: "Budget Power"
+  
+  "persona.local_explorer":
+    preferred_label: "Local Explorer Mode"
+    alternates: ["explorer mode", "adventure mode"]
+    variants:
+      landing:
+        en: "Authentic Local Experience"
+      ad:
+        en: "Local Explorer"
+      email:
+        en: "Adventure Mode"
+      calm:
+        en: "Local Discovery"
+      punchy:
+        en: "Street Explorer"
+  
+  "intent.quiet_lunch":
+    preferred_label: "quiet lunch"
+    alternates: ["peaceful meal", "calm dining", "quiet meal"]
+    variants:
+      landing:
+        en: "Quiet Lunch Experience"
+      ad:
+        en: "Quiet Lunch"
+      email:
+        en: "Peaceful Meal"
+      calm:
+        en: "peaceful lunch"
+      punchy:
+        en: "quiet spot"
+  
+  "intent.recovery_meal":
+    preferred_label: "recovery meal"
+    alternates: ["post-workout meal", "recovery food", "protein meal"]
+    variants:
+      landing:
+        en: "Post-Workout Recovery Meal"
+      ad:
+        en: "Recovery Meal"
+      email:
+        en: "Post-Gym Nutrition"
+      calm:
+        en: "recovery nutrition"
+      punchy:
+        en: "protein boost"
+  
+  "intent.budget_meal":
+    preferred_label: "budget meal"
+    alternates: ["affordable meal", "value meal", "cheap meal"]
+    variants:
+      landing:
+        en: "Affordable Meal Options"
+      ad:
+        en: "Budget Meal"
+      email:
+        en: "Value Meal"
+      calm:
+        en: "affordable option"
+      punchy:
+        en: "budget deal"
+  
+  "intent.authentic_experience":
+    preferred_label: "authentic experience"
+    alternates: ["local experience", "traditional experience"]
+    variants:
+      landing:
+        en: "Authentic Local Experience"
+      ad:
+        en: "Authentic Experience"
+      email:
+        en: "Local Discovery"
+      calm:
+        en: "authentic spot"
+      punchy:
+        en: "local favorite"
+  
+  "trait.quiet":
+    preferred_label: "quiet"
+    alternates: ["peaceful", "calm", "tranquil"]
+    variants:
+      landing:
+        en: "Peaceful Environment"
+      ad:
+        en: "Quiet"
+      email:
+        en: "Calm Atmosphere"
+      calm:
+        en: "peaceful"
+      punchy:
+        en: "quiet"
+  
+  "trait.fast_service":
+    preferred_label: "fast service"
+    alternates: ["quick service", "efficient service", "speedy"]
+    variants:
+      landing:
+        en: "Quick Service"
+      ad:
+        en: "Fast"
+      email:
+        en: "Efficient Service"
+      calm:
+        en: "quick"
+      punchy:
+        en: "fast"
+  
+  "trait.high_protein":
+    preferred_label: "high protein"
+    alternates: ["protein-rich", "protein-packed", "nutritious"]
+    variants:
+      landing:
+        en: "Protein-Rich"
+      ad:
+        en: "High Protein"
+      email:
+        en: "Protein-Packed"
+      calm:
+        en: "protein-rich"
+      punchy:
+        en: "protein boost"
+  
+  "trait.affordable":
+    preferred_label: "affordable"
+    alternates: ["budget-friendly", "value-packed", "economical"]
+    variants:
+      landing:
+        en: "Affordable Options"
+      ad:
+        en: "Budget-Friendly"
+      email:
+        en: "Great Value"
+      calm:
+        en: "affordable"
+      punchy:
+        en: "budget"
+  
+  "trait.authentic":
+    preferred_label: "authentic"
+    alternates: ["traditional", "local", "genuine"]
+    variants:
+      landing:
+        en: "Authentic Experience"
+      ad:
+        en: "Authentic"
+      email:
+        en: "Traditional"
+      calm:
+        en: "authentic"
+      punchy:
+        en: "local"
+
+# Legacy mapping (for backward compatibility)
+# This will be populated by fallback loader from keyword_map.yaml + personas.yaml
+legacy_mapping:
+  enabled: true
+  source: "keyword_map.yaml + personas.yaml"

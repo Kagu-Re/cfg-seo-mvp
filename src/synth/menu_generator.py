@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import Dict, List, Set, Tuple, Any, Optional
+from pathlib import Path
 from random import Random
 from src.schema.models import MenuItem, ShopModifiers, IngredientPortion, ALLOWED_VARIATIONS
 from dataclasses import dataclass
@@ -136,6 +137,12 @@ def _generate_common_description(
             
             # Select a pattern and substitute
             pattern = rng.choice(base_patterns)
+            # Fix: Ensure broth_desc includes "broth" for patterns that end with it
+            # Pattern "Traditional X with Y in {{broth_desc}}" needs complete phrase
+            pattern_stripped = pattern.rstrip()
+            if pattern_stripped.endswith("{{broth_desc}}") and "broth" not in broth_desc.lower():
+                broth_desc = f"{broth_desc} broth"
+            
             context = {
                 "protein": protein.replace('_', ' '),
                 "protein_desc": protein_desc,
@@ -204,7 +211,13 @@ def _generate_unique_description(
                 if broth_type and isinstance(broth_type, dict):
                     descriptive_phrases = broth_type.get('descriptive_phrases', [])
                     if descriptive_phrases:
-                        broth_desc = rng.choice(descriptive_phrases)
+                        phrase = rng.choice(descriptive_phrases)
+                        # Ensure phrase includes "broth" if it's a descriptive adjective/phrase
+                        # Some patterns like "in {{broth_desc}}" expect a complete phrase
+                        if "broth" not in phrase.lower():
+                            broth_desc = f"{phrase} broth"
+                        else:
+                            broth_desc = phrase
             
             # Build base description first
             base_context = {
@@ -220,7 +233,20 @@ def _generate_unique_description(
             base_patterns = menu_patterns.get("base_description", {}).get("patterns", [])
             if base_patterns:
                 base_pattern = rng.choice(base_patterns)
+                # Fix: Ensure broth_desc includes "broth" for patterns that end with it
+                # Pattern "Traditional X with Y in {{broth_desc}}" needs complete phrase
+                pattern_stripped = base_pattern.rstrip()
+                if pattern_stripped.endswith("{{broth_desc}}") and "broth" not in broth_desc.lower():
+                    broth_desc = f"{broth_desc} broth"
+                    base_context["broth_desc"] = broth_desc
+                
                 base = _substitute_placeholders(base_pattern, base_context)
+                # Fix: Ensure base description ends with proper punctuation or completes the thought
+                # Some patterns like "Traditional X with Y in Z" might be incomplete if Z is just an adjective
+                base = base.strip()
+                # Check if base ends mid-sentence (ends with adjective without noun)
+                # This is a heuristic fix - if base ends with descriptive words and pattern expects "broth", 
+                # we might have already handled it above by appending "broth" to broth_desc
             else:
                 base = f"{protein_desc} {noodle_desc} soup in {broth_desc} broth"
             
@@ -241,6 +267,14 @@ def _generate_unique_description(
                 "theme": theme_words[0] if theme_words else "distinctive"
             }
             result = _substitute_placeholders(pattern, context)
+            # #region agent log
+            try:
+                with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
+                    import json
+                    f.write(json.dumps({"sessionId": "debug-session", "runId": "run1", "hypothesisId": "H1", "location": f"{__file__}:243", "message": "Menu item description before punctuation fix", "data": {"result": result, "base": base, "enhancement": enhancement, "pattern": pattern}, "timestamp": int(time.time() * 1000)}) + "\n")
+            except Exception:
+                pass
+            # #endregion
             if not result.endswith('.'):
                 result += "."
             
@@ -249,16 +283,40 @@ def _generate_unique_description(
             from src.synth.rhythm_aware import enhance_text_rhythm
             from src.harness.config import load_rhythm_thresholds
             sentences = [s.strip() for s in re.split(r'[.!?;]+', result) if s.strip()]
+            # #region agent log
+            try:
+                with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
+                    import json
+                    f.write(json.dumps({"sessionId": "debug-session", "runId": "run1", "hypothesisId": "H2", "location": f"{__file__}:251", "message": "Menu item description before rhythm enhancement", "data": {"result": result, "sentence_count": len(sentences), "sentences": sentences}, "timestamp": int(time.time() * 1000)}) + "\n")
+            except Exception:
+                pass
+            # #endregion
             if len(sentences) >= 2:
                 # Use rhythm-aware enhancement to improve punctuation diversity
                 rhythm_thresholds = load_rhythm_thresholds()
+                result_before = result
                 result = enhance_text_rhythm(
                     rng,
                     result,
                     target_variance=rhythm_thresholds.get("sentence_length_variance", 0.3),
                     target_diversity=rhythm_thresholds.get("punctuation_diversity", 0.5)
                 )
-            
+                # #region agent log
+                try:
+                    with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
+                        import json
+                        f.write(json.dumps({"sessionId": "debug-session", "runId": "run1", "hypothesisId": "H3", "location": f"{__file__}:260", "message": "Menu item description after rhythm enhancement", "data": {"result_before": result_before, "result_after": result, "changed": result_before != result}, "timestamp": int(time.time() * 1000)}) + "\n")
+                except Exception:
+                    pass
+                # #endregion
+            # #region agent log
+            try:
+                with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
+                    import json
+                    f.write(json.dumps({"sessionId": "debug-session", "runId": "run1", "hypothesisId": "H4", "location": f"{__file__}:262", "message": "Menu item description final result", "data": {"final_result": result, "ends_with_period": result.endswith("."), "length": len(result)}, "timestamp": int(time.time() * 1000)}) + "\n")
+            except Exception:
+                pass
+            # #endregion
             return result
     
     # Fallback to original hardcoded templates

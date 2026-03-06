@@ -24,6 +24,19 @@ from src.render.env import make_env
 from src.render.helpers import build_shop_view
 from src.seo.urls import slugify
 
+# Optional harness import (Phase 1 MVP + Phase 3)
+try:
+    from src.harness.types import PageSpec, WarningReport
+    from src.harness.integration import wrap_text_generation_with_harness
+    from src.harness.core import Harness
+    HARNESS_AVAILABLE = True
+except ImportError:
+    HARNESS_AVAILABLE = False
+    PageSpec = None
+    WarningReport = None
+    wrap_text_generation_with_harness = None
+    Harness = None
+
 # Try to use enhanced CLI output
 try:
     from src.cli.output import (
@@ -183,6 +196,44 @@ def _apply_winner_to_variations(
                 break  # Only mark the first occurrence
     
     return variations
+
+
+def _create_page_spec(
+    campaign: CampaignConfig,
+    persona: Persona,
+    channel: str
+) -> Optional[PageSpec]:
+    """
+    Create PageSpec from campaign and persona (for harness).
+    
+    Args:
+        campaign: Campaign configuration
+        persona: Persona object
+        channel: Channel type ("ad" or "landing")
+    
+    Returns:
+        PageSpec if harness available, None otherwise
+    """
+    if not HARNESS_AVAILABLE or PageSpec is None:
+        return None
+    
+    try:
+        return PageSpec(
+            vertical="noodles",
+            service=campaign.campaign_type,
+            offer=campaign.target_keyword,
+            persona_id=campaign.persona_id,
+            intent=campaign.target_keyword.replace(" ", "_").lower(),
+            channel=channel,
+            locale="en",
+            constraints={
+                "claims_allowed": [],
+                "claims_banned": []
+            }
+        )
+    except Exception as e:
+        logging.warning(f"Could not create PageSpec for harness: {e}")
+        return None
 
 
 def _generate_headline(
@@ -497,7 +548,8 @@ def _generate_ad_variations(
     rng: Random,
     winning_keywords: Optional[Dict[str, List[str]]] = None,
     keyword_promotion_config: Optional[Dict[str, Any]] = None,
-    quiet: bool = False
+    quiet: bool = False,
+    use_harness: bool = False
 ) -> List[CampaignVariation]:
     """
     Generate ad variations for a campaign.
@@ -579,6 +631,42 @@ def _generate_ad_variations(
                         winning_keywords=winning_keywords, keyword_promotion_config=keyword_promotion_config,
                         rng=rng
                     )
+                    
+                    # Apply harness validation if enabled (Phase 1 MVP)
+                    if use_harness and HARNESS_AVAILABLE and wrap_text_generation_with_harness:
+                        try:
+                            page_spec = _create_page_spec(campaign, persona, "ad")
+                            if page_spec:
+                                # Validate and score headline
+                                headline, headline_warnings, headline_score = wrap_text_generation_with_harness(
+                                    text=headline,
+                                    block_type="headline",
+                                    block_id=f"{variation_id}_headline",
+                                    page_spec=page_spec,
+                                    keywords=[campaign.target_keyword]
+                                )
+                                
+                                # Validate and score CTA
+                                cta_text, cta_warnings, cta_score = wrap_text_generation_with_harness(
+                                    text=cta_text,
+                                    block_type="cta",
+                                    block_id=f"{variation_id}_cta",
+                                    page_spec=page_spec,
+                                    keywords=[campaign.target_keyword]
+                                )
+                                
+                                # Log warnings if any
+                                if headline_warnings or cta_warnings:
+                                    total_warnings = len(headline_warnings) + len(cta_warnings)
+                                    if not quiet:
+                                        print_warning(f"Harness warnings for {variation_id}: "
+                                                    f"{total_warnings} warnings "
+                                                    f"(headline: {headline_score:.2f}, cta: {cta_score:.2f})")
+                        except Exception as e:
+                            # Fallback to original text if harness fails
+                            logging.warning(f"Harness validation failed for {variation_id}: {e}, using original text")
+                            if not quiet:
+                                print_warning(f"Harness validation failed, using original text: {e}")
                     
                     # Build landing URL using URL function
                     from src.seo.urls import campaign_landing_url
@@ -810,7 +898,8 @@ def _generate_landing_page_variations(
     rng: Random,
     winning_keywords: Optional[Dict[str, List[str]]] = None,
     keyword_promotion_config: Optional[Dict[str, Any]] = None,
-    quiet: bool = False
+    quiet: bool = False,
+    use_harness: bool = False
 ) -> List[CampaignVariation]:
     """
     Generate landing page variations for a campaign.
@@ -924,6 +1013,42 @@ def _generate_landing_page_variations(
             winning_keywords=winning_keywords, keyword_promotion_config=keyword_promotion_config,
             rng=rng
         )
+        
+        # Apply harness validation if enabled (Phase 1 MVP)
+        if use_harness and HARNESS_AVAILABLE and wrap_text_generation_with_harness:
+            try:
+                page_spec = _create_page_spec(campaign, persona, "landing")
+                if page_spec:
+                    # Validate and score headline
+                    headline, headline_warnings, headline_score = wrap_text_generation_with_harness(
+                        text=headline,
+                        block_type="headline",
+                        block_id=f"{variation_id}_headline",
+                        page_spec=page_spec,
+                        keywords=[campaign.target_keyword]
+                    )
+                    
+                    # Validate and score CTA
+                    cta_text, cta_warnings, cta_score = wrap_text_generation_with_harness(
+                        text=cta_text,
+                        block_type="cta",
+                        block_id=f"{variation_id}_cta",
+                        page_spec=page_spec,
+                        keywords=[campaign.target_keyword]
+                    )
+                    
+                    # Log warnings if any
+                    if headline_warnings or cta_warnings:
+                        total_warnings = len(headline_warnings) + len(cta_warnings)
+                        if not quiet:
+                            print_warning(f"Harness warnings for {variation_id}: "
+                                        f"{total_warnings} warnings "
+                                        f"(headline: {headline_score:.2f}, cta: {cta_score:.2f})")
+            except Exception as e:
+                # Fallback to original text if harness fails
+                logging.warning(f"Harness validation failed for {variation_id}: {e}, using original text")
+                if not quiet:
+                    print_warning(f"Harness validation failed, using original text: {e}")
         
         # Build URLs
         from src.seo.urls import persona_hub_url
@@ -1047,6 +1172,7 @@ def main(
     out: str = typer.Option("output", "--out", "-o", help="Output directory"),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Verbose output"),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Quiet mode (show only errors, suppress all other output)"),
+    use_harness: bool = typer.Option(False, "--use-harness", help="Enable harness validation and ranking (Phase 1 MVP)"),
 ):
     """
     Generate campaign ads and landing pages.
@@ -1132,6 +1258,12 @@ def main(
     
     # Load campaigns
     campaigns = load_campaigns(campaigns_config)
+    # #region agent log
+    with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
+        import json
+        demo_campaign = next((c for c in campaigns if c.id == "rhythm_persuasion_demo"), None) if campaigns else None
+        f.write(json.dumps({"sessionId": "debug-session", "runId": "run1", "hypothesisId": "H1", "location": f"{__file__}:1259", "message": "Campaigns loaded", "data": {"campaigns_count": len(campaigns), "campaign_ids": [c.id for c in campaigns], "demo_campaign_found": demo_campaign is not None, "demo_variations": demo_campaign.ab_test.variations_per_campaign if demo_campaign and demo_campaign.ab_test else None}, "timestamp": int(time.time() * 1000)}) + "\n")
+    # #endregion
     if not campaigns:
         if not quiet:
             print_error(f"No campaigns found in {campaigns_config}")
@@ -1232,6 +1364,15 @@ def main(
     # Generate campaigns
     manifest_entries: List[CampaignManifestEntry] = []
     
+    # Initialize harness if enabled (Phase 1 MVP)
+    if use_harness:
+        if HARNESS_AVAILABLE:
+            if not quiet:
+                print_info("Harness validation enabled (Phase 1 MVP)")
+        else:
+            print_warning("Harness requested but not available (harness module not found), continuing without harness")
+            use_harness = False
+    
     if not quiet:
         if CLI_ENHANCED:
             print_info(f"Processing {len(campaigns)} campaigns...")
@@ -1268,7 +1409,17 @@ def main(
         selected_items: List[Tuple[Any, Shop, float]] = []
         
         if campaign.campaign_type in ("shop_promotion", "mixed"):
+            # #region agent log
+            with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
+                import json
+                f.write(json.dumps({"sessionId": "debug-session", "runId": "run1", "hypothesisId": "H2", "location": f"{__file__}:{1405}", "message": "Selecting shops for campaign", "data": {"campaign_id": campaign.id, "campaign_type": campaign.campaign_type, "total_shops": len(shops), "min_score": campaign.selection.min_score, "top_n": campaign.selection.top_n, "filters": campaign.selection.filters}, "timestamp": int(time.time() * 1000)}) + "\n")
+            # #endregion
             selected_shops = select_shops_for_campaign(campaign, shops, persona, rng)
+            # #region agent log
+            with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
+                import json
+                f.write(json.dumps({"sessionId": "debug-session", "runId": "run1", "hypothesisId": "H2", "location": f"{__file__}:{1407}", "message": "Shop selection completed", "data": {"campaign_id": campaign.id, "selected_count": len(selected_shops), "shop_names": [s[0].name for s in selected_shops[:3]] if selected_shops else []}, "timestamp": int(time.time() * 1000)}) + "\n")
+            # #endregion
             if not selected_shops:
                 # In quiet mode, only show errors for critical issues
                 if quiet:
@@ -1300,9 +1451,20 @@ def main(
                                 print_info(f"  Sample: {shop_name} = {score:.1f}")
         
         if campaign.campaign_type in ("item_promotion", "mixed"):
+            # #region agent log
+            with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
+                import json
+                item_selection_data = {"min_item_score": campaign.item_selection.min_item_score if campaign.item_selection else None, "items_per_shop": campaign.item_selection.items_per_shop if campaign.item_selection else None, "prefer_signature": campaign.item_selection.prefer_signature if campaign.item_selection else None} if campaign.item_selection else {}
+                f.write(json.dumps({"sessionId": "debug-session", "runId": "run1", "hypothesisId": "H2", "location": f"{__file__}:{1437}", "message": "Selecting items for campaign", "data": {"campaign_id": campaign.id, "campaign_type": campaign.campaign_type, "selected_shops_count": len(selected_shops), **item_selection_data}, "timestamp": int(time.time() * 1000)}) + "\n")
+            # #endregion
             selected_items = select_items_for_campaign(
                 campaign, shops, selected_shops if campaign.campaign_type == "mixed" else None, persona, rng
             )
+            # #region agent log
+            with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
+                import json
+                f.write(json.dumps({"sessionId": "debug-session", "runId": "run1", "hypothesisId": "H2", "location": f"{__file__}:{1441}", "message": "Item selection completed", "data": {"campaign_id": campaign.id, "selected_count": len(selected_items), "item_names": [i[0].name if hasattr(i[0], 'name') else str(i[0]) for i in selected_items[:3]] if selected_items else []}, "timestamp": int(time.time() * 1000)}) + "\n")
+            # #endregion
             if not selected_items and campaign.campaign_type == "item_promotion":
                 if quiet:
                     print_error(f"No items selected for campaign '{campaign.id}' - campaign skipped")
@@ -1326,6 +1488,11 @@ def main(
             continue
         
         # Generate ad variations (C6.2)
+        # #region agent log
+        with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
+            import json
+            f.write(json.dumps({"sessionId": "debug-session", "runId": "run1", "hypothesisId": "H3", "location": f"{__file__}:{1463}", "message": "Starting ad generation", "data": {"campaign_id": campaign.id, "selected_shops": len(selected_shops), "selected_items": len(selected_items), "variations_per_campaign": campaign.ab_test.variations_per_campaign if campaign.ab_test.enabled else 1}, "timestamp": int(time.time() * 1000)}) + "\n")
+        # #endregion
         try:
             ad_variations = _generate_ad_variations(
                 campaign=campaign,
@@ -1342,7 +1509,8 @@ def main(
                 rng=rng,
                 winning_keywords=winning_keywords,
                 keyword_promotion_config=keyword_promotion_config,
-                quiet=quiet
+                quiet=quiet,
+                use_harness=use_harness
             )
             # #region agent log
             with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
@@ -1362,6 +1530,11 @@ def main(
             ad_variations = []
         
         # Generate landing page variations (C6.3)
+        # #region agent log
+        with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
+            import json
+            f.write(json.dumps({"sessionId": "debug-session", "runId": "run1", "hypothesisId": "H3", "location": f"{__file__}:{1527}", "message": "Starting landing page generation", "data": {"campaign_id": campaign.id, "ad_variations_count": len(ad_variations)}, "timestamp": int(time.time() * 1000)}) + "\n")
+        # #endregion
         try:
             landing_variations = _generate_landing_page_variations(
                 campaign=campaign,
@@ -1378,7 +1551,8 @@ def main(
                 rng=rng,
                 winning_keywords=winning_keywords,
                 keyword_promotion_config=keyword_promotion_config,
-                quiet=quiet
+                quiet=quiet,
+                use_harness=use_harness
             )
             # #region agent log
             with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
@@ -1484,6 +1658,71 @@ def main(
                 optimization_round=0
             )
         
+        # Collect and aggregate warnings if harness was used (Phase 3)
+        warning_count = 0
+        warning_score = 1.0
+        warnings_by_family: Dict[str, int] = {}
+        warnings_by_severity: Dict[str, int] = {}
+        
+        if use_harness and HARNESS_AVAILABLE:
+            try:
+                # Collect warnings from all variations (stored during generation)
+                all_warnings = []
+                # Note: Warnings are collected during harness validation in integration.py
+                # For now, we'll aggregate from the variations if they have warning data
+                # In a full implementation, we'd store warnings in variation metadata
+                
+                # Try to get harness instance and aggregate
+                if Harness:
+                    harness = Harness()
+                    # Create dummy blocks from variations for aggregation
+                    from src.harness.types import DraftBlock
+                    dummy_blocks = []
+                    for variation in ad_variations + landing_variations:
+                        if variation.headline:
+                            dummy_blocks.append(DraftBlock(
+                                block_id=f"{variation.variation_id}_headline",
+                                block_type="headline",
+                                text=variation.headline,
+                                keyword_tags=[campaign.target_keyword]
+                            ))
+                        if variation.cta_text:
+                            dummy_blocks.append(DraftBlock(
+                                block_id=f"{variation.variation_id}_cta",
+                                block_type="cta",
+                                text=variation.cta_text,
+                                keyword_tags=[campaign.target_keyword]
+                            ))
+                    
+                    if dummy_blocks:
+                        # Validate to get warnings
+                        all_warnings = harness.validate(dummy_blocks, persona_id=campaign.persona_id)
+                        
+                        # Aggregate warnings
+                        if all_warnings and WarningReport:
+                            warning_report = harness.aggregate_warnings(dummy_blocks, all_warnings)
+                            warning_count = warning_report.total_warnings
+                            warning_score = warning_report.overall_score
+                            warnings_by_family = warning_report.warnings_by_family
+                            warnings_by_severity = warning_report.warnings_by_severity
+                            
+                            # Log warnings to audit system (Phase 3)
+                            try:
+                                from src.admin.audit import get_audit_logger
+                                audit_logger = get_audit_logger()
+                                audit_logger.log_harness_warnings(
+                                    campaign_id=campaign.id,
+                                    variation_id="all",
+                                    warning_count=warning_count,
+                                    warning_score=warning_score,
+                                    warnings_by_family=warnings_by_family,
+                                    warnings_by_severity=warnings_by_severity
+                                )
+                            except Exception as e:
+                                logging.warning(f"Could not log harness warnings: {e}")
+            except Exception as e:
+                logging.warning(f"Could not aggregate harness warnings: {e}")
+        
         # Only set winner_variation_id if we actually found a winner from an active campaign
         # New campaigns should have None for winner fields
         manifest_entry = CampaignManifestEntry(
@@ -1501,7 +1740,12 @@ def main(
             winner_ad_variation_id=None,  # Only set by traffic simulation
             winner_landing_variation_id=None,  # Only set by traffic simulation
             keyword_history=keyword_history,
-            lineage=lineage
+            lineage=lineage,
+            # Phase 3: Harness warnings
+            warning_count=warning_count,
+            warning_score=warning_score,
+            warnings_by_family=warnings_by_family,
+            warnings_by_severity=warnings_by_severity
         )
         
         # #region agent log

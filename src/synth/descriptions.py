@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import Dict, List, Optional, Any
 import re
+from pathlib import Path
 from random import Random
 from src.schema.models import ShopModifiers, Shop, TraitEstimate, ShopDescriptions, DescriptionBlock
 from src.synth.description_taxonomy import (
@@ -11,6 +12,7 @@ from src.synth.description_taxonomy import (
     generate_ingredients_description_components
 )
 from src.synth.rhythm_aware import combine_with_rhythm, enhance_text_rhythm
+from src.harness.config import load_rhythm_thresholds
 
 
 def _substitute_placeholders(pattern: str, context: Dict[str, Any]) -> str:
@@ -103,6 +105,15 @@ def _apply_sentence_patterns(
             rhythm_thresholds = load_rhythm_thresholds()
         min_variance = rhythm_thresholds.get("sentence_length_variance", 0.3)
         min_diversity = rhythm_thresholds.get("punctuation_diversity", 0.5)
+        
+        # #region agent log
+        try:
+            with open(Path(__file__).parent.parent.parent / ".cursor" / "debug.log", "a", encoding="utf-8") as f:
+                import json
+                f.write(json.dumps({"sessionId": "debug-session", "runId": "run1", "hypothesisId": "H3", "location": f"{__file__}:{100}", "message": "Rhythm-aware combination triggered", "data": {"component_count": len(component_texts), "min_variance": min_variance, "min_diversity": min_diversity}, "timestamp": int(time.time() * 1000)}) + "\n")
+        except Exception:
+            pass
+        # #endregion
         
         # Try rhythm-aware combination
         try:

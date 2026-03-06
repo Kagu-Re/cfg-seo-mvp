@@ -1,0 +1,250 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Harness Warnings - Campaign Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Harness Warnings</h1>
+    <p class="subtitle">Quality warnings from content generation harness (Phase 3)</p>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Warnings</h3>
+            <p class="stat-value" id="total-warnings">-</p>
+        </div>
+        <div class="stat-card">
+            <h3>Campaigns with Warnings</h3>
+            <p class="stat-value" id="campaigns-with-warnings">-</p>
+        </div>
+        <div class="stat-card">
+            <h3>Error Count</h3>
+            <p class="stat-value error" id="error-count">-</p>
+        </div>
+        <div class="stat-card">
+            <h3>Warning Count</h3>
+            <p class="stat-value warn" id="warn-count">-</p>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Warnings by Family</h2>
+        <div id="warnings-by-family" class="chart-container">
+            <p>Loading...</p>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Warnings by Severity</h2>
+        <div id="warnings-by-severity" class="chart-container">
+            <p>Loading...</p>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Campaigns with Warnings</h2>
+        <div id="warnings-table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Campaign</th>
+                        <th>Persona</th>
+                        <th>Warning Count</th>
+                        <th>Warning Score</th>
+                        <th>Errors</th>
+                        <th>Warnings</th>
+                        <th>Info</th>
+                    </tr>
+                </thead>
+                <tbody id="warnings-table-body">
+                    <tr>
+                        <td colspan="7">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h2>Recent Warning Logs</h2>
+        <div id="recent-logs-container">
+            <p>Loading...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// Load warnings data
+async function loadWarnings() {
+    try {
+        const response = await fetch('/api/warnings');
+        const data = await response.json();
+        
+        if (data.error) {
+            console.error('Error loading warnings:', data.error);
+            return;
+        }
+        
+        // Update statistics
+        document.getElementById('total-warnings').textContent = data.statistics.total_warnings || 0;
+        document.getElementById('campaigns-with-warnings').textContent = data.statistics.campaigns_with_warnings || 0;
+        
+        const errorCount = data.statistics.warnings_by_severity?.error || 0;
+        const warnCount = data.statistics.warnings_by_severity?.warn || 0;
+        const infoCount = data.statistics.warnings_by_severity?.info || 0;
+        
+        document.getElementById('error-count').textContent = errorCount;
+        document.getElementById('warn-count').textContent = warnCount;
+        
+        // Update warnings by family
+        const familyContainer = document.getElementById('warnings-by-family');
+        if (data.statistics.warnings_by_family && Object.keys(data.statistics.warnings_by_family).length > 0) {
+            let familyHtml = '<ul class="warning-list">';
+            for (const [family, count] of Object.entries(data.statistics.warnings_by_family)) {
+                familyHtml += `<li><strong>${family}:</strong> ${count}</li>`;
+            }
+            familyHtml += '</ul>';
+            familyContainer.innerHTML = familyHtml;
+        } else {
+            familyContainer.innerHTML = '<p>No warnings by family</p>';
+        }
+        
+        // Update warnings by severity
+        const severityContainer = document.getElementById('warnings-by-severity');
+        if (data.statistics.warnings_by_severity && Object.keys(data.statistics.warnings_by_severity).length > 0) {
+            let severityHtml = '<ul class="warning-list">';
+            for (const [severity, count] of Object.entries(data.statistics.warnings_by_severity)) {
+                const severityClass = severity === 'error' ? 'error' : (severity === 'warn' ? 'warn' : 'info');
+                severityHtml += `<li class="${severityClass}"><strong>${severity}:</strong> ${count}</li>`;
+            }
+            severityHtml += '</ul>';
+            severityContainer.innerHTML = severityHtml;
+        } else {
+            severityContainer.innerHTML = '<p>No warnings by severity</p>';
+        }
+        
+        // Update warnings table
+        const tableBody = document.getElementById('warnings-table-body');
+        if (data.warnings && data.warnings.length > 0) {
+            let tableHtml = '';
+            for (const warning of data.warnings) {
+                const errorCount = warning.warnings_by_severity?.error || 0;
+                const warnCount = warning.warnings_by_severity?.warn || 0;
+                const infoCount = warning.warnings_by_severity?.info || 0;
+                
+                const scoreClass = warning.warning_score < 0.7 ? 'error' : (warning.warning_score < 0.9 ? 'warn' : '');
+                
+                tableHtml += `
+                    <tr>
+                        <td><a href="/campaigns#${warning.campaign_id}">${warning.campaign_name || warning.campaign_id}</a></td>
+                        <td>${warning.persona_id}</td>
+                        <td>${warning.warning_count}</td>
+                        <td class="${scoreClass}">${warning.warning_score.toFixed(3)}</td>
+                        <td class="error">${errorCount}</td>
+                        <td class="warn">${warnCount}</td>
+                        <td>${infoCount}</td>
+                    </tr>
+                `;
+            }
+            tableBody.innerHTML = tableHtml;
+        } else {
+            tableBody.innerHTML = '<tr><td colspan="7">No warnings found</td></tr>';
+        }
+        
+        // Update recent logs
+        const logsContainer = document.getElementById('recent-logs-container');
+        if (data.recent_logs && data.recent_logs.length > 0) {
+            let logsHtml = '<ul class="log-list">';
+            for (const log of data.recent_logs.slice(0, 10)) {
+                const timestamp = new Date(log.timestamp).toLocaleString();
+                logsHtml += `
+                    <li>
+                        <span class="timestamp">${timestamp}</span>
+                        <span class="log-action">${log.action}</span>
+                        <span class="log-details">Campaign: ${log.details?.campaign_id || 'N/A'}, Warnings: ${log.details?.warning_count || 0}</span>
+                    </li>
+                `;
+            }
+            logsHtml += '</ul>';
+            logsContainer.innerHTML = logsHtml;
+        } else {
+            logsContainer.innerHTML = '<p>No recent warning logs</p>';
+        }
+        
+    } catch (error) {
+        console.error('Error loading warnings:', error);
+        document.getElementById('warnings-table-body').innerHTML = 
+            '<tr><td colspan="7">Error loading warnings data</td></tr>';
+    }
+}
+
+// Load on page load
+document.addEventListener('DOMContentLoaded', loadWarnings);
+
+// Auto-refresh every 30 seconds
+setInterval(loadWarnings, 30000);
+</script>
+
+<style>
+.warning-list {
+    list-style: none;
+    padding: 0;
+}
+
+.warning-list li {
+    padding: 8px;
+    margin: 4px 0;
+    background: #f5f5f5;
+    border-radius: 4px;
+}
+
+.warning-list li.error {
+    background: #fee;
+    border-left: 3px solid #d00;
+}
+
+.warning-list li.warn {
+    background: #ffd;
+    border-left: 3px solid #fa0;
+}
+
+.warning-list li.info {
+    background: #eef;
+    border-left: 3px solid #0af;
+}
+
+.log-list {
+    list-style: none;
+    padding: 0;
+}
+
+.log-list li {
+    padding: 8px;
+    margin: 4px 0;
+    background: #f9f9f9;
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.log-list .timestamp {
+    color: #666;
+    margin-right: 12px;
+}
+
+.log-list .log-action {
+    font-weight: bold;
+    margin-right: 12px;
+}
+
+.log-list .log-details {
+    color: #666;
+}
+
+.stat-value.error {
+    color: #d00;
+}
+
+.stat-value.warn {
+    color: #fa0;
+}
+</style>
+{% endblock %}

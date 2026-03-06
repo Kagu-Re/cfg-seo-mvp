@@ -144,8 +144,15 @@ def combine_with_rhythm(
                 if i == 1 and rng.random() < 0.3:
                     # Second sentence: sometimes use dash or comma
                     connector = rng.choice([" — ", ", "])
+                    # If using comma, remove trailing punctuation from previous sentence
+                    if ", " in connector:
+                        combined = re.sub(r'[.!?;]+$', '', combined)
                 else:
                     connector = rng.choice([". ", " "])
+                    # Ensure space after period if using period connector
+                    if ". " in connector:
+                        # Remove any trailing punctuation and add period with space
+                        combined = re.sub(r'[.!?;]+$', '', combined) + ". "
                 
                 combined += connector + sent
         
